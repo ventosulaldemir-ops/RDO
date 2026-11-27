@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Diário de Obra — Quadro do dia</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffdd33'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle'%3E%F0%9F%93%8B%3C/text%3E%3C/svg%3E"/>
+<style>
+:root{
+  --bg:#f4f3ee; --surface:#fff; --warm:#f9f8f4;
+  --ink:#191812; --ink2:#525148; --ink3:#8a887e;
+  --line:#e2e0d8;
+  --yellow:#ffdd33; --yellow-h:#f5ce12;
+  --blue:#3859ff; --blue-soft:#e9edff;
+  --red:#e03131;
+  --sombra:0 4px 14px rgba(25,24,18,.07);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.45;
+  display:flex;flex-direction:column;min-height:100%;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.2}
+
+/* ---------------- topo ---------------- */
+.topo{
+  position:sticky;top:0;z-index:20;background:var(--surface);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px 18px;
+}
+.marca{display:flex;align-items:center;gap:9px;margin-right:2px}
+.marca-badge{
+  width:34px;height:34px;border-radius:9px;background:var(--yellow);
+  display:grid;place-items:center;font-size:17px;flex:none;
+}
+.marca h1{font-size:14px;font-weight:800;white-space:nowrap}
+.marca small{display:block;font-size:10.5px;color:var(--ink3);font-weight:600}
+
+.nav-data{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nav-data .seta{
+  width:32px;height:32px;border:1px solid var(--line);background:var(--surface);
+  border-radius:9px;font-size:15px;font-weight:800;line-height:1;display:grid;place-items:center;
+}
+.nav-data .seta:hover{background:var(--warm)}
+.nav-data input[type=date]{
+  border:1px solid var(--line);background:var(--surface);border-radius:9px;
+  padding:6px 8px;font-size:13px;font-weight:700;
+}
+.nav-data input[type=date]:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(56,89,255,.12)}
+.nav-data select{
+  border:1px solid var(--line);background:var(--surface);border-radius:9px;
+  padding:6px 8px;font-size:12px;font-weight:700;max-width:210px;
+}
+.nav-data select:focus{outline:none;border-color:var(--blue)}
+
+.acoes{display:flex;align-items:center;gap:7px;margin-left:auto;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line);background:var(--surface);border-radius:9px;
+  padding:7px 11px;font-size:12px;font-weight:700;white-space:nowrap;
+  transition:background .12s,border-color .12s;
+}
+.btn:hover{background:var(--warm);border-color:#cfccc1}
+.btn-yellow{background:var(--yellow);border-color:var(--yellow)}
+.btn-yellow:hover{background:var(--yellow-h);border-color:var(--yellow-h)}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--ink2)}
+.btn-ghost:hover{background:var(--warm)}
+.btn-danger{color:var(--red);border-color:#f3d2d2;background:#fff}
+.btn-danger:hover{background:#fdecec;border-color:#e9b4b4}
+.btn.rodando{opacity:.5;pointer-events:none}
+#btnFotos.ok{background:#f1faf2;border-color:#c8e6cd}
+#btnFotos.ok::after{content:'•';color:#2f9e44;font-size:17px;line-height:0}
+.btn.icone{width:34px;height:34px;padding:0}
+#busca{
+  border:1px solid var(--line);background:var(--warm);border-radius:9px;
+  padding:8px 11px;font-size:12.5px;min-width:240px;outline:none;
+}
+#busca:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(56,89,255,.12)}
+.zoom-barra{
+  display:flex;align-items:center;gap:2px;border:1px solid var(--line);
+  border-radius:9px;background:var(--surface);padding:2px;
+}
+.zoom-barra button{
+  min-width:28px;height:28px;border:0;background:transparent;border-radius:7px;
+  font-size:14px;font-weight:800;display:grid;place-items:center;
+}
+.zoom-barra button:hover{background:var(--warm)}
+.zoom-barra .val{min-width:48px;font-size:11.5px;font-weight:700}
+
+/* ---------------- foto ampliada ---------------- */
+.lightbox{
+  position:fixed;inset:0;z-index:80;
+  background:radial-gradient(ellipse at 50% 42%,#1e1d19 0%,#0b0b09 60%,#050504 100%);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;overflow:hidden;
+}
+.lightbox.aberto{display:flex}
+.lightbox img{
+  max-width:92vw;max-height:80vh;object-fit:contain;border-radius:12px;
+  transform-origin:center center;cursor:grab;user-select:none;background:#0e0e0c;
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:0 30px 80px rgba(0,0,0,.6);touch-action:none;
+}
+.lightbox img.arrastando{cursor:grabbing}
+.lb-barra{
+  position:absolute;top:14px;right:14px;z-index:2;display:flex;align-items:center;gap:4px;
+  background:rgba(255,255,255,.96);border-radius:10px;padding:4px 6px;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);
+}
+.lb-barra button{
+  min-width:32px;height:32px;border:0;background:transparent;border-radius:8px;
+  font-size:15px;font-weight:800;display:grid;place-items:center;
+}
+.lb-barra button:hover{background:var(--warm)}
+.lb-barra .val{min-width:46px;text-align:center;font-size:11.5px;font-weight:700}
+.lb-dica{
+  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);
+  color:rgba(255,255,255,.6);font-size:11px;font-weight:600;white-space:nowrap;
+}
+.lb-info{
+  position:absolute;left:50%;bottom:44px;transform:translateX(-50%);
+  max-width:min(760px,88vw);background:rgba(255,255,255,.97);border-radius:12px;
+  padding:8px 16px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45);
+}
+.lb-info b{display:block;font-size:13px;font-weight:800;letter-spacing:-.01em}
+.lb-info span{display:block;font-size:11px;color:var(--ink2);font-weight:600;margin-top:1px}
+
+/* ---------------- lousa ---------------- */
+.lousa{
+  position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;
+  background-color:#fff;
+  background-image:radial-gradient(#eae8e0 1.1px,transparent 1.1px);
+  background-size:24px 24px;cursor:grab;
+}
+.lousa.arrastando{cursor:grabbing}
+.mundo{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.etiqueta-dia{
+  position:absolute;z-index:1;pointer-events:none;width:max-content;max-width:680px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:12px 16px;box-shadow:var(--sombra);
+}
+.etiqueta-dia h2{font-size:16px;font-weight:800}
+.etiqueta-dia h2 small{
+  display:block;font-size:10px;font-weight:800;color:var(--ink3);
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:1px;
+}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.chip{
+  font-size:10.5px;font-weight:700;color:var(--ink2);background:var(--warm);
+  border:1px solid var(--line);border-radius:20px;padding:2px 9px;white-space:nowrap;
+}
+/* página/folha atrás dos cartões */
+.pagina{
+  position:absolute;z-index:0;background:#fff;border:1px solid #dcd9cc;border-radius:12px;
+  box-shadow:0 14px 34px rgba(25,24,18,.08);cursor:grab;
+}
+.pagina-cab{
+  height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 10px;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;
+  background:#fbfaf6;cursor:move;user-select:none;
+  font-size:10.5px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;
+}
+.pagina-x{
+  border:0;background:transparent;font-size:15px;line-height:1;padding:2px 7px;
+  border-radius:6px;color:var(--ink3);
+}
+.pagina-x:hover{background:#fdecec;color:var(--red)}
+.pagina-resize{
+  position:absolute;right:-1px;bottom:-1px;width:18px;height:18px;cursor:nwse-resize;
+  border-right:3px solid #cfccc1;border-bottom:3px solid #cfccc1;border-radius:0 0 11px 0;
+}
+.carta{
+  position:absolute;display:flex;background:var(--surface);border:1px solid var(--line);
+  border-radius:13px;overflow:hidden;  width:330px;height:196px;box-shadow:var(--sombra);z-index:2;
+  transition:box-shadow .15s,border-color .15s;cursor:pointer;text-align:left;
+  padding:0;touch-action:none;
+}
+.carta:hover{box-shadow:0 12px 28px rgba(25,24,18,.14);border-color:#cfccc1}
+.carta.arrastando{cursor:grabbing;box-shadow:0 22px 44px rgba(25,24,18,.22);z-index:9}
+.carta-foto{
+  width:124px;min-width:124px;background:#ecebe4;border-right:1px solid var(--line);
+  display:grid;place-items:center;overflow:hidden;position:relative;
+}
+.carta-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.carta-foto .sem{font-size:22px;opacity:.3}
+.carta-foto .foto-add{
+  position:absolute;left:6px;right:6px;bottom:6px;border:0;border-radius:7px;
+  background:rgba(255,255,255,.94);font-size:10.5px;font-weight:700;padding:4px 6px;
+}
+.carta-info{padding:11px 12px;display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.carta-pav{
+  align-self:flex-start;font-size:9.5px;font-weight:800;letter-spacing:.06em;
+  background:var(--yellow);border-radius:5px;padding:1px 6px;text-transform:uppercase;
+}
+.carta-info h3{
+  font-size:13.5px;font-weight:800;margin-top:1px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.carta-quem{font-size:12px;color:var(--ink2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carta-onde{font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carta-det{font-size:10px;color:var(--ink3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carta-obs{
+  font-size:10.5px;color:var(--ink2);margin-top:auto;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+.vazio{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  text-align:center;max-width:420px;background:var(--surface);
+  border:1px dashed #d5d2c7;border-radius:14px;padding:26px 20px;z-index:6;
+}
+.vazio .ico{font-size:34px;display:block;margin-bottom:8px;opacity:.5}
+.vazio strong{display:block;font-size:15px;margin-bottom:5px}
+.vazio p{font-size:12.5px;color:var(--ink3);margin-bottom:14px}
+.vazio .btn{margin:0 3px}
+
+/* ---------------- modal ---------------- */
+.modal{
+  position:fixed;inset:0;z-index:60;background:rgba(25,24,18,.5);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal.aberto{display:flex}
+.modal-card{
+  background:var(--surface);border-radius:16px;width:min(720px,100%);
+  max-height:92vh;overflow:auto;box-shadow:0 24px 56px rgba(0,0,0,.3);
+}
+.modal-cab{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;
+  background:var(--surface);z-index:2;
+}
+.modal-cab h2{font-size:15px;font-weight:800}
+.modal-cab .x{border:0;background:transparent;font-size:19px;line-height:1;padding:4px 8px;border-radius:7px}
+.modal-cab .x:hover{background:var(--warm)}
+
+.form{display:grid;grid-template-columns:1fr 230px;gap:16px;padding:16px 18px}
+.campos{display:flex;flex-direction:column;gap:10px}
+.campo{display:flex;flex-direction:column;gap:4px}
+.campo label{font-size:10.5px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.campo input,.campo textarea,.campo select{
+  width:100%;border:1px solid var(--line);background:var(--warm);border-radius:9px;
+  padding:8px 10px;font-size:13.5px;outline:none;transition:border-color .12s,background .12s;
+}
+.campo input:focus,.campo textarea:focus,.campo select:focus{
+  border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(56,89,255,.1);
+}
+.campo textarea{resize:vertical;min-height:56px}
+.lado-foto{display:flex;flex-direction:column;gap:6px}
+.rotulo{font-size:10.5px;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.foto-box{
+  flex:1;border:1.5px dashed #cfccc1;border-radius:11px;background:var(--warm);
+  min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:5px;text-align:center;padding:10px;cursor:pointer;overflow:hidden;position:relative;
+  transition:border-color .12s,background .12s;
+}
+.foto-box:hover{border-color:var(--blue);background:#fff}
+.foto-box.arrastando{border-color:var(--blue);background:var(--blue-soft)}
+.foto-box .ico{font-size:24px;line-height:1}
+.foto-box strong{font-size:12px}
+.foto-box small{font-size:10.5px;color:var(--ink3)}
+.foto-box.tem-foto{padding:0;border-style:solid;border-color:var(--line);background:#111}
+.foto-box img{width:100%;height:100%;min-height:196px;object-fit:cover;display:block}
+.foto-conteudo{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:5px;
+}
+.foto-conteudo .erro{color:#b3261e;font-size:11px;line-height:1.35;max-width:220px}
+.foto-box input[type=file]{
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2;
+  font-size:0;
+}
+.foto-acoes{
+  position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:flex-end;
+  padding:8px;background:linear-gradient(transparent,rgba(0,0,0,.6));z-index:3;
+}
+.foto-acoes button{
+  border:0;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:700;
+  background:rgba(255,255,255,.93);
+}
+.aviso-rdo{
+  grid-column:1/-1;background:var(--blue-soft);border:1px solid #cfd8ff;color:#25368f;
+  font-size:11.5px;font-weight:600;border-radius:9px;padding:8px 11px;margin-bottom:2px;
+}
+.form-rodape{
+  display:flex;gap:8px;justify-content:flex-end;grid-column:1/-1;
+  border-top:1px solid var(--line);padding-top:12px;
+}
+
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);
+  background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;
+  padding:9px 15px;border-radius:10px;opacity:0;pointer-events:none;
+  transition:opacity .16s,transform .16s;z-index:90;max-width:80vw;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------------- impressão ---------------- */
+#printArea{display:none}
+@media print{
+  html,body{height:auto;background:#fff}
+  body{display:block}
+  .topo,.lousa,.modal,.lightbox,.toast{display:none !important}
+  #printArea{display:block;color:#000}
+  .p-cab{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:14px}
+  .p-cab h1{font-size:16pt;font-weight:800}
+  .p-cab p{font-size:9pt;color:#333;margin-top:3px}
+  .p-grade{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .p-card{
+    display:flex;gap:8px;border:1px solid #b8b5a9;border-radius:6px;padding:7px;
+    break-inside:avoid;page-break-inside:avoid;
+  }
+  .p-foto{
+    width:30mm;height:24mm;flex:none;background:#f1f0ea;border-radius:4px;
+    display:grid;place-items:center;overflow:hidden;font-size:8pt;color:#999;
+  }
+  .p-foto img{width:100%;height:100%;object-fit:cover}
+  .p-info{min-width:0}
+  .p-info h3{font-size:9.5pt;margin-bottom:2px}
+  .p-info div{font-size:8.5pt;color:#333}
+  .p-info p{font-size:8pt;color:#555;margin-top:3px}
+}
+@media print{ @page{size:A4 landscape;margin:10mm} }
+
+/* filtros / galeria ao longo do tempo */
+#modalFiltros .modal-card{
+  width:min(1180px,100%);display:flex;flex-direction:column;overflow:hidden;
+  background:var(--bg);max-height:92vh;
+}
+.filtros-painel{padding:14px 18px 0;background:var(--surface);border-bottom:1px solid var(--line)}
+.filtros-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(166px,1fr));gap:10px}
+.filtros-grade .campo{min-width:0;margin:0;gap:3px}
+.filtros-grade .campo label{font-size:9.5px;color:var(--ink3);letter-spacing:.07em}
+.filtros-grade .campo select,.filtros-grade .campo input{
+  width:100%;background:#fff;border-color:var(--line);border-radius:8px;
+  padding:7px 9px;font-size:12.5px;font-weight:600;
+}
+.filtros-acoes{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0 11px}
+.filtros-resumo{font-size:11px;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em}
+.galeria{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(242px,1fr));gap:14px;
+  padding:16px 18px 20px;overflow:auto;min-height:0;flex:1;
+}
+.g-item{
+  display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;overflow:hidden;cursor:pointer;
+  transition:transform .16s,box-shadow .16s,border-color .16s;
+}
+.g-item:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(25,24,18,.14);border-color:#cfccc1}
+.g-foto{position:relative;aspect-ratio:4/3;background:#ecebe4;overflow:hidden}
+.g-foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.g-item:hover .g-foto img{transform:scale(1.04)}
+.g-data{
+  position:absolute;left:8px;top:8px;background:rgba(255,255,255,.95);border-radius:7px;
+  padding:2px 7px;font-size:10.5px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.14);
+  pointer-events:none;
+}
+.g-zoom{
+  position:absolute;right:8px;bottom:8px;background:rgba(25,24,18,.74);color:#fff;
+  border-radius:7px;padding:2px 7px;font-size:10px;font-weight:700;opacity:0;
+  transition:opacity .16s;pointer-events:none;
+}
+.g-item:hover .g-zoom{opacity:1}
+.g-info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.g-info h3{
+  font-size:13px;font-weight:800;line-height:1.25;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.g-quem{font-size:11.5px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-onde,.g-det{font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-vazio{grid-column:1/-1;text-align:center;color:var(--ink3);font-size:12.5px;padding:44px 10px}
+
+@media (max-width:820px){
+  .topo{gap:10px;padding:10px 12px}
+  .acoes{width:100%;margin-left:0}
+  #busca{min-width:0;flex:1}
+  .form{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="marca">
+    <div class="marca-badge">📋</div>
+    <div>
+      <h1>Diário de Obra</h1>
+      <small id="resumoTopo">quadro do dia</small>
+    </div>
+  </div>
+
+  <div class="nav-data">
+    <button type="button" class="seta" id="btnPrev" title="Dia anterior com registros">‹</button>
+    <input type="date" id="data" title="Escolher a data do quadro"/>
+    <button type="button" class="seta" id="btnNext" title="Próximo dia com registros">›</button>
+    <button type="button" class="btn btn-ghost" id="btnHoje" title="Voltar para hoje">Hoje</button>
+    <select id="dataSel" title="Datas com registros no RDO"></select>
+  </div>
+
+  <div class="acoes">
+    <input type="search" id="busca" placeholder="Filtrar por nome, serviço, local..." autocomplete="off"/>
+    <button type="button" class="btn" id="btnRDO" title="Puxar os registros do RDO (planilha)">⟳ <span>RDO</span></button>
+    <div class="zoom-barra" title="Aumentar/diminuir os cartões (Ctrl + roda do mouse)">
+      <button type="button" id="btnMenos" title="Diminuir">−</button>
+      <button type="button" class="val" id="btnFit" title="Zoom 100%">100%</button>
+      <button type="button" id="btnMais" title="Aumentar">＋</button>
+      <button type="button" id="btnEnquadrar" title="Enquadrar o dia inteiro">⛶</button>
+    </div>
+    <button type="button" class="btn btn-yellow" id="btnNovo" title="Novo registro neste dia">＋ Novo</button>
+    <button type="button" class="btn" id="btnPagina" title="Colocar uma página atrás dos cartões">📄 Página</button>
+    <button type="button" class="btn" id="btnFiltros" title="Filtrar fotos e registros de todos os dias">🔎 Filtros</button>
+    <button type="button" class="btn" id="btnFotos" title="Configurar o envio das fotos para a planilha">📤 Fotos</button>
+    <button type="button" class="btn" id="btnImprimir" title="Imprimir o dia">🖨 Imprimir</button>
+    <button type="button" class="btn icone" id="btnBackup" title="Baixar backup JSON">⬇</button>
+    <button type="button" class="btn icone" id="btnRestaurar" title="Restaurar backup JSON">⬆</button>
+    <input type="file" id="fileJson" accept="application/json,.json" hidden/>
+  </div>
+</header>
+
+<main class="lousa" id="lousa">
+  <div class="mundo" id="mundo"></div>
+  <div class="vazio" id="vazio" style="display:none">
+    <span class="ico">🗂️</span>
+    <strong id="vazioTitulo">Nenhum cartão neste dia</strong>
+    <p id="vazioTexto">Escolha outra data ou puxe o RDO de novo.</p>
+    <button type="button" class="btn btn-ghost" id="vazioAnterior" style="display:none">Ver dia anterior</button>
+    <button type="button" class="btn btn-yellow" id="vazioNovo">+ Novo registro</button>
+  </div>
+</main>
+
+<!-- ============ modal: novo/editar registro ============ -->
+<div class="modal" id="modalForm">
+  <div class="modal-card">
+    <div class="modal-cab">
+      <h2 id="formTitulo">Novo registro</h2>
+      <button type="button" class="x" data-fechar>×</button>
+    </div>
+    <form class="form" id="form" novalidate>
+      <div class="aviso-rdo" id="avisoRdo" style="display:none">Cartão vindo do RDO — nome, serviço e local voltam ao valor da planilha na próxima sincronização. Foto e observação são suas e ficam.</div>
+
+      <div class="campos">
+        <div class="campo">
+          <label for="fData">Data</label>
+          <input type="date" id="fData"/>
+        </div>
+        <div class="campo">
+          <label for="fNome">Trabalhador</label>
+          <input type="text" id="fNome" list="dlNomes" placeholder="Ex: João da Silva" autocomplete="off"/>
+          <datalist id="dlNomes"></datalist>
+        </div>
+        <div class="campo">
+          <label for="fServico">Serviço</label>
+          <input type="text" id="fServico" list="dlServicos" placeholder="Ex: Passagem de eletroduto — ADI" autocomplete="off"/>
+          <datalist id="dlServicos"></datalist>
+        </div>
+        <div class="campo">
+          <label for="fLocal">Local</label>
+          <input type="text" id="fLocal" list="dlLocais" placeholder="Ex: Subsolo / Garagem — Eixo B2" autocomplete="off"/>
+          <datalist id="dlLocais"></datalist>
+        </div>
+        <div class="campo">
+          <label for="fObs">Observação (opcional)</label>
+          <textarea id="fObs" placeholder="Pendências, medições, ocorrências..."></textarea>
+        </div>
+      </div>
+
+      <div class="lado-foto">
+        <span class="rotulo">Foto do dia</span>
+        <div class="foto-box" id="fotoBox">
+          <div class="foto-conteudo" id="fotoConteudo">
+            <span class="ico">📷</span>
+            <strong>Clique, arraste ou tire</strong>
+            <small>JPG/PNG — reduzida ao salvar</small>
+          </div>
+          <input type="file" id="fileFoto" accept="image/*" aria-label="Escolher foto"/>
+        </div>
+      </div>
+
+      <div class="form-rodape">
+        <button type="button" class="btn btn-ghost" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-yellow" id="btnSalvar">Salvar no quadro</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ modal: filtros (galeria ao longo do tempo) ============ -->
+<div class="modal" id="modalFiltros">
+  <div class="modal-card" style="max-width:1100px">
+    <div class="modal-cab">
+      <h2>Filtrar fotos e registros</h2>
+      <button type="button" class="x" data-fechar>×</button>
+    </div>
+
+    <div class="filtros-painel">
+    <div class="filtros-grade">
+      <div class="campo">
+        <label for="ftDe">De</label>
+        <input type="date" id="ftDe"/>
+      </div>
+      <div class="campo">
+        <label for="ftAte">Até</label>
+        <input type="date" id="ftAte"/>
+      </div>
+      <div class="campo">
+        <label for="ftLocal">Local</label>
+        <select id="ftLocal"></select>
+      </div>
+      <div class="campo">
+        <label for="ftPav">Pavimento</label>
+        <select id="ftPav"></select>
+      </div>
+      <div class="campo">
+        <label for="ftServico">Serviço</label>
+        <select id="ftServico"></select>
+      </div>
+      <div class="campo">
+        <label for="ftFuncao">Função</label>
+        <select id="ftFuncao"></select>
+      </div>
+      <div class="campo">
+        <label for="ftEmpresa">Empresa</label>
+        <select id="ftEmpresa"></select>
+      </div>
+      <div class="campo">
+        <label for="ftNome">Trabalhador</label>
+        <select id="ftNome"></select>
+      </div>
+    </div>
+
+      <div class="filtros-acoes">
+        <span class="filtros-resumo" id="ftResumo"></span>
+        <button type="button" class="btn btn-ghost" id="ftLimpar">Limpar filtros</button>
+      </div>
+    </div>
+    <div class="galeria" id="ftGrade"></div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <div class="lb-barra">
+    <button type="button" id="lbMenos" title="Diminuir">−</button>
+    <span class="val" id="lbVal">100%</span>
+    <button type="button" id="lbMais" title="Aumentar">＋</button>
+    <button type="button" id="lbFechar" title="Fechar (Esc)">×</button>
+  </div>
+  <img id="lbImg" alt="Foto ampliada"/>
+  <div class="lb-info" id="lbInfo" style="display:none"></div>
+  <span class="lb-dica">arraste para mover · roda do mouse aumenta · Esc fecha</span>
+</div>
+
+<div class="modal" id="modalFotos">
+  <div class="modal-card" style="width:min(560px,100%)">
+    <div class="modal-cab">
+      <h2>Enviar fotos para a planilha</h2>
+      <button type="button" class="x" data-fechar>×</button>
+    </div>
+    <div style="padding:16px 18px;display:grid;gap:12px">
+      <p style="font-size:12.5px;line-height:1.5;color:var(--ink3);margin:0">
+        Cada foto salva vai direto para a aba <b>FOTOS</b> desta planilha:
+        <a id="cfgPlanilhaLink" href="#" target="_blank" rel="noopener" style="color:var(--ink);font-weight:600">FOTOS DO QUADRO DEC</a>
+        — com data, serviço, trabalhador e o link da foto no Drive.
+      </p>
+      <p style="font-size:12.5px;line-height:1.5;color:var(--ink3);margin:0">
+        As duas andam juntas: cartão excluído aqui sai da planilha, e o que for apagado,
+        criado ou corrigido na planilha aparece aqui em até 12 segundos.
+      </p>
+      <div id="cfgCampos" style="display:grid;gap:12px">
+        <div class="campo">
+          <label for="cfgUrl">URL do script</label>
+          <input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"/>
+        </div>
+        <div class="campo">
+          <label for="cfgToken">Senha (TOKEN)</label>
+          <input id="cfgToken" type="text" placeholder="a mesma senha do script" autocomplete="off"/>
+        </div>
+      </div>
+      <div id="cfgStatus" style="font-size:12px;color:var(--ink3);min-height:16px"></div>
+      <div class="form-rodape">
+        <button type="button" class="btn btn-ghost" data-fechar>Fechar</button>
+        <button type="button" class="btn" id="btnEnviarDia">Enviar fotos deste dia</button>
+        <button type="button" class="btn" id="btnTestarScript">Testar</button>
+        <button type="button" class="btn" id="btnFilaPagina">Reenviar pendentes</button>
+        <button type="button" class="btn btn-yellow" id="btnCfgSalvar">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="printArea"></section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var DB_NOME='quadro-registros', STORE='cards';
+  var DIA_KEY='quadro-dia';
+
+  var cards = [];
+  var dataAtual = '';
+  var filtro = '';
+  var editandoId = null;
+  var fotoAtual = '';
+  var abertoPorFoto = false;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var mundo=$('mundo'), lousa=$('lousa'), vazio=$('vazio');
+  var dataInp=$('data'), dataSel=$('dataSel'), busca=$('busca');
+  var fData=$('fData'), fNome=$('fNome'), fServico=$('fServico'), fLocal=$('fLocal'), fObs=$('fObs');
+  var fotoBox=$('fotoBox'), fotoConteudo=$('fotoConteudo'), fileFoto=$('fileFoto');
+  var modalForm=$('modalForm'), toastEl=$('toast');
+  var lightbox=$('lightbox'), lbImg=$('lbImg'), lbVal=$('lbVal');
+
+  /* ---------------- utilidades ---------------- */
+  function doisDig(n){ return String(n).padStart(2,'0'); }
+  function hojeISO(){
+    var d = new Date();
+    return d.getFullYear() + '-' + doisDig(d.getMonth()+1) + '-' + doisDig(d.getDate());
+  }
+  function dataBR(iso){
+    var p = String(iso || '').split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : (iso || '');
+  }
+  var DIAS_SEM = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  function diaSemana(iso){
+    var d = new Date(iso + 'T12:00:00');
+    return isNaN(d) ? '' : DIAS_SEM[d.getDay()];
+  }
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function fotoSrc(c){ return (c && (c.foto || c.fotoLink)) || ''; }
+  /* Fotos do Drive vêm de lh3.googleusercontent.com/d/ID sem tamanho definido e
+     o Google devolve uma versão pequena. Pedir =wNNN traz a imagem grande. */
+  var FULL_FOTO = 2200;
+  function fotoQ(src, w){
+    var s = String(src || '');
+    var m = s.match(/^(https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+)/);
+    return m ? m[1] + '=w' + w : s;
+  }
+  function uid(){
+    if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+  }
+  var toastTimer = null;
+  function toast(msg, ms){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 2800);
+  }
+
+  /* ---------------- IndexedDB ---------------- */
+  var dbp = new Promise(function(res, rej){
+    var req = indexedDB.open(DB_NOME, 1);
+    req.onupgradeneeded = function(){
+      var db = req.result;
+      if(!db.objectStoreNames.contains(STORE)){
+        db.createObjectStore(STORE, { keyPath:'id' });
+      }
+    };
+    req.onsuccess = function(){ res(req.result); };
+    req.onerror = function(){ rej(req.error); };
+  });
+  function pedido(r){
+    return new Promise(function(res, rej){
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error); };
+    });
+  }
+  async function loja(modo){ return (await dbp).transaction(STORE, modo).objectStore(STORE); }
+  async function lerTudo(){ return pedido((await loja('readonly')).getAll()); }
+  async function gravar(c){ return pedido((await loja('readwrite')).put(c)); }
+  async function apagar(id){ return pedido((await loja('readwrite')).delete(id)); }
+  async function gravarMuitos(lista){
+    if(!lista.length) return;
+    var db = await dbp;
+    await new Promise(function(res, rej){
+      var tx = db.transaction(STORE, 'readwrite'), st = tx.objectStore(STORE);
+      lista.forEach(function(c){ st.put(c); });
+      tx.oncomplete = function(){ res(); };
+      tx.onerror = function(){ rej(tx.error); };
+      tx.onabort = function(){ rej(tx.error); };
+    });
+  }
+  async function apagarMuitos(ids){
+    if(!ids.length) return;
+    var db = await dbp;
+    await new Promise(function(res, rej){
+      var tx = db.transaction(STORE, 'readwrite'), st = tx.objectStore(STORE);
+      ids.forEach(function(id){ st.delete(id); });
+      tx.oncomplete = function(){ res(); };
+      tx.onerror = function(){ rej(tx.error); };
+      tx.onabort = function(){ rej(tx.error); };
+    });
+  }
+
+  /* ---------------- foto ---------------- */
+  function pintarFoto(){
+    if(!fotoAtual){
+      fotoBox.classList.remove('tem-foto');
+      fotoConteudo.innerHTML = '<span class="ico">📷</span><strong>Clique, arraste ou tire</strong>' +
+                          '<small>JPG/PNG — reduzida ao salvar</small>';
+      return;
+    }
+    fotoBox.classList.add('tem-foto');
+    fotoConteudo.innerHTML = '<img src="' + fotoAtual + '" alt="Prévia da foto"/>' +
+      '<div class="foto-acoes">' +
+        '<button type="button" data-acao="trocar">Trocar</button>' +
+        '<button type="button" data-acao="remover">Remover</button>' +
+      '</div>';
+  }
+  function erroFoto(msg){
+    fotoBox.classList.remove('tem-foto');
+    fotoConteudo.innerHTML = '<span class="ico">⚠️</span>' +
+      '<strong>Não deu para usar a foto</strong>' +
+      '<small class="erro">' + esc(msg) + '</small>' +
+      '<small>toque aqui para escolher outra</small>';
+  }
+  var HEIC = /^image\/(heic|heif)$/i;
+  function ehHeic(file){
+    return HEIC.test(file.type || '') || /\.(heic|heif)$/i.test(file.name || '');
+  }
+  function comprimir(file){
+    return new Promise(function(res, rej){
+      var fr = new FileReader();
+      fr.onerror = function(){ rej(new Error('Não foi possível ler a imagem.')); };
+      fr.onload = function(){
+        var img = new Image();
+        img.onerror = function(){ rej(new Error('O navegador não abriu esta imagem. Salve como JPG e tente de novo.')); };
+        img.onload = function(){
+          // 1600px com qualidade 0.85: dá para ampliar a foto sem ficar borrada.
+          var max = 1600, w = img.width, h = img.height;
+          var f = Math.min(1, max / Math.max(w, h));
+          w = Math.round(w * f); h = Math.round(h * f);
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          res(cv.toDataURL('image/jpeg', 0.85));
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  async function usarArquivo(file){
+    if(!file) return;
+    if(ehHeic(file)){
+      erroFoto('Foto em HEIC (formato do iPhone) não abre no navegador. Nas opções da câmera, escolha “Mais compatível” ou tire a foto pelo botão de câmera.');
+      toast('Formato HEIC não suportado — use JPG.');
+      return;
+    }
+    if(file.type && !/^image\//.test(file.type)){
+      erroFoto('O arquivo “' + (file.name || '') + '” não é uma imagem.');
+      toast('Escolha uma imagem (JPG/PNG).');
+      return;
+    }
+    try{
+      fotoAtual = await comprimir(file);
+      pintarFoto();
+    }catch(e){
+      var msg = e && e.message ? e.message : 'Não consegui usar a imagem.';
+      erroFoto(msg);
+      toast(msg);
+    }
+  }
+  fotoBox.addEventListener('click', function(e){
+    var acao = e.target.closest('[data-acao]');
+    if(acao){
+      e.preventDefault();
+      e.stopPropagation();
+      if(acao.dataset.acao === 'remover'){ fotoAtual = ''; pintarFoto(); }
+      else fileFoto.click();
+      return;
+    }
+    if(e.target === fileFoto) return;   // o próprio input abre o seletor
+    fileFoto.click();
+  });
+  fotoBox.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fileFoto.click(); }
+  });
+  fileFoto.addEventListener('change', function(e){
+    usarArquivo(e.target.files && e.target.files[0]);
+    e.target.value = '';
+  });
+  fotoBox.addEventListener('dragover', function(e){ e.preventDefault(); fotoBox.classList.add('arrastando'); });
+  fotoBox.addEventListener('dragleave', function(){ fotoBox.classList.remove('arrastando'); });
+  fotoBox.addEventListener('drop', function(e){
+    e.preventDefault(); fotoBox.classList.remove('arrastando');
+    usarArquivo(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+  });
+
+  /* ---------------- lousa: pan, zoom e cartões ---------------- */
+  var COLS = 4, PASSO_X = 360, PASSO_Y = 216;
+  var vista = { x:60, y:90, z:1 };
+  var primeiraCarga = true;
+  var panLousa = null;
+
+  function aplicarVista(){
+    mundo.style.transform = 'translate(' + vista.x + 'px,' + vista.y + 'px) scale(' + vista.z + ')';
+    var gs = Math.max(8, 24 * vista.z);
+    lousa.style.backgroundSize = gs + 'px ' + gs + 'px';
+    lousa.style.backgroundPosition = (vista.x % gs) + 'px ' + (vista.y % gs) + 'px';
+    $('btnFit').textContent = Math.round(vista.z * 100) + '%';
+  }
+  function zoomEm(f, cx, cy){
+    var antigo = vista.z;
+    var novo = Math.max(0.1, Math.min(4, antigo * f));
+    if(novo === antigo) return;
+    vista.x = cx - (cx - vista.x) * (novo / antigo);
+    vista.y = cy - (cy - vista.y) * (novo / antigo);
+    vista.z = novo;
+    aplicarVista();
+  }
+  function cartoesNaLousa(){
+    return cards.filter(function(c){ return c.data === dataAtual && combina(c); });
+  }
+  function enquadrar(){
+    var vis = cartoesNaLousa();
+    if(!vis.length){
+      vista = { x:60, y:90, z:1 };
+      aplicarVista();
+      return;
+    }
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    vis.forEach(function(c){
+      minX = Math.min(minX, c.px); minY = Math.min(minY, c.py);
+      maxX = Math.max(maxX, c.px + 330); maxY = Math.max(maxY, c.py + 196);
+    });
+    minY -= 100;                                  // etiqueta do dia acima da grade
+    var pad = 80;
+    var lw = lousa.clientWidth || innerWidth, lh = lousa.clientHeight || innerHeight;
+    var bw = Math.max(260, maxX - minX), bh = Math.max(200, maxY - minY);
+    var z = Math.max(0.1, Math.min(1.05, Math.min((lw - pad * 2) / bw, (lh - pad * 2) / bh)));
+    vista.z = z;
+    vista.x = (lw - bw * z) / 2 - minX * z;
+    vista.y = (lh - bh * z) / 2 - minY * z + 10;
+    aplicarVista();
+  }
+  function inicioDia(){
+    var vis = cartoesNaLousa();
+    if(!vis.length){ vista = { x:60, y:90, z:1 }; aplicarVista(); return; }
+    var minX = Infinity, minY = Infinity;
+    vis.forEach(function(c){
+      minX = Math.min(minX, c.px); minY = Math.min(minY, c.py);
+    });
+    minY -= 100;
+    var lw = lousa.clientWidth || innerWidth;
+    vista.z = Math.max(0.3, Math.min(0.8, (lw - 120) / (COLS * PASSO_X - 30)));
+    vista.x = 70 - minX * vista.z;
+    vista.y = 110 - minY * vista.z;
+    aplicarVista();
+  }
+  $('btnMais').addEventListener('click', function(){ zoomEm(1.15, lousa.clientWidth / 2, lousa.clientHeight / 2); });
+  $('btnMenos').addEventListener('click', function(){ zoomEm(1 / 1.15, lousa.clientWidth / 2, lousa.clientHeight / 2); });
+  $('btnFit').addEventListener('click', function(){ zoomEm(1 / vista.z, lousa.clientWidth / 2, lousa.clientHeight / 2); });
+  $('btnEnquadrar').addEventListener('click', enquadrar);
+
+  lousa.addEventListener('wheel', function(e){
+    e.preventDefault();
+    var r = lousa.getBoundingClientRect();
+    zoomEm(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - r.left, e.clientY - r.top);
+  }, { passive:false });
+
+  lousa.addEventListener('pointerdown', function(e){
+    if(e.button !== 0) return;
+    if(e.target.closest('.carta') || e.target.closest('.etiqueta-dia') || e.target.closest('.vazio') ||
+       e.target.closest('.pagina-cab') || e.target.closest('.pagina-resize')) return;
+    try{ lousa.setPointerCapture(e.pointerId); }catch(err){}
+    lousa.classList.add('arrastando');
+    panLousa = { x:e.clientX, y:e.clientY, ox:vista.x, oy:vista.y };
+  });
+  lousa.addEventListener('pointermove', function(e){
+    if(!panLousa) return;
+    vista.x = panLousa.ox + (e.clientX - panLousa.x);
+    vista.y = panLousa.oy + (e.clientY - panLousa.y);
+    aplicarVista();
+  });
+  function fimPan(){ panLousa = null; lousa.classList.remove('arrastando'); }
+  lousa.addEventListener('pointerup', fimPan);
+  lousa.addEventListener('pointercancel', fimPan);
+
+
+
+  /* ---------------- foto ampliada ---------------- */
+  var lbZoom = 1, lbX = 0, lbY = 0, lbArraste = null;
+  function aplicarLb(){
+    lbImg.style.transform = 'translate(' + lbX + 'px,' + lbY + 'px) scale(' + lbZoom + ')';
+    lbVal.textContent = Math.round(lbZoom * 100) + '%';
+  }
+  function abrirLightbox(src, c){
+    if(!src) return;
+    // Foto pequena não fica perdida na tela: amplia até caber confortavelmente.
+    lbImg.onload = function(){
+      var nw = lbImg.naturalWidth || 1, nh = lbImg.naturalHeight || 1;
+      var s = Math.min((innerWidth * 0.86) / nw, (innerHeight * 0.72) / nh);
+      lbZoom = Math.max(1, Math.min(2.5, s));
+      lbX = 0; lbY = 0;
+      aplicarLb();
+    };
+    lbImg.src = fotoQ(src, FULL_FOTO);
+    lbZoom = 1; lbX = 0; lbY = 0;
+    aplicarLb();
+    var info = $('lbInfo');
+    if(info){
+      if(c){
+        var onde = [c.pav, localSemPav(c)].filter(Boolean).join(' · ');
+        info.innerHTML = '<b>' + esc(c.servico || 'Foto') + '</b><span>' +
+          esc([dataBR(c.data), c.nome || '', onde].filter(Boolean).join(' · ')) + '</span>';
+        info.style.display = 'block';
+      }else{
+        info.innerHTML = '';
+        info.style.display = 'none';
+      }
+    }
+    lightbox.classList.add('aberto');
+  }
+  function fecharLightbox(){
+    lightbox.classList.remove('aberto');
+    lbArraste = null; lbImg.classList.remove('arrastando');
+  }
+  function lbAplicarZoom(f){
+    lbZoom = Math.max(0.4, Math.min(6, Math.round(lbZoom * f * 100) / 100));
+    aplicarLb();
+  }
+  $('lbMais').addEventListener('click', function(){ lbAplicarZoom(1.25); });
+  $('lbMenos').addEventListener('click', function(){ lbAplicarZoom(1/1.25); });
+  $('lbFechar').addEventListener('click', fecharLightbox);
+  lightbox.addEventListener('click', function(e){ if(e.target === lightbox) fecharLightbox(); });
+  lightbox.addEventListener('wheel', function(e){
+    e.preventDefault();
+    lbAplicarZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12);
+  }, { passive:false });
+  lbImg.addEventListener('dblclick', function(){ lbZoom = 1; lbX = 0; lbY = 0; aplicarLb(); });
+  lbImg.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    lbImg.setPointerCapture(e.pointerId);
+    lbImg.classList.add('arrastando');
+    lbArraste = { x:e.clientX, y:e.clientY, ox:lbX, oy:lbY };
+  });
+  lbImg.addEventListener('pointermove', function(e){
+    if(!lbArraste) return;
+    lbX = lbArraste.ox + (e.clientX - lbArraste.x);
+    lbY = lbArraste.oy + (e.clientY - lbArraste.y);
+    aplicarLb();
+  });
+  lbImg.addEventListener('pointerup', function(){
+    lbArraste = null; lbImg.classList.remove('arrastando');
+  });
+
+  /* ---------------- páginas (folhas) atrás dos cartões ---------------- */
+  var PAG_KEY = 'quadro-paginas';
+  var paginas = [];
+  var arrastePag = null, tamanhoPag = null;
+
+  function lerPaginas(){
+    try{
+      var arr = JSON.parse(localStorage.getItem(PAG_KEY) || '[]');
+      paginas = Array.isArray(arr) ? arr.filter(function(p){ return p && p.id && p.dia; }) : [];
+    }catch(e){ paginas = []; }
+  }
+  function salvarPaginas(){
+    try{ localStorage.setItem(PAG_KEY, JSON.stringify(paginas)); }catch(e){}
+  }
+  function paginasDoDia(){
+    return paginas.filter(function(p){ return p.dia === dataAtual; });
+  }
+  function paginaPorId(id){
+    return paginas.filter(function(p){ return p.id === id; })[0] || null;
+  }
+  function paginaHTML(p){
+    return '<div class="pagina" data-pag="' + esc(p.id) + '" ' +
+      'style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + p.w + 'px;height:' + p.h + 'px">' +
+      '<div class="pagina-cab"><span>' + esc(p.titulo || 'Página') + '</span>' +
+        '<button type="button" class="pagina-x" data-delpag="' + esc(p.id) + '" title="Remover página">×</button></div>' +
+      '<div class="pagina-resize" data-resizepag="' + esc(p.id) + '" title="Redimensionar página"></div>' +
+    '</div>';
+  }
+  function novaPagina(){
+    var vis = cartoesNaLousa();
+    var x = 0, y = -140, w = COLS * PASSO_X - 30, h = 3 * PASSO_Y;
+    if(vis.length){
+      var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      vis.forEach(function(c){
+        minX = Math.min(minX, c.px); minY = Math.min(minY, c.py);
+        maxX = Math.max(maxX, c.px + 330); maxY = Math.max(maxY, c.py + 196);
+      });
+      x = minX - 40; y = minY - 140;
+      w = (maxX - minX) + 80; h = (maxY - minY) + 230;
+    }
+    paginas.push({ id:'pg_' + uid(), dia:dataAtual, x:x, y:y, w:w, h:h, titulo:'Página — ' + dataBR(dataAtual) });
+    salvarPaginas();
+    render();
+    toast('Página colocada atrás dos cartões.');
+  }
+  function removerPagina(id){
+    paginas = paginas.filter(function(p){ return p.id !== id; });
+    salvarPaginas();
+    render();
+    toast('Página removida.');
+  }
+  $('btnPagina').addEventListener('click', novaPagina);
+
+  mundo.addEventListener('pointerdown', function(e){
+    if(e.button !== 0) return;
+    var del = e.target.closest('[data-delpag]');
+    if(del){ e.stopPropagation(); removerPagina(del.dataset.delpag); return; }
+    var rz = e.target.closest('[data-resizepag]');
+    if(rz){
+      var pr = paginaPorId(rz.dataset.resizepag);
+      if(!pr) return;
+      e.preventDefault();
+      tamanhoPag = { el:rz.closest('.pagina'), p:pr, sx:e.clientX, sy:e.clientY, w:pr.w, h:pr.h };
+      return;
+    }
+    var cab = e.target.closest('.pagina-cab');
+    if(cab){
+      var el = cab.closest('.pagina');
+      var p = paginaPorId(el.dataset.pag);
+      if(!p) return;
+      e.preventDefault();
+      arrastePag = { el:el, p:p, sx:e.clientX, sy:e.clientY, ox:p.x, oy:p.y };
+    }
+  });
+  window.addEventListener('pointermove', function(e){
+    if(!arrastePag && !tamanhoPag) return;
+    if(arrastePag){
+      arrastePag.p.x = arrastePag.ox + (e.clientX - arrastePag.sx) / vista.z;
+      arrastePag.p.y = arrastePag.oy + (e.clientY - arrastePag.sy) / vista.z;
+      arrastePag.el.style.left = arrastePag.p.x + 'px';
+      arrastePag.el.style.top = arrastePag.p.y + 'px';
+    }else{
+      tamanhoPag.p.w = Math.max(240, tamanhoPag.w + (e.clientX - tamanhoPag.sx) / vista.z);
+      tamanhoPag.p.h = Math.max(160, tamanhoPag.h + (e.clientY - tamanhoPag.sy) / vista.z);
+      tamanhoPag.el.style.width = tamanhoPag.p.w + 'px';
+      tamanhoPag.el.style.height = tamanhoPag.p.h + 'px';
+    }
+  });
+  window.addEventListener('pointerup', function(){
+    if(!arrastePag && !tamanhoPag) return;
+    arrastePag = null; tamanhoPag = null;
+    salvarPaginas();
+  });
+
+  /* ---------------- datas / filtro ---------------- */
+  function datasDisponiveis(){
+    var m = Object.create(null);
+    cards.forEach(function(c){ if(c.data) m[c.data] = (m[c.data] || 0) + 1; });
+    return Object.keys(m).sort().reverse().map(function(d){ return { data:d, n:m[d] }; });
+  }
+  function ultimaDataRDO(){
+    var m = '';
+    cards.forEach(function(c){ if(c.fonte === 'rdo' && c.data > m) m = c.data; });
+    return m;
+  }
+  function passoData(dir){
+    var ds = datasDisponiveis();
+    if(!ds.length) return;
+    var lista = ds.map(function(x){ return x.data; });
+    var i = lista.indexOf(dataAtual);
+    if(i < 0){
+      var alvo = dataAtual;
+      var prox = dir > 0 ? lista.filter(function(d){ return d > alvo; }).pop()
+                         : lista.filter(function(d){ return d < alvo; })[0];
+      if(prox) irPara(prox);
+      return;
+    }
+    // lista vem da data mais nova para a mais antiga
+    var j = Math.min(lista.length - 1, Math.max(0, i - dir));
+    if(j !== i) irPara(lista[j]);
+  }
+  function irPara(iso){
+    if(!iso) return;
+    dataAtual = iso;
+    try{ localStorage.setItem(DIA_KEY, iso); }catch(e){}
+    dataInp.value = iso;
+    render();
+    inicioDia();
+  }
+  function cartoesDoDia(){
+    return cards.filter(function(c){ return c.data === dataAtual; });
+  }
+  function combina(c){
+    if(!filtro) return true;
+    var alvo = [c.nome, c.servico, c.local, c.obs, c.det, c.pav].join(' ').toLowerCase();
+    return alvo.indexOf(filtro) > -1;
+  }
+
+  /* ---------------- render ---------------- */
+  var ORDEM_PAV = ['TÉRREO', '1º', '2º', '3º', '4º', 'EANE', 'EANC', 'EADE', 'INF'];
+  function pavOrd(p){
+    var i = ORDEM_PAV.indexOf(p);
+    return i < 0 ? 20 : i;
+  }
+  function cartaHTML(c){
+    return '<div class="carta-foto">' +
+        (fotoSrc(c)
+          ? '<img src="' + esc(fotoQ(fotoSrc(c), 900)) + '" alt="Foto — ' + esc(c.servico) + '"/>'
+          : '<span class="sem">🧾</span><button type="button" class="foto-add" data-foto="' + esc(c.id) + '">📷 foto</button>') +
+      '</div>' +
+      '<div class="carta-info">' +
+        (c.pav ? '<span class="carta-pav">' + esc(c.pav) + '</span>' : '') +
+        '<h3>' + esc(c.servico) + '</h3>' +
+        '<div class="carta-quem">👷 ' + esc(c.nome) + '</div>' +
+        '<div class="carta-onde">📍 ' + esc(c.local || '—') + '</div>' +
+        (c.det ? '<div class="carta-det">' + esc(c.det) + '</div>' : '') +
+        '<p class="carta-obs">' + (c.obs ? esc(c.obs) : (c.fonte === 'rdo' ? 'sem observação' : 'cartão manual')) + '</p>' +
+      '</div>';
+  }
+  function doDiaOrdenado(){
+    return cartoesDoDia().sort(function(a, b){
+      var pa = pavOrd(a.pav), pb = pavOrd(b.pav);
+      if(pa !== pb) return pa - pb;
+      return (a.nome || '').localeCompare(b.nome || '', 'pt-BR') ||
+             (a.servico || '').localeCompare(b.servico || '', 'pt-BR');
+    });
+  }
+  function render(){
+    var doDia = doDiaOrdenado();
+    var visiveis = doDia.filter(combina);
+
+    var tituloDia = dataAtual ? dataBR(dataAtual) : '—';
+    var rotuloDia = dataAtual
+      ? (diaSemana(dataAtual) || 'quadro do dia') + (dataAtual === hojeISO() ? ' · hoje' : '')
+      : 'quadro do dia';
+
+    var pessoas = Object.create(null), empresas = Object.create(null), servicos = Object.create(null);
+    doDia.forEach(function(c){
+      if(c.nome) pessoas[c.nome] = 1;
+      var emp = String(c.det || '').split(' · ')[0];
+      if(emp) empresas[emp] = 1;
+      if(c.servico) servicos[c.servico] = 1;
+    });
+    var chips = [];
+    if(doDia.length){
+      chips.push(doDia.length + (doDia.length === 1 ? ' cartão' : ' cartões'));
+      chips.push(Object.keys(pessoas).length + ' trabalhador' + (Object.keys(pessoas).length === 1 ? '' : 'es'));
+      if(Object.keys(empresas).length) chips.push(Object.keys(empresas).length + ' empresa' + (Object.keys(empresas).length === 1 ? '' : 's'));
+      if(filtro) chips.push(visiveis.length + ' no filtro');
+    }
+    var chipsHTML = chips.map(function(t){ return '<span class="chip">' + esc(t) + '</span>'; }).join('');
+
+    // cartões já vêm fixados na grade do dia
+    doDia.forEach(function(c, i){
+      c.px = (i % COLS) * PASSO_X;
+      c.py = Math.floor(i / COLS) * PASSO_Y;
+    });
+
+    var paginasHTML = paginasDoDia().map(paginaHTML).join('');
+    var etiqueta = '<div class="etiqueta-dia" style="left:0px;top:-100px">' +
+      '<h2><small>' + esc(rotuloDia) + '</small><span>' + esc(tituloDia) + '</span></h2>' +
+      (chipsHTML ? '<div class="chips">' + chipsHTML + '</div>' : '') +
+    '</div>';
+
+    mundo.innerHTML = etiqueta + paginasHTML + visiveis.map(function(c){
+      return '<article class="carta" data-id="' + esc(c.id) + '" tabindex="0" ' +
+        'style="left:' + c.px + 'px;top:' + c.py + 'px">' + cartaHTML(c) + '</article>';
+    }).join('');
+
+    vazio.style.display = visiveis.length ? 'none' : 'block';
+    if(!visiveis.length){
+      var anterior = datasDisponiveis().filter(function(x){ return x.data < dataAtual; })[0];
+      if(!doDia.length){
+        $('vazioTitulo').textContent = 'Nenhum registro em ' + dataBR(dataAtual);
+        $('vazioTexto').textContent = 'Escolha outra data, use ‹ › ou puxe o RDO de novo.';
+      }else{
+        $('vazioTitulo').textContent = 'Nada com esse filtro neste dia';
+        $('vazioTexto').textContent = 'Limpe a busca para ver os ' + doDia.length + ' cartões de ' + dataBR(dataAtual) + '.';
+      }
+      $('vazioAnterior').style.display = anterior ? '' : 'none';
+      $('vazioAnterior').onclick = function(){ if(anterior) irPara(anterior.data); };
+    }
+
+    var ultima = ultimaDataRDO();
+    $('resumoTopo').textContent = cards.length
+      ? cards.length + ' registros · RDO ' + (ultima ? dataBR(ultima) : 'sem dados')
+      : 'quadro vazio';
+
+    desenharDatas();
+    marcarFotos();
+  }
+  function desenharDatas(){
+    var ds = datasDisponiveis();
+    var atual = dataAtual;
+    var tem = ds.some(function(x){ return x.data === atual; });
+    dataSel.innerHTML = (tem ? '' : (atual ? '<option value="' + atual + '">' + dataBR(atual) + ' · sem registros</option>' : '')) +
+      ds.map(function(x){
+        return '<option value="' + x.data + '">' + dataBR(x.data) + ' · ' + x.n + (x.n === 1 ? ' cartão' : ' cartões') + '</option>';
+      }).join('');
+    if(atual) dataSel.value = atual;
+    dataInp.value = atual || '';
+  }
+
+  /* ---------------- modal de registro ---------------- */
+  function unicos(campo, limite){
+    var m = Object.create(null);
+    cards.forEach(function(c){ if(c[campo]) m[c[campo]] = (m[c[campo]] || 0) + 1; });
+    var ks = Object.keys(m);
+    if(limite && ks.length > limite){
+      ks.sort(function(a, b){ return m[b] - m[a]; });
+      ks = ks.slice(0, limite);
+    }
+    return ks.sort(function(a, b){ return a.localeCompare(b, 'pt-BR'); });
+  }
+  function atualizarDatalists(){
+    function dl(id, campo){
+      $(id).innerHTML = unicos(campo, 300).map(function(v){ return '<option value="' + esc(v) + '"></option>'; }).join('');
+    }
+    dl('dlNomes', 'nome'); dl('dlServicos', 'servico'); dl('dlLocais', 'local');
+  }
+  function abrirForm(id, porFoto){
+    var c = id ? cards.filter(function(x){ return x.id === id; })[0] : null;
+    editandoId = c ? c.id : null;
+    abertoPorFoto = !!porFoto;
+    fotoAtual = c && c.foto ? c.foto : '';
+    fData.value = c ? c.data : (dataAtual || hojeISO());
+    fNome.value = c ? c.nome : '';
+    fServico.value = c ? c.servico : '';
+    fLocal.value = c ? c.local : '';
+    fObs.value = c ? (c.obs || '') : '';
+    $('formTitulo').textContent = c ? 'Editar cartão' : 'Novo registro';
+    $('avisoRdo').style.display = c && c.fonte === 'rdo' ? 'block' : 'none';
+    atualizarDatalists();
+    pintarFoto();
+    modalForm.classList.add('aberto');
+    if(!abertoPorFoto) setTimeout(function(){ fNome.focus(); }, 60);
+  }
+  function fecharForm(){
+    modalForm.classList.remove('aberto');
+    editandoId = null; fotoAtual = ''; abertoPorFoto = false;
+  }
+
+  /* ---------------- desfazer (Ctrl+Z) ---------------- */
+  var historico = [];
+  function clonar(c){ return c ? JSON.parse(JSON.stringify(c)) : null; }
+  function empilhar(itens){
+    itens = itens.filter(Boolean);
+    if(!itens.length) return;
+    historico.push(itens);
+    if(historico.length > 40) historico.shift();
+  }
+  async function desfazer(){
+    if(!historico.length){ toast('Nada para desfazer.'); return; }
+    var itens = historico.pop();
+    try{
+      for(var i = itens.length - 1; i >= 0; i--){
+        var it = itens[i];
+        if(it.antes) await gravar(it.antes);
+        else await apagar(it.id);
+      }
+      cards = await lerTudo();
+      fecharForm();
+      render();
+      toast('Desfeito.');
+    }catch(err){
+      toast('Não consegui desfazer.');
+    }
+  }
+  modalForm.addEventListener('click', function(e){
+    if(e.target === modalForm || e.target.closest('[data-fechar]')) fecharForm();
+  });
+  $('form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var nome = fNome.value.trim(), serv = fServico.value.trim();
+    var dat = fData.value || dataAtual;
+    if(!nome || !serv || !dat){ toast('Preencha data, trabalhador e serviço.'); return; }
+    var base = editandoId ? cards.filter(function(x){ return x.id === editandoId; })[0] : null;
+    var antes = base ? clonar(base) : null;
+    var c;
+    if(base){
+      c = Object.assign({}, base, {
+        data: dat, nome: nome, servico: serv,
+        local: fLocal.value.trim() || (base.pav || '—'),
+        obs: fObs.value.trim(),
+        foto: fotoAtual || ''
+      });
+    }else{
+      c = {
+        id: uid(), fonte: 'manual', data: dat, nome: nome, servico: serv,
+        local: fLocal.value.trim() || '—', pav: '', det: 'cartão manual',
+        obs: fObs.value.trim(), foto: fotoAtual || '', criadoEm: Date.now()
+      };
+    }
+    // Foto removida de um cartão que já tinha foto = registro apagado: apaga a
+    // linha na planilha (e a foto no Drive), não só a imagem do cartão.
+    if(base && !String(fotoAtual || '').trim() && (base.foto || base.fotoLink)){
+      if(!confirm('Remover a foto apaga o registro inteiro: o cartão sai do quadro e a linha sai da planilha.\n\nApagar "' +
+                  (base.servico || 'cartão') + '" de ' + dataBR(base.data) + '?')) return;
+      await apagarRegistroSemFoto(base, antes);
+      return;
+    }
+    await gravar(c);
+    empilhar([{ id:c.id, antes:antes, depois:c }]);
+    cards = await lerTudo();
+    fecharForm();
+    if(dat !== dataAtual) irPara(dat); else render();
+    toast(base ? 'Cartão atualizado.' : 'Registro salvo em ' + dataBR(dat) + '.');
+    if(c.foto && (!base || base.foto !== c.foto)){
+      if(!cfgFotos.url) toast('Foto salva no quadro — configure o envio em 📤 Fotos para ela ir para a planilha.');
+      else sincronizarFotos(false, [c]);
+    }
+  });
+  mundo.addEventListener('click', function(e){
+    var imagem = e.target.closest('.carta-foto img');
+    if(imagem){
+      e.stopPropagation();
+      var art = imagem.closest('[data-id]');
+      var dono = art ? cards.filter(function(x){ return x.id === art.dataset.id; })[0] : null;
+      abrirLightbox(imagem.getAttribute('src'), dono);
+      return;
+    }
+    var btnFoto = e.target.closest('[data-foto]');
+    if(btnFoto){ e.stopPropagation(); abrirForm(btnFoto.dataset.foto, true); return; }
+    var el = e.target.closest('[data-id]');
+    if(el) abrirForm(el.dataset.id);
+  });
+  mundo.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target.closest('[data-id]');
+    if(!el) return;
+    e.preventDefault();
+    abrirForm(el.dataset.id);
+  });
+
+  /* ---------------- navegação / filtro ---------------- */
+  $('btnPrev').addEventListener('click', function(){ passoData(-1); });
+  $('btnNext').addEventListener('click', function(){ passoData(1); });
+  $('btnHoje').addEventListener('click', function(){ irPara(hojeISO()); });
+  dataInp.addEventListener('change', function(){ if(this.value) irPara(this.value); });
+  dataSel.addEventListener('change', function(){ if(this.value) irPara(this.value); });
+  busca.addEventListener('input', function(){
+    filtro = this.value.trim().toLowerCase();
+    render();
+  });
+  $('btnNovo').addEventListener('click', function(){ abrirForm(null); });
+  $('vazioNovo').addEventListener('click', function(){ abrirForm(null); });
+
+  /* ---------------- fotos → planilha (Apps Script) ---------------- */
+  var FOTOS_CFG_KEY = 'quadro-fotos-cfg';
+  var FOTOS_INTERVALO = 5 * 60 * 1000;   // envia sozinho a cada 5 minutos
+  /* Planilha de destino — fixa, não precisa configurar nada.
+     FOTOS_PADRAO.url: URL do App da Web (/exec) do script web/apps-script-fotos.gs.
+     Com ela preenchida o quadro envia sozinho, sem pedir URL nem senha. */
+  var FOTOS_PLANILHA_ID = '1VJvCL4tVl-lKT-5P_gX8E28fhPrba0ZhvSvEYSIzc-0';
+  var FOTOS_PADRAO = {
+    url: 'https://script.google.com/macros/s/AKfycbwzKxwSBQD3illZCG7TYyTcKBPjAfL-b6uRS8aag-2UTD1awTsUKkBifaCeQPBARmsQ2w/exec',
+    token: 'troque-esta-senha'
+  };
+  var cfgFotos = { url: '', token: '' };
+
+  function lerCfgFotos(){
+    var padrao = { url: String(FOTOS_PADRAO.url || ''), token: String(FOTOS_PADRAO.token || '') };
+    try{
+      var o = JSON.parse(localStorage.getItem(FOTOS_CFG_KEY) || '{}') || {};
+      // O arquivo manda: se a URL padrão já está aqui, ela vale mais que a antiga do navegador.
+      cfgFotos = { url: padrao.url || String(o.url || ''), token: padrao.token || String(o.token || '') };
+    }catch(e){ cfgFotos = padrao; }
+  }
+  function salvarCfgFotos(){
+    try{ localStorage.setItem(FOTOS_CFG_KEY, JSON.stringify(cfgFotos)); }catch(e){}
+  }
+  function dadosDaFoto(c){
+    var partes = String(c.det || '').split(' · ');
+    return {
+      token: cfgFotos.token,
+      chave: c.id,
+      data: c.data || '',
+      servico: c.servico || '',
+      nome: c.nome || '',
+      empresa: partes[0] || '',
+      local: c.local || '',
+      pav: c.pav || '',
+      obs: c.obs || '',
+      foto: c.foto || ''
+    };
+  }
+  function urlScript(acao, extra){
+    var u = cfgFotos.url + '?acao=' + encodeURIComponent(acao) +
+            '&token=' + encodeURIComponent(cfgFotos.token) + '&_=' + Date.now();
+    return extra ? u + '&' + extra : u;
+  }
+  function chamarScript(acao, extra){
+    return fetch(urlScript(acao, extra), { redirect: 'follow', cache: 'no-store' })
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        var j = null;
+        try{ j = JSON.parse(txt); }catch(e){}
+        if(j) return j;
+        return { ok: false, erro: 'o script respondeu algo que não é JSON (confira se a URL termina em /exec)' };
+      })
+      .catch(function(){
+        return { ok: false, erro: 'não consegui falar com o script (URL, implantação ou CORS)' };
+      });
+  }
+  function esperar(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  /* Confere na planilha se a linha do cartão entrou de verdade. */
+  function conferirNaPlanilha(chave, tentativa){
+    tentativa = tentativa || 1;
+    return chamarScript('ver', 'chave=' + encodeURIComponent(chave)).then(function(j){
+      if(j && j.ok && j.achou) return { ok: true, linha: j.linha };
+      if(j && j.ok && !j.ver)
+        return { ok: false, erro: 'o script publicado é antigo — reimplante uma "Nova versão" no Apps Script' };
+      if(j && j.ok && j.achou === undefined)
+        return { ok: false, erro: 'o script está na versão antiga — reimplante uma "Nova versão" no Apps Script' };
+      if(j && j.ok && !j.achou){
+        if(tentativa < 4) return esperar(2000).then(function(){ return conferirNaPlanilha(chave, tentativa + 1); });
+        return { ok: false, erro: j.motivo || 'a foto não apareceu na planilha' };
+      }
+      return { ok: false, erro: (j && j.erro) || 'não consegui conferir na planilha' };
+    });
+  }
+  function motivoDoErro(fallback){
+    return chamarScript('log', 'n=1').then(function(j){
+      if(j && j.ok && j.erros && j.erros.length){
+        var e = j.erros[j.erros.length - 1];
+        var m = [e.onde, e.erro].filter(Boolean).join(': ');
+        if(m) return m;
+      }
+      return fallback;
+    });
+  }
+  function postarFoto(payload){
+    var corpo = JSON.stringify(payload);
+    function conferindo(){
+      return conferirNaPlanilha(payload.chave).then(function(v){
+        if(v.ok) return { ok: true, linha: v.linha };
+        return motivoDoErro(v.erro).then(function(m){ return { ok: false, erro: m }; });
+      });
+    }
+    return fetch(cfgFotos.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: corpo,
+      redirect: 'follow'
+    }).then(function(r){ return r.text(); }).then(function(txt){
+      var j = null;
+      try{ j = JSON.parse(txt); }catch(e){}
+      if(j && j.ok) return { ok: true, linha: j.linha };
+      if(j && j.erro) return { ok: false, erro: j.erro };
+      // Resposta ilegível: não marca como enviada sem antes conferir na planilha.
+      return conferindo();
+    }).catch(function(){
+      // O Apps Script redireciona o POST e o navegador às vezes bloqueia a leitura
+      // da resposta. Confere na planilha em vez de marcar como enviada no escuro.
+      return conferindo();
+    });
+  }
+  function hashFoto(f){
+    var s = String(f || ''), h = 5381;
+    for(var i = 0; i < s.length; i += 97){ h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; }
+    return s.length + ':' + h.toString(36);
+  }
+  function pendentesFoto(){
+    return cards.filter(function(c){
+      // Só reenvia o que mudou. Foto apagada na planilha NÃO volta: ela sai do
+      // cartão em aplicarPlanilha (a planilha e o quadro são a mesma coisa).
+      return c.foto && c.enviadoHash !== hashFoto(c.foto);
+    });
+  }
+  var enviandoFotos = false;
+
+  function marcarEnviada(c, semConfirmacao){
+    c.enviadoEm = Date.now();
+    c.enviadoHash = hashFoto(c.foto);
+    c.enviadoSemConfirmacao = !!semConfirmacao;
+    return gravar(c).then(function(){
+      cards = cards.map(function(x){ return x.id === c.id ? c : x; });
+    }).catch(function(){});
+  }
+  function sincronizarFotos(manual, lista){
+    if(enviandoFotos){ if(manual) toast('Já estou enviando as fotos.'); return; }
+    if(!cfgFotos.url){
+      if(manual) toast('Configure a URL do script em 📤 Fotos.');
+      return;
+    }
+    var fila = (lista || pendentesFoto()).slice();
+    if(!fila.length){
+      marcarFotos();
+      if(manual) toast('Nenhuma foto pendente.');
+      return;
+    }
+    enviandoFotos = true;
+    var i = 0, ok = 0, falhou = 0, ultimoErro = '';
+    function naTela(txt){
+      if($('modalFotos').classList.contains('aberto')) $('cfgStatus').textContent = txt;
+    }
+    function fim(){
+      enviandoFotos = false;
+      marcarFotos();
+      naTela(ok + ' enviada(s)' + (falhou ? ' · ' + falhou + ' falhou(ram): ' + ultimoErro : '') +
+             ' · ' + pendentesFoto().length + ' pendente(s) no quadro.');
+      if(ok || falhou){
+        toast(ok + ' foto(s) na planilha' + (falhou ? ' · ' + falhou + ' não foi(ram): ' + ultimoErro : '') + '.');
+      }
+    }
+    function proximo(){
+      if(i >= fila.length){ fim(); return; }
+      var c = fila[i++];
+      if(!c.foto){ proximo(); return; }
+      naTela('Enviando ' + i + '/' + fila.length + '...');
+      postarFoto(dadosDaFoto(c)).then(function(r){
+        if(r.ok || r.semConfirmacao){ ok++; return marcarEnviada(c, r.semConfirmacao); }
+        falhou++;
+        ultimoErro = r.erro || 'erro';
+      }).then(function(){ setTimeout(proximo, 300); });
+    }
+    proximo();
+  }
+  function marcarFotos(){
+    var b = $('btnFotos');
+    var pend = pendentesFoto().length;
+    b.classList.toggle('ok', !!cfgFotos.url);
+    b.innerHTML = '📤 Fotos' + (pend ? ' <b style="font-size:11px">' + pend + '</b>' : '');
+    b.title = cfgFotos.url
+      ? (pend ? pend + ' foto(s) esperando envio (envia sozinho a cada 5 min)' : 'Todas as fotos enviadas')
+      : 'Envio das fotos ainda não configurado — clique para configurar';
+  }
+  function enviarFotosDoDia(){
+    if(!cfgFotos.url){ toast('Configure a URL do script primeiro.'); return; }
+    var vis = doDiaOrdenado().filter(function(c){ return c.foto && c.enviadoHash !== hashFoto(c.foto); });
+    if(!vis.length){ toast('Nenhuma foto pendente neste dia.'); return; }
+    sincronizarFotos(true, vis);
+  }
+  function abrirFotos(){
+    lerCfgFotos();
+    $('cfgUrl').value = cfgFotos.url;
+    $('cfgToken').value = cfgFotos.token;
+    $('cfgPlanilhaLink').href = 'https://docs.google.com/spreadsheets/d/' + FOTOS_PLANILHA_ID + '/edit';
+    // Com a URL já embutida no arquivo não há nada para configurar: esconde os campos.
+    $('cfgCampos').style.display = (FOTOS_PADRAO.url && cfgFotos.url === FOTOS_PADRAO.url) ? 'none' : 'grid';
+    var pend = pendentesFoto().length;
+    var comFoto = doDiaOrdenado().filter(function(c){ return c.foto; }).length;
+    $('cfgStatus').textContent = cfgFotos.url
+      ? 'Configurado · ' + comFoto + ' cartão(ões) com foto neste dia · ' + pend + ' pendente(s) no quadro.'
+      : 'Ainda não configurado — as fotos continuam só no navegador.';
+    $('modalFotos').classList.add('aberto');
+  }
+  $('btnFotos').addEventListener('click', abrirFotos);
+  $('modalFotos').addEventListener('click', function(e){
+    if(e.target === this || e.target.closest('[data-fechar]')) this.classList.remove('aberto');
+  });
+  $('btnCfgSalvar').addEventListener('click', function(){
+    var url = $('cfgUrl').value.trim();
+    if(url && !/^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec$/.test(url)){
+      toast('A URL precisa terminar em /exec.');
+      return;
+    }
+    cfgFotos = { url: url, token: $('cfgToken').value.trim() };
+    salvarCfgFotos();
+    marcarFotos();
+    $('cfgStatus').textContent = url
+      ? 'Salvo. As próximas fotos vão para a planilha.'
+      : 'Sem URL — as fotos ficam só no navegador.';
+    toast('Configuração salva.');
+    if(url) setTimeout(function(){ sincronizarFotos(false); }, 400);
+  });
+  $('btnFilaPagina').addEventListener('click', function(){ sincronizarFotos(true); });
+  $('btnEnviarDia').addEventListener('click', enviarFotosDoDia);
+  $('btnTestarScript').addEventListener('click', function(){
+    var url = $('cfgUrl').value.trim();
+    if(!url){ $('cfgStatus').textContent = 'Cole a URL do script primeiro.'; return; }
+    $('cfgStatus').textContent = 'Testando o script...';
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\/]+\/exec$/.test(url)){
+      $('cfgStatus').textContent = 'A URL precisa terminar em /exec (e não /dev).';
+      return;
+    }
+    cfgFotos = { url: url, token: $('cfgToken').value.trim() };
+    chamarScript('resumo').then(function(j){
+      if(j && j.ok && !j.ver){
+        $('cfgStatus').textContent = 'A versão PUBLICADA é antiga (não informa número de versão). ' +
+          'No Apps Script: Salvar → Implantar → Gerenciar implantações → lápis → Versão "Nova versão".';
+        return;
+      }
+      if(!j || !j.ok){
+        $('cfgStatus').textContent = 'O script respondeu com erro: ' + ((j && j.erro) || 'sem resposta') +
+          '. Confira a senha e a implantação (Quem tem acesso: Qualquer pessoa).';
+        return;
+      }
+      $('cfgStatus').textContent = 'Script ' + j.ver + ' · planilha "' + (j.planilha || '?') + '" · aba ' + (j.aba || 'FOTOS') +
+        (j.abaExiste ? ' com ' + (j.linhas || 0) + ' linha(s)' : ' ainda não criada') +
+        (j.ultimoErro ? ' · último erro no LOG: ' + j.ultimoErro : ' · LOG sem erros') + '. Gravando uma linha de teste...';
+      // Teste de ponta a ponta: grava uma foto de 1 pixel + linha na planilha que
+      // a versão PUBLICADA usa. É a única forma de saber se o envio real funciona.
+      chamarScript('teste').then(function(t){
+        if(t && t.ok && t.linha){
+          $('cfgStatus').textContent = 'Tudo certo (script ' + (t.ver || j.ver) + ') · linha ' + t.linha +
+            ' gravada em "' + (t.planilha || j.planilha || '?') + '" · aba ' + (t.aba || j.aba || 'FOTOS') +
+            '. Confira essa planilha — a linha TESTE pode apagar.';
+          toast('Teste gravado na planilha.');
+          return;
+        }
+        var msg;
+        if(t && t.ok === undefined) msg = 'o script não entendeu o teste';
+        else if(t && t.ok === true && !t.linha) msg = 'a versão publicada é ANTIGA — implante uma "Nova versão"';
+        else msg = (t && (t.erro || t.aviso)) || 'sem resposta do script';
+        $('cfgStatus').textContent = 'Não gravou: ' + msg + ' · planilha "' + ((t && t.planilha) || j.planilha || '?') +
+          '" · script ' + ((t && t.ver) || j.ver || '?') + '.';
+      });
+    });
+  });
+
+  /* ---------------- exclusão e sincronização com a planilha ---------------- */
+  /* A planilha e o quadro são a mesma coisa: excluir aqui apaga a linha lá
+     (e a foto no Drive), e o que mudar na planilha aparece aqui sozinho. */
+  var EXCL_KEY = 'quadro-exclusoes-pendentes';
+  /* Cada pendência guarda a chave e os dados do cartão: se a chave do quadro não
+     bater com a da planilha (linha antiga ou corrigida à mão), ainda dá para achar
+     a linha pelo dia + serviço + trabalhador. */
+  function lerExclusoes(){
+    try{
+      var a = JSON.parse(localStorage.getItem(EXCL_KEY) || '[]');
+      if(!Array.isArray(a)) return [];
+      return a.filter(function(x){ return x && (typeof x === 'string' ? x : x.chave); })
+              .map(function(x){ return typeof x === 'string' ? { chave:x } : x; });
+    }catch(e){ return []; }
+  }
+  function salvarExclusoes(a){ try{ localStorage.setItem(EXCL_KEY, JSON.stringify(a.slice(-300))); }catch(e){} }
+  function acharPendente(chave){
+    return lerExclusoes().filter(function(x){ return x.chave === chave; })[0] || null;
+  }
+  function marcarExclusao(item){
+    var chave = typeof item === 'string' ? item : (item && item.chave);
+    if(!chave) return;
+    var a = lerExclusoes();
+    if(a.some(function(x){ return x.chave === chave; })) return;
+    a.push(typeof item === 'string'
+      ? { chave:chave }
+      : { chave:chave, data:item.data || '', servico:item.servico || '', nome:item.nome || '' });
+    salvarExclusoes(a);
+  }
+  function desmarcarExclusao(chave){ salvarExclusoes(lerExclusoes().filter(function(x){ return x.chave !== chave; })); }
+  function temPendente(chave){
+    return lerExclusoes().some(function(x){ return x.chave === chave; });
+  }
+
+  var avisouVersaoAntiga = false;
+  var tentativasExclusao = Object.create(null);
+  var MAX_TENTATIVAS = 20;
+  function falhouExclusao(dados, motivo){
+    var chave = dados.chave;
+    marcarExclusao(dados);
+    var n = (tentativasExclusao[chave] || 0) + 1;
+    tentativasExclusao[chave] = n;
+    if(n >= MAX_TENTATIVAS){
+      delete tentativasExclusao[chave];
+      desmarcarExclusao(chave);
+      toast('Não consegui apagar a linha "' + (dados.servico || chave) + '" da planilha (' +
+            (motivo || 'erro') + '). Apague essa linha à mão na aba FOTOS.', 9000);
+    } else if(n === 1){
+      toast('Saiu do quadro — apagando a linha na planilha (' + (motivo || 'aguardando') + ').', 5000);
+    } else if(n % 10 === 0){
+      toast('A planilha ainda tem a linha do cartão (' + (motivo || 'erro') + '). Continuo tentando.', 6000);
+    }
+    return false;
+  }
+  /* "apagadas: 0" quer dizer que a linha não existe com essa chave. Nesse caso
+     confere de verdade e, se houver uma linha igual com outra chave, apaga ela. */
+  function linhaParecida(dados){
+    if(!Array.isArray(ultimaLista) || !ultimaLista.length) return null;
+    if(!dados || !dados.data || !dados.nome) return null;
+    var nome = normR(dados.nome), serv = normR(dados.servico);
+    var achadas = ultimaLista.filter(function(l){
+      return l.chave !== dados.chave && l.data === dados.data &&
+        normR(l.nome) === nome && normR(l.servico) === serv;
+    });
+    return achadas.length === 1 ? achadas[0] : null;
+  }
+  function apagarNaPlanilha(item){
+    var chave = typeof item === 'string' ? item : (item && item.chave);
+    if(!chave || !cfgFotos.url) return Promise.resolve(false);
+    var dados = typeof item === 'string' ? (acharPendente(chave) || { chave:chave }) : item;
+    return chamarScript('apagar', 'chave=' + encodeURIComponent(chave)).then(function(j){
+      // typeof apagadas: garante que a versão publicada já sabe apagar linha
+      if(j && j.ok && typeof j.apagadas === 'number' && j.apagadas > 0){
+        delete tentativasExclusao[chave];
+        desmarcarExclusao(chave);
+        sincronizarPlanilha(false);
+        return true;
+      }
+      if(j && j.ok && typeof j.apagadas !== 'number'){
+        if(!avisouVersaoAntiga){
+          avisouVersaoAntiga = true;
+          toast('Reimplante uma "Nova versão" do script: a versão publicada ainda não apaga linha.');
+        }
+        return falhouExclusao(dados, 'script antigo');
+      }
+      if(!j || !j.ok) return falhouExclusao(dados, (j && j.erro) || 'sem resposta do script');
+      // apagadas === 0: a linha com essa chave não existe. Atualiza a lista da
+      // planilha (para não usar cache velho) e tenta achar uma linha parecida.
+      return chamarScript('listar').then(function(lj){
+        if(lj && lj.ok && Array.isArray(lj.linhas)) ultimaLista = lj.linhas;
+        return chamarScript('ver', 'chave=' + encodeURIComponent(chave)).then(function(v){
+          if(v && v.ok && v.achou === false){
+            var par = linhaParecida(dados);
+            if(par){
+              // A linha do mesmo cartão está na planilha com outra chave.
+              return chamarScript('apagar', 'chave=' + encodeURIComponent(par.chave)).then(function(j2){
+                if(j2 && j2.ok && typeof j2.apagadas === 'number' && j2.apagadas > 0){
+                  delete tentativasExclusao[chave];
+                  desmarcarExclusao(chave);
+                  desmarcarExclusao(par.chave);
+                  sincronizarPlanilha(false);
+                  return true;
+                }
+                return falhouExclusao(dados, 'a linha não foi apagada');
+              }).catch(function(){ return falhouExclusao(dados, 'não consegui falar com o script'); });
+            }
+            // A linha não existe: nada a apagar (card sem foto enviada, por exemplo).
+            delete tentativasExclusao[chave];
+            desmarcarExclusao(chave);
+            return true;
+          }
+          return falhouExclusao(dados, 'a linha continua na planilha');
+        });
+      }).catch(function(){ return falhouExclusao(dados, 'não consegui falar com o script'); });
+    }).catch(function(){ return falhouExclusao(dados, 'não consegui falar com o script'); });
+  }
+  /* Foto tirada do cartão: o registro inteiro sai — cartão do quadro, linha da
+     planilha e arquivo no Drive. Marca a exclusão ANTES de apagar localmente para
+     a sincronização não recriar o cartão a partir da linha que ainda está lá. */
+  async function apagarRegistroSemFoto(base, antes){
+    var dadosExclusao = { chave:base.id, data:base.data, servico:base.servico, nome:base.nome };
+    marcarExclusao(dadosExclusao);
+    try{ await apagar(base.id); }catch(e){ desmarcarExclusao(base.id); toast('Não consegui apagar.'); return; }
+    empilhar([{ id:base.id, antes:antes }]);
+    cards = await lerTudo();
+    fecharForm();
+    render();
+    if(!cfgFotos.url){ desmarcarExclusao(base.id); toast('Registro apagado do quadro.'); return; }
+    toast('Foto removida — apagando a linha da planilha...');
+    apagarNaPlanilha(dadosExclusao).then(function(ok){
+      toast(ok ? 'Registro apagado do quadro e da planilha.' : 'Saiu do quadro — a planilha será atualizada na próxima sincronização.');
+    });
+  }
+  /* Não há mais botão "Excluir cartão" no formulário: o registro é apagado
+     removendo a foto (apagarRegistroSemFoto) ou apagando a imagem/linha na
+     planilha. A função fica aqui para uso manual no console, se precisar. */
+  async function excluirCartao(id){
+    var c = cards.filter(function(x){ return x.id === id; })[0];
+    if(!c) return;
+    if(!confirm('Excluir "' + (c.servico || 'cartão') + '" de ' + dataBR(c.data) + '?\n\nSai do quadro e também da planilha.')) return;
+    var antes = clonar(c);
+    // Marca a exclusão ANTES de apagar localmente: assim a sincronização
+    // automática não recria o cartão a partir da linha que ainda está lá.
+    var dadosExclusao = { chave:id, data:antes.data, servico:antes.servico, nome:antes.nome };
+    marcarExclusao(dadosExclusao);
+    try{ await apagar(id); }catch(e){ desmarcarExclusao(id); toast('Não consegui excluir.'); return; }
+    empilhar([{ id:id, antes:antes }]);
+    cards = await lerTudo();
+    fecharForm();
+    render();
+    if(!cfgFotos.url){ desmarcarExclusao(id); toast('Cartão excluído do quadro.'); return; }
+    toast('Cartão excluído do quadro — apagando na planilha...');
+    apagarNaPlanilha(dadosExclusao).then(function(ok){
+      toast(ok ? 'Excluído do quadro e da planilha.' : 'Saiu do quadro — a planilha será atualizada na próxima sincronização.');
+    });
+  }
+
+  var PLANILHA_INTERVALO = 12 * 1000;   // o quadro olha a planilha a cada 12 segundos
+  var puxandoPlanilha = false;
+  var ultimaLista = [];                 // última leitura da aba FOTOS
+  function sincronizarPlanilha(aviso){
+    if(!cfgFotos.url || puxandoPlanilha) return;
+    puxandoPlanilha = true;
+    chamarScript('listar').then(function(j){
+      if(j && j.ok && Array.isArray(j.linhas)){ avisarScriptAntigo(j); return aplicarPlanilha(j.linhas, aviso); }
+      return null;
+    }).catch(function(){}).then(function(){ puxandoPlanilha = false; });
+  }
+  /* A célula FOTO da planilha é a verdade: se você apaga a imagem lá
+     (=IMAGE("..."), ela também sai do cartão. Script antigo não manda
+     fotoCelula; nesse caso usa o LINK DA FOTO como antes. */
+  function temCelulaFoto(l){ return !!l && Object.prototype.hasOwnProperty.call(l, 'fotoCelula'); }
+  /* Script publicado antes da v5 não manda a célula FOTO: sem ela, apagar só a
+     imagem na planilha não tem como ser percebido (sobra o LINK da foto). */
+  var avisouScriptAntigo = false;
+  function avisarScriptAntigo(j){
+    if(avisouScriptAntigo) return;
+    if(!j.linhas.length || j.linhas.some(temCelulaFoto)) return;
+    avisouScriptAntigo = true;
+    toast('O script da planilha está desatualizado (' + (j.ver || 'versão antiga') +
+      '): só a linha some do quadro; apagar a imagem na célula FOTO ainda não é percebido. ' +
+      'Na planilha: Extensões → Apps Script → cole o arquivo novo → Implantar → ' +
+      'Gerenciar implantações → ✏️ → Versão: Nova versão.', 15000);
+  }
+  function textoCelulaFoto(l){
+    if(!l) return '';
+    return String((l.fotoCelula || l.foto || l.celula || '') || '').trim();
+  }
+  function miniDaLinha(l){
+    if(temCelulaFoto(l)){
+      var cel = textoCelulaFoto(l);
+      if(!cel) return '';                 // célula vazia → sem foto
+      var mc = cel.match(/https?:\/\/[^\s")]+/);
+      if(!mc) return l.mini || '';
+      var idc = (mc[0].match(/\/d\/([\w-]+)/) || [])[1];
+      return idc ? 'https://lh3.googleusercontent.com/d/' + idc : mc[0];
+    }
+    if(l.mini) return l.mini;
+    var m = String(l.link || '').match(/https?:\/\/[^\s")]+/);
+    if(m){
+      var id = (m[0].match(/\/d\/([\w-]+)/) || [])[1];
+      if(id) return 'https://lh3.googleusercontent.com/d/' + id;
+      return m[0];
+    }
+    return '';
+  }
+  function temFotoNaLinha(l){
+    if(temCelulaFoto(l)) return !!textoCelulaFoto(l);
+    return !!(l.mini || l.link);
+  }
+  function aplicarPlanilha(linhas, aviso){
+    ultimaLista = linhas;
+    var porChave = Object.create(null);
+    linhas.forEach(function(l){ porChave[l.chave] = l; });
+    var porId = Object.create(null);
+    cards.forEach(function(c){ porId[c.id] = c; });
+
+    var gravarLista = [], sair = [], novos = 0, mudou = 0, fotosApagadas = 0;
+
+    // 1) linha apagada na planilha → cartão sai do quadro
+    cards.forEach(function(c){
+      if(editandoId === c.id) return;
+      if(temPendente(c.id)) return;          // exclusão em andamento: não interfere
+      var foiParaPlanilha = !!c.enviadoEm || (c.enviadoHash && c.enviadoHash === hashFoto(c.foto || ''));
+      var veioDaPlanilha = c.fonte === 'planilha';
+      if((foiParaPlanilha || veioDaPlanilha) && !porChave[c.id]) sair.push(c.id);
+    });
+
+    // 2) linha criada/editada na planilha → vira cartão ou atualiza o cartão
+    linhas.forEach(function(l){
+      if(temPendente(l.chave)) return;       // linha que está sendo apagada não volta
+      var c = porId[l.chave];
+      var miniLinha = miniDaLinha(l);
+      var temFotoLinha = temFotoNaLinha(l);
+      if(!c){
+        gravarLista.push({
+          id: l.chave, fonte: 'planilha', data: l.data || hojeISO(),
+          nome: l.nome || '—', servico: l.servico || '(sem serviço)',
+          local: l.local || '—', pav: l.pav || '', det: l.empresa || '', obs: '',
+          foto: '', fotoLink: miniLinha, criadoEm: Date.now()
+        });
+        novos++;
+        return;
+      }
+      if(editandoId === c.id) return;
+      // Célula FOTO esvaziada na planilha = registro apagado: o cartão sai e a
+      // linha também é apagada lá (só a v5 informa que a célula ficou vazia).
+      if(temCelulaFoto(l) && !temFotoLinha && (c.foto || c.fotoLink)){
+        marcarExclusao({ chave:c.id, data:c.data, servico:c.servico, nome:c.nome });
+        sair.push(c.id);
+        fotosApagadas++;
+        return;
+      }
+      var novo = {
+        data: l.data || c.data,
+        nome: l.nome || c.nome,
+        servico: l.servico || c.servico,
+        local: l.local || c.local,
+        pav: l.pav || c.pav
+      };
+      if(c.fonte !== 'rdo' && l.empresa) novo.det = l.empresa;
+      if(temFotoLinha && miniLinha && miniLinha !== c.fotoLink) novo.fotoLink = miniLinha;
+      // Script antigo (sem fotoCelula): não dá para saber se a imagem foi apagada,
+      // então só limpa o que ficou vazio.
+      if(!temFotoLinha){
+        if(c.fotoLink) novo.fotoLink = '';
+        if(c.foto) novo.foto = '';
+        if(c.enviadoSemConfirmacao) novo.enviadoSemConfirmacao = false;
+      } else if(c.enviadoSemConfirmacao){
+        // A linha com foto estar na planilha já é a confirmação do envio.
+        novo.enviadoSemConfirmacao = false;
+      }
+      var igual = true;
+      for(var k in novo){ if(novo[k] !== c[k]){ igual = false; break; } }
+      if(!igual){ gravarLista.push(Object.assign({}, c, novo)); mudou++; }
+    });
+
+    // 3) exclusão que não conseguiu ir para a planilha: tenta de novo.
+    //    Só desiste quando não existe nem a linha dessa chave nem uma parecida.
+    var pend = lerExclusoes();
+    pend.forEach(function(x){
+      if(!porChave[x.chave] && !linhaParecida(x)) desmarcarExclusao(x.chave);
+    });
+
+    return (async function(){
+      if(gravarLista.length) await gravarMuitos(gravarLista);
+      if(sair.length) await apagarMuitos(sair);
+      var ainda = lerExclusoes();
+      for(var i = 0; i < ainda.length; i++){ await apagarNaPlanilha(ainda[i]); }
+      if(gravarLista.length || sair.length){
+        cards = await lerTudo();
+        render();
+        if(fotosApagadas) toast(fotosApagadas + ' foto(s) apagada(s) na planilha — o cartão saiu e a linha está sendo apagada lá.', 8000);
+        else if(aviso) toast('Planilha sincronizada — ' + novos + ' novo(s), ' + mudou + ' alterado(s), ' + sair.length + ' removido(s).');
+      }
+    })();
+  }
+
+  /* ---------------- filtros (galeria ao longo do tempo) ---------------- */
+  /* Campos do cartão: data, nome (trabalhador), serviço, local ("PAV · local"),
+     pav e det ("empresa · função · produtividade" no RDO). */
+  var LIMITE_GALERIA = 300;   // o resto fica no resumo (contagem)
+  function partesDet(c){
+    var p = String((c && c.det) || '').split(' · ').map(function(s){ return s.trim(); });
+    return { empresa: p[0] || '', funcao: p[1] || '', prod: p[2] || '' };
+  }
+  function localSemPav(c){
+    var pav = String((c && c.pav) || '').trim();
+    var l = String((c && c.local) || '').trim();
+    if(pav && l.indexOf(pav) === 0) l = l.slice(pav.length).replace(/^\s*·\s*/, '').trim();
+    return l;
+  }
+  function encherSelect(id, valores, todos){
+    var sel = $(id), atual = sel.value;
+    var m = Object.create(null);
+    valores.forEach(function(v){ v = String(v == null ? '' : v).trim(); if(v) m[v] = (m[v] || 0) + 1; });
+    var uniq = Object.keys(m).sort(function(a, b){ return a.localeCompare(b, 'pt-BR'); });
+    sel.innerHTML = '<option value="">' + todos + '</option>' +
+      uniq.map(function(v){ return '<option value="' + esc(v) + '">' + esc(v) + ' (' + m[v] + ')</option>'; }).join('');
+    if(atual && uniq.indexOf(atual) > -1) sel.value = atual;
+  }
+  function abrirFiltros(){
+    encherSelect('ftLocal', cards.map(localSemPav), 'Todos os locais');
+    encherSelect('ftPav', cards.map(function(c){ return c.pav; }), 'Todos os pavimentos');
+    encherSelect('ftServico', cards.map(function(c){ return c.servico; }), 'Todos os serviços');
+    encherSelect('ftFuncao', cards.map(function(c){ return partesDet(c).funcao; }), 'Todas as funções');
+    encherSelect('ftEmpresa', cards.map(function(c){ return partesDet(c).empresa; }), 'Todas as empresas');
+    encherSelect('ftNome', cards.map(function(c){ return c.nome; }), 'Todos os trabalhadores');
+    $('modalFiltros').classList.add('aberto');
+    aplicarFiltros();
+  }
+  function aplicarFiltros(){
+    var de = $('ftDe').value || '', ate = $('ftAte').value || '';
+    var f = {
+      local: $('ftLocal').value, pav: $('ftPav').value, servico: $('ftServico').value,
+      funcao: $('ftFuncao').value, empresa: $('ftEmpresa').value, nome: $('ftNome').value
+    };
+    var achados = cards.filter(function(c){
+      if(!c.data || !fotoSrc(c)) return false;      // só o que tem foto
+      if(de && c.data < de) return false;
+      if(ate && c.data > ate) return false;
+      if(f.pav && String(c.pav || '') !== f.pav) return false;
+      if(f.local && localSemPav(c) !== f.local) return false;
+      if(f.servico && String(c.servico || '') !== f.servico) return false;
+      if(f.nome && String(c.nome || '') !== f.nome) return false;
+      var p = partesDet(c);
+      if(f.funcao && p.funcao !== f.funcao) return false;
+      if(f.empresa && p.empresa !== f.empresa) return false;
+      return true;
+    }).sort(function(a, b){
+      if(a.data !== b.data) return a.data < b.data ? 1 : -1;
+      return String(a.nome || '').localeCompare(String(b.nome || ''), 'pt-BR') ||
+             String(a.servico || '').localeCompare(String(b.servico || ''), 'pt-BR');
+    });
+    desenharGaleria(achados);
+  }
+  function desenharGaleria(lista){
+    var total = lista.length;
+    $('ftResumo').textContent = total + (total === 1 ? ' foto' : ' fotos') +
+      (total > LIMITE_GALERIA ? ' · mostrando as ' + LIMITE_GALERIA + ' mais recentes' : '');
+    var vis = lista.slice(0, LIMITE_GALERIA);
+    if(!vis.length){
+      $('ftGrade').innerHTML = '<p class="g-vazio">Nenhuma foto com esses filtros. Tente limpar, trocar o período ou puxar o RDO.</p>';
+      return;
+    }
+    $('ftGrade').innerHTML = vis.map(function(c){
+      var src = fotoSrc(c), p = partesDet(c);
+      var onde = [c.pav, localSemPav(c)].filter(Boolean).join(' · ');
+      var det = [p.empresa, p.funcao].filter(Boolean).join(' · ');
+      return '<article class="g-item" data-gitem data-gid="' + esc(c.id) + '" data-gdia="' + esc(c.data) + '" ' +
+          'title="Abrir o dia ' + esc(dataBR(c.data)) + ' no quadro">' +
+        '<div class="g-foto">' +
+          '<img src="' + esc(fotoQ(src, 600)) + '" alt="Foto — ' + esc(c.servico) + '" loading="lazy" ' +
+            'data-gfull="' + esc(fotoQ(src, FULL_FOTO)) + '"/>' +
+          '<span class="g-data">' + esc(dataBR(c.data)) + '</span>' +
+          '<span class="g-zoom">clique para ampliar</span>' +
+        '</div>' +
+        '<div class="g-info">' +
+          '<h3>' + esc(c.servico || '(sem serviço)') + '</h3>' +
+          '<div class="g-quem">' + esc(c.nome || '—') + '</div>' +
+          (onde ? '<div class="g-onde">' + esc(onde) + '</div>' : '') +
+          (det ? '<div class="g-det">' + esc(det) + '</div>' : '') +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+  $('btnFiltros').addEventListener('click', abrirFiltros);
+  $('modalFiltros').addEventListener('click', function(e){
+    if(e.target === this || e.target.closest('[data-fechar]')) this.classList.remove('aberto');
+  });
+  ['ftDe', 'ftAte', 'ftLocal', 'ftPav', 'ftServico', 'ftFuncao', 'ftEmpresa', 'ftNome'].forEach(function(id){
+    $(id).addEventListener('change', aplicarFiltros);
+  });
+  $('ftLimpar').addEventListener('click', function(){
+    ['ftDe', 'ftAte', 'ftLocal', 'ftPav', 'ftServico', 'ftFuncao', 'ftEmpresa', 'ftNome'].forEach(function(id){ $(id).value = ''; });
+    aplicarFiltros();
+  });
+  $('ftGrade').addEventListener('click', function(e){
+    var img = e.target.closest('[data-gfull]');
+    if(img){
+      var art = img.closest('[data-gitem]');
+      var c = (art && cards.filter(function(x){ return x.id === art.dataset.gid; })[0]) || null;
+      abrirLightbox(img.getAttribute('data-gfull'), c);
+      return;
+    }
+    var item = e.target.closest('[data-gdia]');
+    if(item){
+      $('modalFiltros').classList.remove('aberto');
+      irPara(item.dataset.gdia);
+    }
+  });
+
+  /* ---------------- RDO (Google Sheets) ---------------- */
+  var RDO_SHEET = '1uYl5jd-0eMqxnCpXZI2Rm7VtOdCmrd6CWKFfGX_sgTU';
+  var RDO_GID = 286377544;
+  var RDO_KEY = 'AIzaSyBcTj7dlJDeCjnNjy5ZHVgJ1_NeQNEhw7M';
+
+  function normR(s){
+    return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  function jsonOuErro(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+  function achaCol(hd, kws){
+    for(var i = 0; i < hd.length; i++){
+      var n = normR(hd[i]);
+      for(var k = 0; k < kws.length; k++){ if(n.indexOf(normR(kws[k])) > -1) return i; }
+    }
+    return -1;
+  }
+  function isoDeData(v){
+    var s = String(v == null ? '' : v).trim();
+    if(!s) return '';
+    var m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(m) return m[3] + '-' + doisDig(m[2]) + '-' + doisDig(m[1]);
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if(m) return m[1] + '-' + m[2] + '-' + m[3];
+    m = s.match(/\w+\s+(\w{3})\s+(\d{1,2})\s+(\d{4})/);
+    if(m){
+      var M = {Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
+      if(M[m[1]]) return m[3] + '-' + M[m[1]] + '-' + doisDig(m[2]);
+    }
+    if(/^\d{5}$/.test(s)){
+      var d = new Date(Date.UTC(1899, 11, 30) + Number(s) * 864e5);
+      return d.toISOString().slice(0, 10);
+    }
+    return '';
+  }
+  function pavimentoDe(cru){
+    var t = normR(cru).replace(/[°º]/g, 'o');
+    if(!t) return '';
+    if(/^(ter|terd|terreo|terr)$/.test(t) || /^terr/.test(t)) return 'TÉRREO';
+    var m = t.match(/^(\d)/);
+    if(m) return m[1] + 'º';
+    if(/enae/.test(t)) return 'EANE';
+    if(/eanc/.test(t)) return 'EANC';
+    if(/eade/.test(t)) return 'EADE';
+    if(/^inf/.test(t) || /\binf\b/.test(t)) return 'INF';
+    return String(cru).trim().toUpperCase();
+  }
+  async function baixarRDO(){
+    var meta = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + RDO_SHEET +
+      '?fields=sheets.properties&key=' + RDO_KEY).then(jsonOuErro);
+    var sheets = meta.sheets || [], nome = null;
+    for(var i = 0; i < sheets.length; i++){
+      if(String(sheets[i].properties.sheetId) === String(RDO_GID)){ nome = sheets[i].properties.title; break; }
+    }
+    if(!nome) nome = (sheets[0] || {properties:{}}).properties.title || 'Sheet1';
+    var range = encodeURIComponent(nome + '!A1:Z10000');
+    var data = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + RDO_SHEET +
+      '/values/' + range + '?valueRenderOption=FORMATTED_VALUE&key=' + RDO_KEY).then(jsonOuErro);
+    if(!data.values || data.values.length < 2) throw new Error('planilha vazia');
+    return data.values;
+  }
+  function registrosRDO(values){
+    var hd = values[0].map(function(h){ return String(h == null ? '' : h); });
+    var ci = {
+      nome: achaCol(hd, ['funcionario', 'lider', 'nome']),
+      empresa: achaCol(hd, ['empresa']),
+      funcao: achaCol(hd, ['funcao']),
+      servico: achaCol(hd, ['servico', 'atividade']),
+      prod: achaCol(hd, ['produtividade', 'prod']),
+      local: achaCol(hd, ['local', 'regiao', 'area']),
+      pav: achaCol(hd, ['pav']),
+      data: achaCol(hd, ['data'])
+    };
+    var out = [];
+    for(var r = 1; r < values.length; r++){
+      var row = values[r] || [];
+      function g(i){
+        return i > -1 && i < row.length ? String(row[i] == null ? '' : row[i]).replace(/\s+/g, ' ').trim() : '';
+      }
+      var nome = g(ci.nome);
+      if(nome.length < 2 || /total/i.test(nome)) continue;
+      var servico = g(ci.servico);
+      if(!servico) continue;                        // faltoso / férias não viram cartão
+      var data = isoDeData(g(ci.data));
+      if(!data) continue;
+      var emp = g(ci.empresa), func = g(ci.funcao), prod = g(ci.prod);
+      var pav = pavimentoDe(g(ci.pav));
+      var local = [pav, g(ci.local)].filter(Boolean).join(' · ') || '—';
+      var det = [emp, func, prod].filter(Boolean).join(' · ');
+      out.push({
+        id: 'rdo:' + data + '|' + normR(nome) + '|' + normR(emp) + '|' + normR(servico),
+        fonte: 'rdo', data: data, nome: nome, servico: servico,
+        local: local, pav: pav, det: det, criadoEm: Date.now()
+      });
+    }
+    return out;
+  }
+  async function sincronizarRDO(aviso){
+    var btn = $('btnRDO');
+    btn.classList.add('rodando');
+    try{
+      var values = await baixarRDO();
+      var regs = registrosRDO(values);
+      var porId = Object.create(null);
+      cards.forEach(function(c){ porId[c.id] = c; });
+      var manter = Object.create(null), novos = 0, gravarLista = [];
+      regs.forEach(function(r){
+        manter[r.id] = true;
+        var antigo = porId[r.id];
+        if(antigo){
+          var atualizado = Object.assign({}, antigo, {
+            fonte: 'rdo', data: r.data, nome: r.nome, servico: r.servico,
+            local: r.local, pav: r.pav, det: r.det
+          });
+          if(JSON.stringify(atualizado) !== JSON.stringify(antigo)) gravarLista.push(atualizado);
+        }else{
+          gravarLista.push(r);
+          novos++;
+        }
+      });
+      var sair = cards.filter(function(c){ return c.fonte === 'rdo' && !manter[c.id]; });
+      await gravarMuitos(gravarLista);
+      if(sair.length) await apagarMuitos(sair.map(function(c){ return c.id; }));
+      cards = await lerTudo();
+      if(!dataAtual) dataAtual = hojeISO();
+      render();
+      if(primeiraCarga){ inicioDia(); primeiraCarga = false; }
+      if(aviso) toast('RDO sincronizado — ' + regs.length + ' registros' + (novos ? ' (' + novos + ' novo' + (novos > 1 ? 's' : '') + ')' : ''));
+    }catch(e){
+      render();
+      toast('Não consegui puxar o RDO (' + (e && e.message ? e.message : 'erro') + '). Mostrando o que já está salvo.');
+    }finally{
+      btn.classList.remove('rodando');
+    }
+  }
+  $('btnRDO').addEventListener('click', function(){ sincronizarRDO(true); });
+
+  /* ---------------- impressão ---------------- */
+  function imprimir(){
+    var doDia = doDiaOrdenado();
+    var lista = doDia.filter(combina);
+    if(!lista.length){ toast('Nada para imprimir em ' + dataBR(dataAtual) + '.'); return; }
+    var pessoas = Object.create(null), empresas = Object.create(null);
+    lista.forEach(function(c){
+      if(c.nome) pessoas[c.nome] = 1;
+      var emp = String(c.det || '').split(' · ')[0];
+      if(emp) empresas[emp] = 1;
+    });
+    var html =
+      '<div class="p-cab">' +
+        '<h1>Diário de Obra — ' + dataBR(dataAtual) + ' · ' + (diaSemana(dataAtual) || '') + '</h1>' +
+        '<p>' + lista.length + (lista.length === 1 ? ' registro' : ' registros') +
+          ' · ' + Object.keys(pessoas).length + ' trabalhador' + (Object.keys(pessoas).length === 1 ? '' : 'es') +
+          ' · ' + Object.keys(empresas).length + ' empresa' + (Object.keys(empresas).length === 1 ? '' : 's') +
+          (filtro ? ' · filtro: “' + esc(busca.value.trim()) + '”' : '') +
+        '</p>' +
+      '</div>' +
+      '<div class="p-grade">' + lista.map(function(c){
+        return '<article class="p-card">' +
+          '<div class="p-foto">' + (c.foto ? '<img src="' + c.foto + '" alt=""/>' : 'sem foto') + '</div>' +
+          '<div class="p-info">' +
+            '<h3>' + esc(c.servico) + '</h3>' +
+            '<div><strong>' + esc(c.nome) + '</strong></div>' +
+            '<div>' + esc(c.local || '—') + '</div>' +
+            (c.det ? '<div>' + esc(c.det) + '</div>' : '') +
+            (c.obs ? '<p>' + esc(c.obs) + '</p>' : '') +
+          '</div>' +
+        '</article>';
+      }).join('') + '</div>';
+    $('printArea').innerHTML = html;
+    window.print();
+  }
+  $('btnImprimir').addEventListener('click', imprimir);
+
+  /* ---------------- backup ---------------- */
+  $('btnBackup').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify({ versao:1, exportadoEm:new Date().toISOString(), cards:cards }, null, 2)],
+                        { type:'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'quadro-diario-' + hojeISO() + '.json';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+    toast('Backup com ' + cards.length + ' cartões.');
+  });
+  $('btnRestaurar').addEventListener('click', function(){ $('fileJson').click(); });
+  $('fileJson').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if(!f) return;
+    var fr = new FileReader();
+    fr.onload = async function(){
+      try{
+        var obj = JSON.parse(fr.result);
+        var novos = Array.isArray(obj) ? obj : (obj.cards || obj.registros);
+        if(!Array.isArray(novos)) throw new Error('formato');
+        var add = 0, lote = [];
+        for(var i = 0; i < novos.length; i++){
+          var c = novos[i];
+          if(!c || !c.id || !c.data || !c.servico) continue;
+          c.criadoEm = c.criadoEm || Date.now();
+          var existente = cards.filter(function(x){ return x.id === c.id; })[0];
+          lote.push({ id:c.id, antes:clonar(existente), depois:c });
+          await gravar(c);
+          add++;
+        }
+        empilhar(lote);
+        cards = await lerTudo();
+        render();
+        toast(add + ' cartão(ões) importado(s).');
+      }catch(err){
+        toast('Arquivo inválido — use um backup do próprio quadro.');
+      }
+    };
+    fr.readAsText(f);
+    e.target.value = '';
+  });
+
+  /* ---------------- atalhos ---------------- */
+  document.addEventListener('keydown', function(e){
+    if(e.target && e.target.matches && e.target.matches('input, textarea, select')) return;
+    if((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z'){
+      e.preventDefault();
+      desfazer();
+      return;
+    }
+    if(modalForm.classList.contains('aberto')) return;
+    if(e.key === 'ArrowLeft'){ passoData(-1); }
+    if(e.key === 'ArrowRight'){ passoData(1); }
+    if(e.key.toLowerCase() === 'n'){ e.preventDefault(); abrirForm(null); }
+    if(e.key === 'Escape'){ fecharLightbox(); fecharForm(); $('modalFotos').classList.remove('aberto'); }
+    if(e.key === '/'){ e.preventDefault(); busca.focus(); }
+  });
+
+  /* ---------------- iniciar ---------------- */
+  (async function iniciar(){
+    try{
+      cards = await lerTudo();
+    }catch(e){
+      toast('Armazenamento indisponível neste navegador.');
+      cards = [];
+    }
+    lerPaginas();
+    lerCfgFotos();
+    marcarFotos();
+    var salva = '';
+    try{ salva = localStorage.getItem(DIA_KEY) || ''; }catch(e){}
+    dataAtual = salva || hojeISO();
+    dataInp.value = dataAtual;
+    aplicarVista();
+    render();
+    inicioDia();
+    sincronizarRDO(false);
+    if(cfgFotos.url) setTimeout(function(){ sincronizarFotos(false); }, 6000);
+    setInterval(function(){ sincronizarFotos(false); }, FOTOS_INTERVALO);
+    // A planilha é o quadro: puxa o que mudou lá (linha nova, editada ou apagada).
+    if(cfgFotos.url){
+      setTimeout(function(){ sincronizarPlanilha(false); }, 2500);
+      setInterval(function(){ sincronizarPlanilha(false); }, PLANILHA_INTERVALO);
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden) sincronizarPlanilha(false); });
+      window.addEventListener('focus', function(){ sincronizarPlanilha(false); });
+    }
+  })();
+})();
+</script>
+</body>
+</html>
