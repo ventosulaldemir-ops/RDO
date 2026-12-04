@@ -485,10 +485,16 @@
       <div class="pm-checklist" id="pm-funcs"></div>
       <div class="pm-section" style="margin-top:4px">Pavimento <span class="pm-selall" onclick="pmToggleAll('pm-pavs',true)">todos</span> <span class="pm-selall" onclick="pmToggleAll('pm-pavs',false)">nenhum</span></div>
       <div class="pm-checklist" id="pm-pavs"></div>
+      <div class="pm-section" style="margin-top:4px">Ordem da lista</div>
+      <div class="pm-checklist">
+        <label class="pm-chip-label on" id="pm-lbl-alfa"><input type="checkbox" id="pm-alfa" checked onchange="this.closest('label').className='pm-chip-label'+(this.checked?' on':'');updatePrintPreview()"> 🔤 Ordem alfabética</label>
+      </div>
+      <div id="pm-ordem-hint" style="font-family:'JetBrains Mono';font-size:9px;color:#5A6B80;margin:2px 0 6px">Ordenado por nome (A → Z).</div>
       <div class="pm-section" style="margin-top:4px">Incluir na impressão</div>
       <div class="pm-checklist">
         <label class="pm-chip-label on" id="pm-lbl-faltosos"><input type="checkbox" id="pm-faltosos" checked onchange="this.closest('label').className='pm-chip-label'+(this.checked?' on':'');updatePrintPreview()"> 🚫 Faltosos</label>
         <label class="pm-chip-label on" id="pm-lbl-ferias"><input type="checkbox" id="pm-ferias" checked onchange="this.closest('label').className='pm-chip-label'+(this.checked?' on':'');updatePrintPreview()"> 🌴 Férias</label>
+        <label class="pm-chip-label on" id="pm-lbl-ppc"><input type="checkbox" id="pm-ppc" checked onchange="this.closest('label').className='pm-chip-label'+(this.checked?' on':'');updatePrintPreview()"> 📋 PPC</label>
       </div>
       <div class="pm-preview" id="pm-preview">—</div>
       <div style="display:flex;gap:8px;margin-top:14px">

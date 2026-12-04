@@ -1161,6 +1161,8 @@ function doPrint(){
   G('pm-lbl-faltosos').className='pm-chip-label on';
   G('pm-ferias').checked=true;
   G('pm-lbl-ferias').className='pm-chip-label on';
+  if(G('pm-alfa')){G('pm-alfa').checked=true;G('pm-lbl-alfa').className='pm-chip-label on';}
+  if(G('pm-ppc')){G('pm-ppc').checked=true;G('pm-lbl-ppc').className='pm-chip-label on';}
   G('print-modal-overlay').classList.add('on');
   updatePrintPreview();
 }
@@ -1200,6 +1202,8 @@ function updatePrintPreview(){
   var v=iV?day.ferias.filter(function(p){return match(p)}):[];
   G('pm-preview').textContent=
     (a.length+f.length+v.length)+' pessoa(s) — '+a.length+' ativo(s)'+(iF?' \u00b7 '+f.length+' faltoso(s)':'')+(iV?' \u00b7 '+v.length+' f\u00e9rias':'');
+  var hint=G('pm-ordem-hint');
+  if(hint)hint.textContent=(G('pm-alfa')&&G('pm-alfa').checked)?'Ordenado por nome (A \u2192 Z).':'Ordenado por pavimento: 3\u00ba \u2192 2\u00ba \u2192 1\u00ba \u2192 T\u00e9rreo \u2192 EANE.';
 }
 
 function executeRangePrint(){
@@ -1297,7 +1301,14 @@ function executePrint(){
     if(pavs.length&&p.pav&&pavs.indexOf(p.pav)===-1)return false;
     return true;
   }
-  function srt(a,b){return(a.nome||'').localeCompare(b.nome||'','pt-BR')}
+  /* Ordem da impressão: alfabética (padrão) ou por pavimento 3º → 2º → 1º → Térreo → EANE */
+  var ORDEM_PAV=['3º','2º','1º','TÉRREO','EANE','INF'];
+  var alfa=G('pm-alfa')?G('pm-alfa').checked:true;
+  function pavRank(p){var i=ORDEM_PAV.indexOf((p&&p.pav)||'');return i<0?ORDEM_PAV.length:i}
+  function srt(a,b){
+    if(!alfa)return pavRank(a)-pavRank(b)||(a.nome||'').localeCompare(b.nome||'','pt-BR');
+    return(a.nome||'').localeCompare(b.nome||'','pt-BR');
+  }
   var ativos=day.ativos.filter(function(p){return !!p.atividade&&match(p)}).sort(srt);
   var semAtiv=iF?day.ativos.filter(function(p){return !p.atividade&&match(p)}).sort(srt):[];
   var ferias=iV?day.ferias.filter(function(p){return match(p)}).sort(srt):[];
@@ -1332,8 +1343,8 @@ function executePrint(){
   }
   h+='</tbody></table></div>';
 
-  /* Seção PPC (2ª planilha) no PDF do dia */
-  h+=ppcPrintHTML();
+  /* Seção PPC (2ª planilha) no PDF do dia — só se o filtro estiver marcado */
+  if(!G('pm-ppc')||G('pm-ppc').checked)h+=ppcPrintHTML();
 
   var sec=G('print-db-section');
   sec.innerHTML=h;
