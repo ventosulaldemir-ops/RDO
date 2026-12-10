@@ -1417,14 +1417,17 @@ function renderKPIs(day){
 
 /* ═══════ PRODUÇÃO POR UNIDADE (UN / M² / M³ / M) ═══════ */
 /* Extrai pares {valor, unidade} do texto livre da coluna Produção.
-   Reconhece m²/m2 -> M2, m³/m3 -> M3, m (linear) -> M, un/und/unid/unidade(s) -> UN.
+   Reconhece m²/m2 -> M2, m³/m3 -> M3, m (linear) -> M e as formas de UN:
+   un, und, unds, uni, unis, unid, unit, unidades, unidade e u (com ou sem ponto).
+   "n" colado ao número (ex.: "9N") também conta como UN.
    Um mesmo texto pode ter mais de uma unidade (ex.: "12m² + 3un portas"). */
 function parseProducaoUnidades(texto){
   if(!texto)return[];
   var resultados=[];
   /* Aceita números no padrão brasileiro (50,73 / 1.234,56) e evita \b após m²/m³,
-     pois os caracteres sobrescritos não funcionam como "word boundary" em JS. */
-  var re=/(\d[\d.,]*\d|\d)\s*(m³|m3|m²|m2|m(?![A-Za-z])|und?\.?|unid(?:ade)?s?)(?=$|[^A-Za-z0-9])/gi;
+     pois os caracteres sobrescritos não funcionam como "word boundary" em JS.
+     As formas mais longas vêm primeiro para o regex não parar em "un" de "unidade". */
+  var re=/(\d[\d.,]*\d|\d)\s*(m³|m3|m²|m2|m(?![A-Za-z])|unidades|unidade|unid|unds|unis|unit|und|uni|un|u|n)\.?(?=$|[^A-Za-z0-9])/gi;
   var m;
   while((m=re.exec(texto))!==null){
     var bruto=m[1].replace(/\s/g,'');
@@ -2259,24 +2262,40 @@ function renderProducaoEmpresaDia(day){
   var box=G('single-prod-empresa-box'),meta=G('single-prod-empresa-meta');
   if(!box||!meta)return;
   if(!day){box.innerHTML='<div class="prod-empresa-empty">Selecione um dia para ver a produção por empresa.</div>';meta.textContent='';return;}
-  var unit=SINGLE_PROD_EMPRESA_UNIT, label=unit==='M2'?'m²':unit==='M3'?'m³':unit==='M'?'m':'UN';
-  var color=unit==='M2'?'#2563EB':unit==='M3'?'#D97706':unit==='M'?'#0D9488':'#7C3AED';
-  var byEmp={};
+  /* Agrega todas as unidades do dia de uma vez: o painel escolhe sozinho uma
+     unidade com lançamento quando a aba ativa (m² por padrão) está vazia. */
+  var byUnit={M2:{},M3:{},M:{},UN:{}};
   (day.ativos||[]).forEach(function(p){
     if(!temAtividade(p.prod))return;
     parseProducaoUnidades(p.prod).forEach(function(u){
-      if(u.unidade===unit)byEmp[p.empresa]=(byEmp[p.empresa]||0)+u.valor;
+      if(!byUnit[u.unidade])byUnit[u.unidade]={};
+      byUnit[u.unidade][p.empresa]=(byUnit[u.unidade][p.empresa]||0)+u.valor;
     });
   });
+  var totais={};
+  ['M2','M3','M','UN'].forEach(function(k){
+    totais[k]=Object.keys(byUnit[k]).reduce(function(s,e){return s+byUnit[k][e]},0);
+  });
+  if(!(totais[SINGLE_PROD_EMPRESA_UNIT]>0)){
+    var escolhida=['M2','M3','M','UN'].sort(function(a,b){return totais[b]-totais[a]})[0];
+    if(totais[escolhida]>0){
+      SINGLE_PROD_EMPRESA_UNIT=escolhida;
+      ['m2','m3','m','un'].forEach(function(k){var b=G('single-prod-tab-'+k);if(b)b.classList.toggle('on',SINGLE_PROD_EMPRESA_UNIT===k.toUpperCase())});
+    }
+  }
+  var unit=SINGLE_PROD_EMPRESA_UNIT, label=unit==='M2'?'m²':unit==='M3'?'m³':unit==='M'?'m':'UN';
+  var color=unit==='M2'?'#2563EB':unit==='M3'?'#D97706':unit==='M'?'#0D9488':'#7C3AED';
+  var byEmp=byUnit[unit]||{};
+  var unNoDia=totais.UN>0&&unit!=='UN'?' · '+fmtNum(totais.UN)+' UN no dia':'';
   var keys=Object.keys(byEmp).filter(function(k){return byEmp[k]>0}).sort(function(a,b){return byEmp[b]-byEmp[a]});
-  if(!keys.length){box.innerHTML='<div class="prod-empresa-empty">Nenhuma produção em '+label+' registrada neste dia.</div>';meta.textContent=day.date+' · 0 empresas';return;}
+  if(!keys.length){box.innerHTML='<div class="prod-empresa-empty">Nenhuma produção em '+label+' registrada neste dia.</div>';meta.textContent=day.date+' · 0 empresas'+unNoDia;return;}
   var max=byEmp[keys[0]]||1,total=keys.reduce(function(s,k){return s+byEmp[k]},0);
   var rows=keys.map(function(k){
     var w=(byEmp[k]/max*100).toFixed(1);
     return '<div class="prod-empresa-row"><span class="prod-empresa-name" title="'+esc(k)+'">'+esc(k)+'</span><div class="prod-empresa-track"><div class="prod-empresa-fill" style="width:'+w+'%;background:'+color+'"></div></div><span class="prod-empresa-val">'+fmtNum(byEmp[k])+' '+label+'</span></div>';
   }).join('');
   box.innerHTML=rows;
-  meta.textContent=day.date+' · '+keys.length+' empresa(s) · '+fmtNum(total)+' '+label;
+  meta.textContent=day.date+' · '+keys.length+' empresa(s) · '+fmtNum(total)+' '+label+unNoDia;
 }
 
 var SINGLE_PROD_FUNC_UNIT='M2';
