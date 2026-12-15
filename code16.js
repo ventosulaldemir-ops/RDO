@@ -594,7 +594,7 @@ function parseData(raw){
       if(chkD&&okD/chkD>0.6){ci.data=c;break}
     }
   }
-  var people=[];
+  var people=[];var _chaveLinha={};
   for(var r=hIdx+1;r<raw.length;r++){
     var row=raw[r];var nome=(ci.nome>-1?row[ci.nome]||'':'').trim();
     if(!nome||nome.length<2)continue;if(norm(nome).indexOf('total')>-1)continue;
@@ -632,6 +632,12 @@ function parseData(raw){
     }
     var atvComb=_turnoParts(atividadeRaw,atividadeTRaw);
     var prodComb=_prodParts(prodM,prodTRaw);
+    /* Copia exata da mesma pessoa no mesmo dia: a planilha as vezes repete o
+       lancamento do dia inteiro (ex.: 10/12/2026 tem 136 linhas para 69
+       pessoas) e o efetivo saia dobrado. Descarta a repeticao. */
+    var _chave=[nome,ci.empresa>-1?row[ci.empresa]||'':'',ci.funcao>-1?row[ci.funcao]||'':'',atividadeRaw,atividadeTRaw,prodM,prodTRaw,regiaoM,regiaoT,pavMraw,pavTRaw,ci.data>-1?row[ci.data]||'':'',motivo||''].map(norm).join('|');
+    if(_chaveLinha[_chave])continue;
+    _chaveLinha[_chave]=1;
     people.push({nome:nome,empresa:normalizarEmpresa((ci.empresa>-1?row[ci.empresa]||'':'').trim())||'—',funcao:normalizarFuncao((ci.funcao>-1?row[ci.funcao]||'':'').trim())||'—',atividade:atvComb,atividadeRaw:atividadeRaw||atividadeTRaw,regiao:regiaoComb,pav:pavNorm,regiaoM:regiaoM,regiaoT:regiaoT,prod:prodComb,ativM:atividadeRaw,ativT:atividadeTRaw,prodM:prodM,prodT:prodTRaw,data:(ci.data>-1?row[ci.data]||'':'').trim(),ferias:vac,motivo:motivo});
   }
   var byDate={};
