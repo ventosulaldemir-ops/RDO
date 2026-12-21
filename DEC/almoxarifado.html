@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Obra — Almoxarifado EANC</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --bg2:#e2e8f0; --panel:#ffffff; --panel2:#f8fafc; --line:#e2e8f0; --line2:#cbd5e1;
+    --tx:#0f172a; --tx2:#475569; --tx3:#94a3b8;
+    --in:#059669; --out:#e11d48; --accent:#4f46e5; --accent2:#06b6d4; --bad:#dc2626;
+    --shadow:0 1px 3px rgba(15,23,42,.08),0 4px 12px rgba(15,23,42,.06);
+    --shadow-lg:0 8px 24px rgba(15,23,42,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);
+       font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;
+       -webkit-font-smoothing:antialiased;line-height:1.5}
+  header{position:sticky;top:0;z-index:20;background:#ffffffcc;backdrop-filter:blur(12px);
+         border-bottom:1px solid var(--line);padding:16px 28px;display:flex;gap:16px;
+         align-items:center;flex-wrap:wrap;box-shadow:0 1px 0 var(--line)}
+  h1{font-size:18px;margin:0;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--tx)}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--tx2);font-size:13px}
+  .grow{flex:1}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--in);display:inline-block;margin-right:6px}
+  .dot.off{background:var(--bad)}
+  button{background:#ffffff;color:var(--tx);border:1px solid var(--line2);border-radius:10px;
+         padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;
+         box-shadow:0 1px 2px rgba(15,23,42,.05)}
+  button:hover{background:var(--bg);border-color:var(--accent);color:var(--accent)}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button.primary:hover{background:#4338ca;color:#fff}
+  main{padding:24px 28px 48px;max-width:1680px;margin:0 auto}
+  .kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:20px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+       padding:18px 20px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+  .kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line2)}
+  .kpi.in:before{background:var(--in)} .kpi.out:before{background:var(--out)}
+  .kpi.bad:before{background:var(--bad)} .kpi.accent:before{background:var(--accent)}
+  .kpi .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);font-weight:600}
+  .kpi .value{font-size:28px;font-weight:700;margin-top:6px;line-height:1.1;
+              font-variant-numeric:tabular-nums;color:var(--tx)}
+  .kpi .note{font-size:12px;color:var(--tx2);margin-top:6px}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));margin-bottom:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+       padding:22px 24px;box-shadow:var(--shadow);transition:box-shadow .2s}
+  .card:hover{box-shadow:var(--shadow-lg)}
+  .card h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);
+           margin:0 0 16px;font-weight:700}
+  .bars{display:flex;flex-direction:column;gap:10px}
+  .bar{display:grid;grid-template-columns:120px 1fr 60px;gap:12px;align-items:center;font-size:13px}
+  .bar .name{color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar .track{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:99px;background:var(--accent)}
+  .bar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--tx);font-weight:600}
+  .legend{display:flex;gap:18px;font-size:12px;color:var(--tx2);margin-top:12px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+  .daychart-wrap{position:relative;padding:8px 0 0}
+  .daychart{display:flex;align-items:flex-end;gap:16px;height:230px;padding:16px 8px 0;overflow-x:auto;
+            border-bottom:1px solid var(--line);position:relative}
+  .daychart .col{flex:1;min-width:72px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .daychart .bars{display:flex;flex-direction:row;align-items:flex-end;gap:6px;height:170px}
+  .daychart .bar{width:26px;border-radius:8px 8px 0 0;position:relative;min-height:3px;transition:height .3s;
+                 box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .daychart .bar.e{background:linear-gradient(180deg,#34d399,#10b981)}
+  .daychart .bar.s{background:linear-gradient(180deg,#fb7185,#e11d48)}
+  .daychart .bar span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;
+     color:var(--tx);white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+  .daychart .daylbl{font-size:11px;color:var(--tx2);text-align:center;white-space:nowrap;font-weight:600;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+     color:var(--tx3);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--bg)}
+  td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--tx)}
+  tr:hover td{background:#f8fafc}
+  tbody tr:nth-child(even) td{background:#fafbfc}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.04em}
+  .tag.e{background:#d1fae5;color:#047857}
+  .tag.s{background:#ffe4e6;color:#be123c}
+  .tag.w{background:#fee2e2;color:#b91c1c}
+  .scroll{max-height:440px;overflow:auto}
+  .scroll::-webkit-scrollbar{width:10px}
+  .scroll::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px}
+  input[type=search],input[type=date]{background:#fff;border:1px solid var(--line2);color:var(--tx);
+    border-radius:10px;padding:9px 14px;font-size:13px;width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+  input[type=search]:focus,input[type=date]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+  input[type=date]{width:auto;color-scheme:light}
+  .daynav{display:flex;align-items:center;gap:0}
+  .daynav button{padding:10px 14px;font-size:13px;line-height:1;border-radius:10px 0 0 10px}
+  .daynav button:hover{background:var(--bg)}
+  .daynav button:disabled{opacity:.35;cursor:default;background:#fff;border-color:var(--line)}
+  .daynav #dayNext{border-radius:0 10px 10px 0;border-left:0}
+  .daynav input[type=date]{border-radius:0;border-left:0;border-right:0;text-align:center;font-size:14px;padding:9px 12px}
+  .daybar{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:20px;
+          background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 24px;box-shadow:var(--shadow)}
+  .daybar-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:8px;font-weight:600}
+  .daybar-info{font-size:13px;color:var(--tx2);line-height:1.6}
+  .daybar-info b{color:var(--tx);font-variant-numeric:tabular-nums}
+  .daynav #dayToday{border-radius:10px;margin-left:10px;padding:9px 14px}
+  .rowhead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .rowhead h2{margin:0}
+  ul.alerts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+  ul.alerts li{display:flex;gap:10px;align-items:flex-start;color:#9f1239;background:#fff1f2;
+               padding:10px 14px;border-radius:10px;border:1px solid #fecdd3}
+  ul.alerts li i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-top:6px}
+  ul.alerts li.ok{color:#047857;background:#ecfdf5;border-color:#a7f3d0}
+  ul.alerts li.ok i{background:var(--in)}
+  .empty{color:var(--tx3);font-size:13px;padding:16px 0}
+  footer{color:var(--tx3);font-size:12px;text-align:center;margin-top:32px;padding:16px;
+         border-top:1px solid var(--line)}
+
+  /* ---------- folha do dia ---------- */
+  #printDay{display:none}
+  @media print{
+    @page{size:A4 portrait;margin:12mm 11mm}
+    html,body{background:#fff!important;color:#111!important;font-size:11px}
+    header,main,footer,.no-print{display:none!important}
+    #printDay{display:block!important}
+    #printDay .sheet-head{border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px;
+      display:flex;gap:10px;align-items:flex-end}
+    #printDay .sheet-head h2{margin:0;font-size:14px;letter-spacing:.05em;text-transform:uppercase}
+    #printDay .sheet-head .right{margin-left:auto;text-align:right;font-size:9.5px;color:#333}
+    #printDay .sheet-sub{font-size:11px;color:#333;margin-bottom:8px}
+    #printDay .tot{display:flex;gap:7px;margin:8px 0 10px}
+    #printDay .tot>div{border:1px solid #999;border-radius:3px;padding:6px 9px;flex:1}
+    #printDay .tot span{display:block;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:#444}
+    #printDay .tot b{font-size:15px;font-variant-numeric:tabular-nums}
+    #printDay table{width:100%;border-collapse:collapse;font-size:10px}
+    #printDay th{background:#eee;border:1px solid #999;padding:4px 5px;font-size:8.5px;
+      text-transform:uppercase;letter-spacing:.05em;color:#222;white-space:normal}
+    #printDay td{border:1px solid #bbb;padding:4px 5px;color:#111;vertical-align:top}
+    #printDay td.num{text-align:right;font-variant-numeric:tabular-nums}
+    #printDay tfoot td{background:#f5f5f5;font-weight:700}
+    #printDay tr{break-inside:avoid;page-break-inside:avoid}
+    #printDay .none{padding:16px 0;color:#444;font-size:11px;text-align:center;border:1px dashed #999}
+    #printDay .stamp{margin-top:10px;border-top:1px solid #ccc;padding-top:4px;font-size:8.5px;color:#555}
+  }
+  .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+  button.small{padding:6px 11px;font-size:11.5px}
+  button.danger{color:#be123c;border-color:#fecdd3;background:#fff1f2}
+  button.danger:hover{background:#ffe4e6}
+  .chart-svg{width:100%;height:190px;display:block}
+  .chart-svg .axis{stroke:#cbd5e1;stroke-width:1}
+  .chart-svg .grid{stroke:#e2e8f0;stroke-width:1;stroke-dasharray:3 4}
+  .chart-svg text{fill:#94a3b8;font-size:9px;font-family:inherit}
+  .day-flag{font-size:10px;color:#b45309;margin-left:5px}
+  .btn-sheet{background:#fff;color:var(--tx);border:1px solid var(--line2);border-radius:10px;
+             padding:9px 16px;font-size:13px;text-decoration:none;display:inline-block}
+  .btn-sheet:hover{border-color:var(--accent);color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Painel de Obra <span>· Almoxarifado EANC</span></h1>
+    <div class="sub" id="origin">Conectando à planilha LISTA…</div>
+  </div>
+  <div class="grow no-print"></div>
+  <div class="sub no-print"><span class="dot" id="dot"></span><span id="status">carregando</span></div>
+  <button id="btnPrint" title="Gera uma folha A4 só com os lançamentos do dia escolhido">Imprimir o dia / PDF</button>
+  <button id="btnRefresh" class="no-print">Atualizar agora</button>
+  <a id="btnSheet" class="no-print btn-sheet" href="https://docs.google.com/spreadsheets/d/10sSBBme80vMyg8eBXnECR6eTs2PmxsmTxWtGDRBg7cY/edit?gid=1149444367" target="_blank" rel="noopener">Abrir planilha</a>
+</header>
+
+<main>
+  <section class="card daybar">
+    <div>
+      <div class="daybar-label">Dia em foco</div>
+      <div class="daynav">
+        <button id="dayPrev" title="Dia anterior com lançamento" aria-label="Dia anterior com lançamento">◀</button>
+        <input type="date" id="dayPick" title="Dia mostrado no painel e impresso em PDF">
+        <button id="dayNext" title="Próximo dia com lançamento" aria-label="Próximo dia com lançamento">▶</button>
+        <button id="dayToday" class="small" title="Voltar para hoje">Hoje</button>
+      </div>
+    </div>
+    <div class="daybar-info" id="dayInfo">carregando…</div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Movimentação por dia (entradas × saídas)</h2>
+      <svg class="chart-svg" id="chartDay" viewBox="0 0 620 230" preserveAspectRatio="none" style="height:230px"></svg>
+      <div class="legend"><span><i style="background:var(--in)"></i>Entradas</span>
+                          <span><i style="background:var(--out)"></i>Saídas</span></div>
+    </div>
+    <div class="card">
+      <h2>Saídas por pavimento</h2>
+      <div class="bars" id="chartPav"></div>
+    </div>
+    <div class="card">
+      <h2>Quem retirou material (por volume)</h2>
+      <div class="bars" id="chartEmp"></div>
+    </div>
+    <div class="card">
+      <h2>Materiais mais movimentados</h2>
+      <div class="bars" id="chartMat"></div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Saldo em estoque por material</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Material</th><th>Un.</th><th class="num">Entradas</th>
+                     <th class="num">Saídas</th><th class="num">Saldo</th></tr></thead>
+          <tbody id="tblSaldo"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Conferência da planilha</h2>
+      <ul class="alerts" id="alerts"></ul>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="rowhead">
+      <h2>Últimas movimentações</h2>
+      <div class="grow"></div>
+      <input type="search" id="q" placeholder="filtrar material, pessoa, pavimento, local…" style="max-width:330px">
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th>
+                   <th>Un.</th><th>Pessoa / empresa</th><th>Pavimento</th><th>Local</th><th>Obs.</th></tr></thead>
+        <tbody id="tblMov"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Somatório acumulado ao longo do tempo</h2>
+      <svg class="chart-svg" id="chartAcum" viewBox="0 0 620 190" preserveAspectRatio="none"></svg>
+      <div class="legend"><span><i style="background:var(--in)"></i>Entradas acumuladas</span>
+                          <span><i style="background:var(--out)"></i>Saídas acumuladas</span></div>
+    </div>
+    <div class="card">
+      <h2>Progresso do dia (salvo neste PC)</h2>
+      <div class="toolbar">
+        <button class="small" id="btnClose">Fechar o dia de hoje</button>
+        <button class="small" id="btnCsv">Baixar histórico (CSV)</button>
+        <button class="small danger" id="btnClear">Limpar histórico</button>
+      </div>
+      <div class="scroll" style="max-height:300px">
+        <table>
+          <thead><tr><th>Dia</th><th class="num">Entradas</th><th class="num">Saídas</th>
+                     <th class="num">Saldo do dia</th><th class="num">Acum. entradas</th>
+                     <th class="num">Acum. saídas</th><th class="num">Acum. saldo</th></tr></thead>
+          <tbody id="tblHist"></tbody>
+        </table>
+      </div>
+      <div class="sub" id="histInfo" style="margin-top:9px"></div>
+    </div>
+  </section>
+
+  <footer>Fonte: planilha “LISTA” no Google Sheets · leitura pública via gviz · os números são recalculados a cada carga · o Google pode atrasar a atualização em até ~5 min; use “Atualizar agora”</footer>
+</main>
+
+<section id="printDay"></section>
+
+<script>
+const SHEET_ID = "10sSBBme80vMyg8eBXnECR6eTs2PmxsmTxWtGDRBg7cY";
+const GID = "1149444367";
+const AUTO_MS = 60000;
+
+const hojeISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+
+function gvizDate(v){
+  if(!v) return "";
+  const m = /Date\((\d+),(\d+),(\d+)/.exec(v);
+  if(!m) return "";
+  const y=+m[1], mo=+m[2]+1, d=+m[3];
+  return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+
+const $ = id => document.getElementById(id);
+const normTipo = t => { t=(t||"").toUpperCase().trim(); return t.startsWith("SA") ? "SAÍDA" : (t.startsWith("ENT") ? "ENTRADA" : t); };
+const normKey = s => (s||"").toString().trim().toUpperCase().replace(/\s+/g," ");
+const esc = s => (s||"").toString().replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const fmt = n => (typeof n==="number" ? n.toLocaleString("pt-BR") : (n||""));
+const dtBR = iso => {
+  if(!iso) return "—";
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if(!m) return iso;
+  const d = new Date(+m[1], +m[2]-1, +m[3]);
+  return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});
+};
+const diaSemana = iso => {
+  if(!iso) return "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if(!m) return "";
+  const d = new Date(+m[1], +m[2]-1, +m[3]);
+  return d.toLocaleDateString("pt-BR",{weekday:"long"});
+};
+
+/* ---------- carga dos dados ---------- */
+const APPS_URL = "https://script.google.com/macros/s/AKfycbwcWoojR7wfjIyg23J6WFhEyYg9QwK0qxecJ7ib10I0k5FrayY0_zsoFESAjfXM_CBITQ/exec";
+
+/* normaliza data DD/MM/AAAA (vinda do App da Web) para ISO */
+function normDataApp2(v){
+  const s = String(v||"").trim();
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
+  if(m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  const d = new Date(s);
+  if(!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  return s;
+}
+
+/* tenta o App da Web (planilha correta, dados frescos) */
+function loadApps(){
+  return new Promise((resolve,reject)=>{
+    const cb = "__apps_" + Date.now();
+    const s = document.createElement("script");
+    const to = setTimeout(()=>{ cleanup(); reject(new Error("timeout")); }, 20000);
+    function cleanup(){ clearTimeout(to); delete window[cb]; s.remove(); }
+    window[cb] = resp => {
+      try{
+        if(!resp || resp.status !== "ok") throw new Error((resp && resp.message) || "erro no app");
+        const rows = resp.rows || [];
+        if(!Array.isArray(rows)) throw new Error("formato inesperado");
+        const out = rows.map(r=>{
+          const get = (name) => {
+            const key = Object.keys(r).find(k => normKey(k)===normKey(name));
+            return key ? r[key] : "";
+          };
+          return {
+            material: get("MATERIAL") || get("Material"),
+            un: get("UNID.") || get("UNID") || get("Unidade"),
+            tipo: normTipo(get("TIPO") || get("Tipo")),
+            qtd: parseFloat(get("QUANTIDADE") || get("Quantidade") || 0) || 0,
+            emp: (()=>{
+              const t = normTipo(get("TIPO") || get("Tipo"));
+              const nome = get("NOME") || get("Nome") || "";
+              const empresa = get("EMPRESA") || get("Empresa") || "";
+              return nome || "";
+            })(),
+            local: get("LOCAL ALMOXARIFADO") || get("Local"),
+            pav: get("PAVIMENTO EANC") || get("Pavimento") || get("PAV"),
+            obs: get("OBSERVAÇÃO") || get("Observacao") || get("Obs"),
+            data: normDataApp2(get("DATA") || get("Data"))
+          };
+        }).filter(o=>o.material && String(o.material).trim()!=="");
+        if(!out.length) throw new Error("sem linhas de almoxarifado");
+        window.__source = "apps";
+        cleanup();
+        resolve(out);
+      }catch(e){ cleanup(); reject(e); }
+    };
+    s.onerror = ()=>{ cleanup(); reject(new Error("network")); };
+    s.src = APPS_URL + "?callback=" + cb + "&nocache=" + Date.now();
+    document.head.appendChild(s);
+  });
+}
+
+function loadGviz(){
+  return new Promise((resolve,reject)=>{
+    const cb = "__gviz_" + Date.now();
+    const s = document.createElement("script");
+    const to = setTimeout(()=>{ cleanup(); reject(new Error("timeout")); }, 15000);
+    function cleanup(){ clearTimeout(to); delete window[cb]; s.remove(); }
+    window[cb] = resp => {
+      try{
+        const rows = resp.table.rows.map(r=>{
+          const o={};
+          resp.table.cols.forEach((c,i)=>{
+            const cell = r.c[i];
+            const v = cell ? (cell.v ?? "") : "";
+            const lab = normKey(c.label);
+            if(lab==="DATA") o.data = gvizDate(v) || (cell && cell.f ? cell.f.split("/").reverse().join("-") : "");
+            else if(lab==="QUANTIDADE") o.qtd = typeof v==="number" ? v : parseFloat(v)||0;
+            else if(lab==="MATERIAL") o.material = v;
+            else if(lab==="UNID.") o.un = v;
+            else if(lab==="TIPO") o.tipo = normTipo(v);
+            else if(lab==="EMPRESA") o.empresa = v;
+            else if(lab==="NOME") o.nome = v;
+            else if(lab==="LOCAL ALMOXARIFADO") o.local = v;
+            else if(lab==="PAVIMENTO EANC") o.pav = v;
+            else if(lab==="OBSERVAÇÃO") o.obs = v;
+          });
+          return o;
+        }).map(o=>{
+          const tipo = normTipo(o.tipo);
+          const nome = (o.nome||"").toString().trim();
+          const empresa = (o.empresa||"").toString().trim();
+          o.tipo = tipo;
+          o.emp = nome || "";
+          return o;
+        }).filter(o=>o.material && String(o.material).trim()!=="");
+        window.__source = "gviz";
+        cleanup();
+        resolve(rows);
+      }catch(e){ cleanup(); reject(e); }
+    };
+    s.onerror = ()=>{ cleanup(); reject(new Error("network")); };
+    s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=responseHandler:${cb}&gid=${GID}&headers=1&nocache=${Date.now()}`;
+    document.head.appendChild(s);
+  });
+}
+
+/* leitura direta da planilha (gviz) */
+function loadSheet(){ return loadGviz(); }
+
+/* ---------- cálculos ---------- */
+function compute(rows){
+  const R = rows.map(o=>({...o, tipo:normTipo(o.tipo), qtd:Number(o.qtd)||0}));
+  const ent = R.filter(r=>r.tipo==="ENTRADA");
+  const sai = R.filter(r=>r.tipo==="SAÍDA");
+  const sum = a => a.reduce((s,r)=>s+r.qtd,0);
+
+  const saldo = new Map();
+  R.forEach(r=>{
+    const k = normKey(r.material)+"|"+normKey(r.un||"un");
+    const cur = saldo.get(k) || {material:(r.material||"").trim(), un:(r.un||"un"), ent:0, sai:0};
+    if(r.tipo==="ENTRADA") cur.ent+=r.qtd; else if(r.tipo==="SAÍDA") cur.sai+=r.qtd;
+    saldo.set(k,cur);
+  });
+  const saldoArr = [...saldo.values()].map(x=>({...x, saldo:x.ent-x.sai}))
+                      .sort((a,b)=>b.saldo-a.saldo);
+
+  const group = (arr, keyFn) => {
+    const m = new Map();
+    arr.forEach(r=>{ const k=keyFn(r)||"—"; m.set(k,(m.get(k)||0)+r.qtd); });
+    return [...m.entries()].sort((a,b)=>b[1]-a[1]);
+  };
+
+  const porDia = new Map();
+  R.forEach(r=>{
+    if(!r.data) return;
+    const cur = porDia.get(r.data) || {e:0,s:0};
+    if(r.tipo==="ENTRADA") cur.e+=r.qtd; else if(r.tipo==="SAÍDA") cur.s+=r.qtd;
+    porDia.set(r.data,cur);
+  });
+  const dias = [...porDia.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+
+  const pessoas = [...new Set(sai.map(r=>normKey(r.emp)).filter(Boolean))].length;
+  const pavs = [...new Set(sai.map(r=>normKey(r.pav)).filter(Boolean))];
+  const materiais = new Set(R.map(r=>normKey(r.material)));
+  const semResp = sai.filter(r=>!normKey(r.emp)).length;
+  const semPav  = sai.filter(r=>!normKey(r.pav)).length;
+  const qtdRuim = R.filter(r=>!(r.qtd>0)).length;
+  const datas = R.map(r=>r.data).filter(Boolean).sort();
+  const ultima = datas[datas.length-1] || "";
+  const diasSemMov = ultima ? Math.floor((Date.now()-new Date(ultima+"T12:00:00"))/86400000) : null;
+
+  const grafias = new Map();
+  R.forEach(r=>{
+    const base = normKey(r.material).replace(/[^A-Z0-9]/g,"");
+    if(!grafias.has(base)) grafias.set(base,new Set());
+    grafias.get(base).add((r.material||"").trim());
+  });
+  const variantes = [...grafias.values()].filter(s=>s.size>1).map(s=>[...s]);
+
+  return {R, ent, sai, totEnt:sum(ent), totSai:sum(sai),
+          saldoArr, porDia:dias,           porPav:group(sai,r=>r.pav), porEmp:group(sai,r=>r.emp).filter(([k])=>k && k!=="—"),
+          porMat:group(R,r=>r.material), pessoas, pavs, nMateriais:materiais.size,
+          semResp, semPav, qtdRuim, ultima, diasSemMov, variantes,
+          comSaldo: saldoArr.filter(x=>x.saldo>0).length};
+}
+
+/* ---------- render ---------- */
+function kpi(cls,label,value,note){
+  return `<div class="kpi ${cls||""}"><div class="label">${label}</div>
+          <div class="value">${value}</div>${note?`<div class="note">${note}</div>`:""}</div>`;
+}
+
+function render(d){
+  $("kpis").innerHTML = [
+    kpi("in","Entradas", fmt(d.totEnt), `${d.ent.length} lançamento(s)`),
+    kpi("out","Saídas", fmt(d.totSai), `${d.sai.length} lançamento(s)`),
+    kpi("","Saldo em estoque", fmt(d.totEnt-d.totSai), `${d.comSaldo} material(is) com saldo`),
+    kpi("","Materiais", d.nMateriais, "itens distintos na lista"),
+    kpi("","Pessoas que retiraram", d.pessoas, "responsáveis distintos"),
+    kpi("","Pavimentos atendidos", d.pavs.length, d.pavs.join(", ") || "—"),
+    kpi(d.diasSemMov!==null && d.diasSemMov>7 ? "bad":"", "Último lançamento",
+        d.ultima?dtBR(d.ultima):"—", d.diasSemMov===null?"sem data":`${d.diasSemMov} dia(s) atrás`),
+    kpi(d.semResp||d.semPav||d.qtdRuim ? "bad":"in","Pendências de registro",
+        (d.semResp+d.semPav+d.qtdRuim), `sem responsável: ${d.semResp} · sem pavimento: ${d.semPav} · qtd inválida: ${d.qtdRuim}`),
+    `<div class="kpi" id="kpiHist"><div class="label">Dias no histórico</div>
+      <div class="value">—</div><div class="note">—</div></div>`
+  ].join("");
+
+  /* gráfico por dia */
+  const maxE = Math.max(1, ...d.porDia.map(x=>x[1].e));
+  const maxS = Math.max(1, ...d.porDia.map(x=>x[1].s));
+  const maxB = Math.max(maxE,maxS);
+  /* gráfico de pontos (scatter) por dia */
+  const svgD = $("chartDay");
+  const W=620,H=230,L=46,R=12,T=16,B=30;
+  if(!d.porDia.length){ svgD.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#94a3b8" font-size="12">sem dados</text>`; }
+  else {
+    const n=d.porDia.length;
+    const maxB = Math.max(1, ...d.porDia.map(x=>Math.max(x[1].e,x[1].s)));
+    const px = i => n===1 ? (L+W-R)/2 : L + (i*(W-L-R))/(n-1);
+    const py = v => H-B - (v/maxB)*(H-B-T);
+    let out="";
+    for(let g=0; g<=4; g++){
+      const v=maxB*g/4, y=py(v);
+      out += `<line class="grid" x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}"></line>`
+           + `<text x="${L-6}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmt(Math.round(v*10)/10)}</text>`;
+    }
+    out += `<line class="axis" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"></line>`;
+    /* linha conectando pontos de entrada */
+    const ptsE = d.porDia.map(([dia,v],i)=>`${px(i).toFixed(1)},${py(v.e).toFixed(1)}`).join(" ");
+    const ptsS = d.porDia.map(([dia,v],i)=>`${px(i).toFixed(1)},${py(v.s).toFixed(1)}`).join(" ");
+    out += `<polyline points="${ptsE}" fill="none" stroke="#10b981" stroke-width="1.6" stroke-linejoin="round" opacity=".55"></polyline>`;
+    out += `<polyline points="${ptsS}" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linejoin="round" opacity=".55"></polyline>`;
+    d.porDia.forEach(([dia,v],i)=>{
+      const x=px(i), ye=py(v.e), ys=py(v.s);
+      out += `<circle cx="${x.toFixed(1)}" cy="${ye.toFixed(1)}" r="5" fill="#10b981" stroke="#fff" stroke-width="1.5"><title>entradas ${fmt(v.e)}</title></circle>`;
+      out += `<circle cx="${x.toFixed(1)}" cy="${ys.toFixed(1)}" r="5" fill="#f43f5e" stroke="#fff" stroke-width="1.5"><title>saídas ${fmt(v.s)}</title></circle>`;
+      out += `<text x="${x.toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="9">${dia.slice(5).replace("-","/")}</text>`;
+    });
+    svgD.innerHTML = out;
+  }
+
+  const barChart = (el, arr, color) => {
+    const max = Math.max(1, ...arr.map(x=>x[1]));
+    el.innerHTML = arr.slice(0,12).map(([name,n])=>{
+      const w = Math.round(n/max*100);
+      return `<div class="bar"><div class="name" title="${esc(name)}">${esc(name||"—")}</div>
+        <div class="track"><div class="fill" style="width:${w}%;background:${color}"></div></div>
+        <div class="n">${fmt(Math.round(n*100)/100)}</div></div>`;
+    }).join("") || `<div class="empty">sem dados</div>`;
+  };
+  barChart($("chartPav"), d.porPav, "var(--out)");
+  barChart($("chartEmp"), d.porEmp, "var(--accent)");
+  barChart($("chartMat"), d.porMat, "var(--in)");
+
+  /* saldo */
+  $("tblSaldo").innerHTML = d.saldoArr.map(x=>`<tr>
+    <td>${esc(x.material)}</td><td>${esc(x.un)}</td>
+    <td class="num" style="color:#34d399">${fmt(x.ent)}</td><td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
+    <td class="num" style="color:${x.saldo>0?'#34d399':(x.saldo<0?'#fb7185':'var(--tx2)')};font-weight:600">${fmt(x.saldo)}</td></tr>`).join("")
+    || `<tr><td colspan="5" class="empty">sem dados</td></tr>`;
+
+  /* alertas */
+  const al = [];
+  if(d.semResp) al.push(`${d.semResp} saída(s) sem responsável.`);
+  if(d.semPav) al.push(`${d.semPav} saída(s) sem pavimento.`);
+  if(d.qtdRuim) al.push(`${d.qtdRuim} lançamento(s) com quantidade vazia ou zero.`);
+  d.variantes.slice(0,4).forEach(v=>al.push(`Mesmo material com grafias diferentes: ${v.map(x=>`“${esc(x)}”`).join(" × ")}.`));
+  if(d.diasSemMov!==null && d.diasSemMov>7) al.push(`Sem lançamento há ${d.diasSemMov} dias.`);
+  const neg = d.saldoArr.filter(x=>x.saldo<0);
+  neg.forEach(x=>al.push(`Saldo negativo em “${esc(x.material)}” (${fmt(x.saldo)} ${esc(x.un)}) — saída maior que a entrada.`));
+  $("alerts").innerHTML = al.length
+    ? al.map(t=>`<li><i></i><span>${t}</span></li>`).join("")
+    : `<li class="ok"><i></i><span>Planilha em ordem: toda saída tem responsável e pavimento.</span></li>`;
+
+  window.__rows = d.R.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
+  window.__data = d;
+  renderMov();
+  renderHist(d);
+}
+
+function renderMov(){
+  const q = normKey($("q").value);
+  const rows = (window.__rows||[]).filter(r=>!q || [r.material,r.emp,r.pav,r.local,r.obs,r.data].map(normKey).join(" ").includes(q));
+  $("tblMov").innerHTML = rows.slice(0,200).map(r=>`<tr>
+    <td>${dtBR(r.data)}</td><td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
+    <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
+    <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td><td>${esc(r.obs)}</td></tr>`).join("")
+    || `<tr><td colspan="9" class="empty">nenhum lançamento</td></tr>`;
+}
+
+/* ---------- histórico persistente ---------- */
+const HIST_KEY = "hges_almox_hist_v1";
+
+function loadHist(){ try{ const h=JSON.parse(localStorage.getItem(HIST_KEY)); if(h&&h.days) return h; }catch(e){} return {days:{},updated:null}; }
+function saveHist(h){ try{ localStorage.setItem(HIST_KEY,JSON.stringify(h)); return true; }catch(e){ return false; } }
+function recalcHist(h){
+  let ea=0, sa=0;
+  Object.keys(h.days).sort().forEach(d=>{ ea += h.days[d].ent||0; sa += h.days[d].sai||0; h.days[d].entAcum=ea; h.days[d].saiAcum=sa; });
+  h.updated = new Date().toISOString();
+}
+function mergeHist(porDia){
+  const h = loadHist();
+  (porDia||[]).forEach(([dia,v])=>{
+    const cur = h.days[dia];
+    if(cur && cur.manual) return;
+    h.days[dia] = {ent:v.e, sai:v.s};
+  });
+  recalcHist(h); saveHist(h); return h;
+}
+function renderHist(d){
+  const h = mergeHist(d.porDia);
+  const dias = Object.keys(h.days).sort().reverse();
+  $("tblHist").innerHTML = dias.length ? dias.map(dia=>{
+    const x=h.days[dia], saldo=(x.entAcum||0)-(x.saiAcum||0);
+    return `<tr><td>${dtBR(dia)}${x.manual?'<span class="day-flag">fechado</span>':''}</td>
+      <td class="num">${fmt(x.ent||0)}</td><td class="num">${fmt(x.sai||0)}</td>
+      <td class="num">${fmt((x.ent||0)-(x.sai||0))}</td>
+      <td class="num">${fmt(x.entAcum||0)}</td><td class="num">${fmt(x.saiAcum||0)}</td>
+      <td class="num" style="color:${saldo>0?'#34d399':(saldo<0?'#fb7185':'var(--tx2)')}">${fmt(saldo)}</td></tr>`;
+  }).join("") : `<tr><td colspan="7" class="empty">O histórico começa quando o painel abre com a planilha.</td></tr>`;
+
+  const totalSaldo = dias.length ? (h.days[dias[0]].entAcum||0)-(h.days[dias[0]].saiAcum||0) : 0;
+  $("histInfo").textContent = dias.length
+    ? `${dias.length} dia(s) no histórico · saldo acumulado até ${dtBR(dias[0])}: ${fmt(totalSaldo)} · gravado ${h.updated?new Date(h.updated).toLocaleString("pt-BR"):"—"}`
+    : "Nada gravado ainda — abra o painel com a planilha para começar o histórico.";
+
+  const kh=$("kpiHist");
+  if(kh){ kh.querySelector(".value").textContent = dias.length; kh.querySelector(".note").textContent = dias.length ? `saldo acumulado ${fmt(totalSaldo)}` : "aguardando o 1º dia"; }
+  drawAcum(dias.slice().reverse().map(dia=>({...h.days[dia], dia})));
+}
+function serieAcum(series){
+  if(series.length <= 45) return series;
+  const porMes = new Map();
+  series.forEach(x=>porMes.set(x.dia.slice(0,7), x));
+  return [...porMes.values()];
+}
+function drawAcum(all){
+  const svg=$("chartAcum"), W=620, H=190, L=46, R=9, T=12, B=22;
+  const series = serieAcum(all);
+  if(!series.length){ svg.innerHTML=""; return; }
+  const maxV = Math.max(1, ...series.map(x=>Math.max(x.entAcum||0, x.saiAcum||0)));
+  const n = series.length;
+  const px = i => n===1 ? (L+W-R)/2 : L + (i*(W-L-R))/(n-1);
+  const py = v => H-B - (v/maxV)*(H-B-T);
+  let out="";
+  for(let g=0; g<=4; g++){
+    const v = maxV*g/4, y = py(v);
+    out += `<line class="grid" x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}"></line>`
+         + `<text x="${L-6}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmt(Math.round(v*10)/10)}</text>`;
+  }
+  out += `<line class="axis" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"></line>`;
+  const line=(key,color)=>{
+    const pts = series.map((x,i)=>`${px(i).toFixed(1)},${py(x[key]||0).toFixed(1)}`).join(" ");
+    return `<polygon points="${L},${H-B} ${pts} ${px(n-1).toFixed(1)},${H-B}" fill="${color}" opacity=".10"></polygon>`
+         + `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round"></polyline>`;
+  };
+  out += line("entAcum","#10b981") + line("saiAcum","#f43f5e");
+  out += `<text x="${L}" y="${H-6}">${dtBR(series[0].dia)}</text>`;
+  if(n>1) out += `<text x="${W-R}" y="${H-6}" text-anchor="end">${dtBR(series[n-1].dia)}</text>`;
+  svg.innerHTML = out;
+}
+
+/* ---------- dias com movimento ---------- */
+function diasComMovimento(){
+  return [...new Set((window.__rows||[]).map(r=>r.data).filter(Boolean))].sort();
+}
+function shiftDay(step){
+  const dias = diasComMovimento();
+  if(!dias.length) return;
+  const cur = $("dayPick").value;
+  let alvo;
+  if(step < 0){ const antes = cur ? dias.filter(d=>d < cur) : dias; alvo = antes.length ? antes[antes.length-1] : dias[0]; }
+  else { const depois = cur ? dias.filter(d=>d > cur) : dias; alvo = depois.length ? depois[0] : dias[dias.length-1]; }
+  $("dayPick").value = alvo;
+  buildDaySheet();
+}
+function updateNavState(){
+  const dias = diasComMovimento();
+  const cur = $("dayPick").value;
+  $("dayPrev").disabled = !dias.length || !dias.some(d=>d < cur);
+  $("dayNext").disabled = !dias.length || !dias.some(d=>d > cur);
+}
+function diaPadrao(){
+  const dias = diasComMovimento();
+  const hoje = hojeISO();
+  if(dias.includes(hoje)) return hoje;
+  const antes = dias.filter(d=>d <= hoje);
+  return antes.length ? antes[antes.length-1] : (dias.length ? dias[dias.length-1] : hoje);
+}
+
+/* ---------- folha do dia ---------- */
+function buildDaySheet(){
+  const iso = $("dayPick").value || diaPadrao();
+  if(!$("dayPick").value) $("dayPick").value = iso;
+  const rows = (window.__rows||[]).filter(r=>r.data===iso);
+  const d = window.__data;
+  const entDia = rows.filter(r=>r.tipo==="ENTRADA").reduce((s,r)=>s+r.qtd,0);
+  const saiDia = rows.filter(r=>r.tipo==="SAÍDA").reduce((s,r)=>s+r.qtd,0);
+  const acEnt = d ? (d.porDia||[]).filter(x=>x[0]<=iso).reduce((s,x)=>s+x[1].e,0) : 0;
+  const acSai = d ? (d.porDia||[]).filter(x=>x[0]<=iso).reduce((s,x)=>s+x[1].s,0) : 0;
+
+  let html = `<div class="sheet-head">
+    <div><h2>Almoxarifado EANC · Movimentação do dia</h2>
+      <div style="font-size:10px;color:#333;margin-top:2px">folha de lançamentos do dia</div></div>
+    <div class="right"><div style="font-size:12px;font-weight:700">${dtBR(iso)}</div>
+      <div>${diaSemana(iso)}</div></div></div>`;
+
+  html += `<div class="sheet-sub">Lançamentos registrados na planilha LISTA para este dia.</div>`;
+
+  html += `<div class="tot">
+    <div><span>Entradas</span><b>${fmt(entDia)}</b></div>
+    <div><span>Saídas</span><b>${fmt(saiDia)}</b></div>
+    <div><span>Saldo do dia</span><b>${fmt(entDia-saiDia)}</b></div>
+    <div><span>Acumulado até o dia</span><b>${fmt(acEnt)} / ${fmt(acSai)}</b></div>
+  </div>`;
+
+  if(!rows.length){
+    html += `<div class="none">Nenhum lançamento em ${dtBR(iso)}.</div>`;
+  } else {
+    html += `<table><thead><tr>
+      <th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th>
+      <th>Pessoa / empresa</th><th>Pavimento</th><th>Local</th><th>Obs.</th></tr></thead><tbody>`;
+    rows.forEach(r=>{
+      html += `<tr><td>${r.tipo==="ENTRADA"?"ENTRADA":"SAÍDA"}</td>
+        <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
+        <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td><td>${esc(r.obs)}</td></tr>`;
+    });
+    html += `</tbody><tfoot><tr><td colspan="8">Total: ${fmt(rows.length)} lançamento(s) · entradas ${fmt(entDia)} · saídas ${fmt(saiDia)}</td></tr></tfoot></table>`;
+  }
+
+  html += `<div class="stamp">Emitido em ${new Date().toLocaleString("pt-BR")} · fonte: planilha LISTA (Google Sheets)</div>`;
+  $("printDay").innerHTML = html;
+
+  const info = $("dayInfo");
+  if(rows.length){
+    info.innerHTML = `<b>${dtBR(iso)} (${diaSemana(iso)})</b> · ${fmt(rows.length)} lançamento(s)`
+      + ` · entradas <b>${fmt(entDia)}</b> · saídas <b>${fmt(saiDia)}</b>`
+      + ` · saldo do dia <b>${fmt(entDia-saiDia)}</b>`
+      + ` · acumulado até o dia: entradas <b>${fmt(acEnt)}</b> / saídas <b>${fmt(acSai)}</b>`
+      + `<br><span style="color:var(--tx3)">dias com lançamento na planilha: ${diasComMovimento().length}`
+      + (diasComMovimento().length===1 ? ` (${dtBR(diasComMovimento()[0])})` : ` (de ${dtBR(diasComMovimento()[0])} a ${dtBR(diasComMovimento().slice(-1)[0])})`)
+      + ` — as setas andam só entre eles</span>`;
+  } else {
+    info.innerHTML = `<b>${dtBR(iso)} (${diaSemana(iso)})</b> · nenhum lançamento neste dia`
+      + ` · acumulado até o dia: entradas <b>${fmt(acEnt)}</b> / saídas <b>${fmt(acSai)}</b>`
+      + `<br><span style="color:var(--tx3)">dias com lançamento na planilha: ${diasComMovimento().length}`
+      + (diasComMovimento().length===1 ? ` (${dtBR(diasComMovimento()[0])})` : ` (de ${dtBR(diasComMovimento()[0])} a ${dtBR(diasComMovimento().slice(-1)[0])})`)
+      + ` — as setas andam só entre eles</span>`;
+  }
+  updateNavState();
+  return iso;
+}
+
+/* ---------- orquestração ---------- */
+let started=false;
+async function refresh(){
+  $("status").textContent = "atualizando…";
+  try{
+    const rows = await loadSheet();
+    render(compute(rows));
+    $("dot").className = "dot";
+    $("status").textContent = "online · " + new Date().toLocaleTimeString("pt-BR");
+    $("origin").textContent = "Planilha (Google Sheets) · " + rows.length + " lançamento(s) · atualizado " + new Date().toLocaleTimeString("pt-BR");
+  }catch(e){
+    if(!started){
+      $("origin").textContent = "Sem conexão com a planilha — exibindo a última leitura salva (snapshot).";
+    }
+    $("dot").className = "dot off";
+    $("status").textContent = "offline · " + new Date().toLocaleTimeString("pt-BR");
+  }
+  if(!$("dayPick").value) $("dayPick").value = diaPadrao();
+  buildDaySheet();
+  started = true;
+}
+
+$("btnRefresh").addEventListener("click", refresh);
+$("btnPrint").addEventListener("click", ()=>{ buildDaySheet(); window.print(); });
+window.addEventListener("beforeprint", ()=>{ if(!$("printDay").innerHTML.trim()) buildDaySheet(); });
+$("dayPick").addEventListener("change", buildDaySheet);
+$("dayPrev").addEventListener("click", ()=>shiftDay(-1));
+$("dayNext").addEventListener("click", ()=>shiftDay(1));
+$("dayToday").addEventListener("click", ()=>{ $("dayPick").value = diaPadrao(); buildDaySheet(); $("dayPick").blur(); });
+$("q").addEventListener("input", renderMov);
+
+/* fechar o dia de hoje manualmente */
+$("btnClose").addEventListener("click", ()=>{
+  const d = window.__data; if(!d) return;
+  const hoje = hojeISO();
+  const achou = (d.porDia||[]).find(([dia])=>dia===hoje);
+  if(!achou){ alert("Não há movimentação lançada na planilha com a data de hoje ("+dtBR(hoje)+")."); return; }
+  const h = loadHist();
+  h.days[hoje] = {ent:achou[1].e, sai:achou[1].s, manual:true};
+  recalcHist(h); saveHist(h); renderHist(d);
+});
+
+/* exportar histórico */
+$("btnCsv").addEventListener("click", ()=>{
+  const h = loadHist();
+  const dias = Object.keys(h.days).sort();
+  if(!dias.length){ alert("Histórico vazio."); return; }
+  const linhas = ["Data;Entradas do dia;Saidas do dia;Saldo do dia;Entradas acumuladas;Saidas acumuladas;Saldo acumulado;Fechamento manual"]
+    .concat(dias.map(dia=>{
+      const x=h.days[dia];
+      return [dtBR(dia), x.ent||0, x.sai||0, (x.ent||0)-(x.sai||0),
+              x.entAcum||0, x.saiAcum||0, (x.entAcum||0)-(x.saiAcum||0), x.manual?"SIM":"nao"].join(";");
+    }));
+  const blob = new Blob(["\ufeff"+linhas.join("\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "historico-almoxarifado-eanc.csv";
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+});
+
+$("btnClear").addEventListener("click", ()=>{
+  if(!confirm("Apagar todo o histórico salvo neste PC?")) return;
+  localStorage.removeItem(HIST_KEY);
+  if(window.__data) renderHist(window.__data);
+});
+
+refresh();
+setInterval(()=>{ if(!document.hidden) refresh(); }, AUTO_MS);
+</script>
+</body>
+</html>
