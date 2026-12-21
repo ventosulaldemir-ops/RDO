@@ -42,6 +42,11 @@
   .kpi .value{font-size:28px;font-weight:700;margin-top:6px;line-height:1.1;
               font-variant-numeric:tabular-nums;color:var(--tx)}
   .kpi .note{font-size:12px;color:var(--tx2);margin-top:6px}
+  .catkpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}
+  .catkpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .catkpi .catname{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);font-weight:700}
+  .catkpi .catval{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .catkpi .catnote{font-size:12px;color:var(--tx2);margin-top:2px}
   .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));margin-bottom:20px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
        padding:22px 24px;box-shadow:var(--shadow);transition:box-shadow .2s}
@@ -179,6 +184,11 @@
   </section>
 
   <section class="kpis" id="kpis"></section>
+
+  <section class="card" style="margin-bottom:20px">
+    <h2>O que tem no estoque por categoria</h2>
+    <div class="catkpis" id="catKpis"></div>
+  </section>
 
   <section class="grid">
     <div class="card">
@@ -347,6 +357,7 @@ function loadApps(){
             local: get("LOCAL ALMOXARIFADO") || get("Local"),
             pav: get("PAVIMENTO EANC") || get("Pavimento") || get("PAV"),
             obs: get("OBSERVAÇÃO") || get("Observacao") || get("Obs"),
+            cat: get("CATEGORIA") || get("Categoria") || "",
             data: normDataApp2(get("DATA") || get("Data"))
           };
         }).filter(o=>o.material && String(o.material).trim()!=="");
@@ -386,6 +397,7 @@ function loadGviz(){
             else if(lab==="LOCAL ALMOXARIFADO") o.local = v;
             else if(lab==="PAVIMENTO EANC") o.pav = v;
             else if(lab==="OBSERVAÇÃO") o.obs = v;
+            else if(lab==="CATEGORIA") o.cat = v;
           });
           return o;
         }).map(o=>{
@@ -458,7 +470,7 @@ async function loadCsv(){
   if(iMat < 0) throw new Error("coluna MATERIAL ausente no csv");
   const iUn = idx("UNID."), iTipo = idx("TIPO"), iQtd = idx("QUANTIDADE"),
         iNome = idx("NOME"), iEmp = idx("EMPRESA"), iLocal = idx("LOCAL ALMOXARIFADO"),
-        iPav = idx("PAVIMENTO EANC"), iObs = idx("OBSERVAÇÃO"), iData = idx("DATA");
+        iPav = idx("PAVIMENTO EANC"), iObs = idx("OBSERVAÇÃO"), iData = idx("DATA"), iCat = idx("CATEGORIA");
   const get = (r,i) => i >= 0 && i < r.length ? r[i] : "";
   const out = table.slice(1).map(r=>({
     material: get(r,iMat),
@@ -470,7 +482,8 @@ async function loadCsv(){
     local: get(r,iLocal),
     pav: get(r,iPav),
     obs: get(r,iObs),
-    data: csvDate(get(r,iData))
+    data: csvDate(get(r,iData)),
+    cat: get(r,iCat)
   })).map(o=>{
     o.emp = (o.nome||"").toString().trim() || "";
     return o;
@@ -485,9 +498,55 @@ function loadSheet(){
   return loadCsv().catch(()=>loadGviz());
 }
 
+/* ---------- categorias: usa a coluna CATEGORIA da planilha; se estiver vazia, classifica pelo nome ---------- */
+const CAT_ORDER = ["Elétrica", "Hidráulica", "Incêndio", "Climatização", "Ar comprimido", "Drywall e Gesso", "Porcelanato e Pisos", "Impermeabilização", "Pintura", "Estrutura e Civil", "Madeiras", "Metais, Serralheria e Ferragens", "Máquinas e Equipamentos", "Ferramentas", "EPI e Segurança", "Fixação e Consumíveis", "Limpeza, Copa e Escritório", "Veículos e Peças", "Diversos"];
+const CAT_RULES = [
+  ["Elétrica", "^eletroduto"],
+  ["Hidráulica", "cutuvelo|cotuvelo|reducao excentrica|\\by de \\d|guarni[cç].o de borracha|chicote de lat.o|suporte para g.s|\\bg.s\\b"],
+  ["Climatização", "isolamento termico tubul|controle do ar cond"],
+  ["Fixação e Consumíveis", "^anilhas? com|bucha.*chumbador|^chumbador|^bucha cone"],
+  ["Máquinas e Equipamentos", "betoneira|martelete|esmerilhadeira|serra m.rmore|cortador de piso|bomba|carcaca|gerador|compactador|carrinho|carro de m.o|escada|furadeira|parafusadeira|misturador|m.quina|roda brim|soprador t.rmico|grua|plataforma|andaime|vibrador"],
+  ["Ferramentas", "^broca|^disco|^serra|^serrote|^serrinha|^espatula|^desempenadeira|^marreta|^martelo|^cabo de madeira|^alicate|^chave|^tesoura|^trena|^nivel|^prumo|^enxada|^cavadeira|^picareta|^machado|^foice|^arco de serra|^lixa|^trincha|^pincel|^broxa|^esquadro|^regua|^colher|^torqu|^formao|^talhadeira|^ponteiro|^paquimetro|^multimetro|^termometro|^lamina|^rolo anti|^lanterna|^bisturi|^kit |^pa |^p[aá] |^p.de cabra"],
+  ["EPI e Segurança", "luva (de )?(latex|raspa|prote|nitril|vaqueta|pigment|multicam|t.cnica)|\\bluvas?\\b.*(prote|segur|latex|raspa)"],
+  ["Metais, Serralheria e Ferragens", "tubo redondo|tubo industrial|chapa xadrez|^chapa|\\bporta (de |corta|do |p[ms]|em |com )|contra.?marco|barra roscada|barra rosqueavel|sarrafo de aluminio|contra marco"],
+  ["Incêndio", "incendio|hidrante|extintor|storz|\\breg gav\\b|\\bvalv horiz\\b|\\bvalv vert\\b|valvula angular|tampao 40x60|caixa p/incendio|caixa de incendio|mangueira.*incendio|ramal.*incendio"],
+  ["Climatização", "armaflex|tubo isol|g[aá]s refrigerante|r410|evaporadora|ar[- ]?cnd|ar[- ]?condicionado|duto flexivel|cobre ret|cobre bob|cobre panc|cobre flexivel|cano cobre|colarinho para duto|fita p/ emendas.*elastom|isolante.*clima"],
+  ["Ar comprimido", "ar comprimido|conector macho sem rosca"],
+  ["Elétrica", "interr|conector cabo|conector macho.*rj|conector femea.*rj|cabo \\d+mm|multicabo|rack 19|perfura[cç].o|caixa de.*rj|terminal de ventila|cabo flex|cabo pp|cabo nu|cabo de aluminio|cabo u/utp|cabo utp|cabo shield|cabo 1kv|cabo.*mm\\b|cabo flexivel|fita isolante|disjuntor|\\bidr\\b|\\bdps\\b|eletroduto|eletrocalha|eletroc\\.|perfilado|condulete|condulet|tomada|interruptor|interrptor|\\bplug\\b|luminaria|lampada|refletor|projetor|\\breled?\\b|fotocelula|barramento|aterramento|haste de aterr|haste.*cobreada|quadro de dist|quadro geral|quadro de tomadas|quadro comando|quadro quadruplex|quadro com tomadas|quadro.*disjuntor|patch panel|contator|medidor|caixa de passagem|caixa eletrica|caixa amarela|caixa el.trica|caixa.*4x2|caixa passagem|caixa hermetica|caixa p/ painel eletrico|caixa padr.o coelba|caixa condulet|caixa de montagem|caixa de cabo|curva.*eletro|curva.*perfilado|curva.*eletrocalha|\\bt\\b.*eletrocalha|t.*perfilado|leito p/ cabos|leito semi|trilho din|sensor de presenca|molde|cartucho de solda|solda exoterm|palito ignitor|isolador|emenda de compress|split.?bolt|perfurante|perfura.o|bocal|bocal soquete|poste|caixa.*30x30|caixa.*20x20|caixa.*40x40|abracadeira c/ chaveta|rebar|conector estrutural|massa de vedacao|tampa .*condulete|tampa cega|caixa de passagem sobrepor|conector box|box reto|boxe reto|box c.nico|box cOnico|emenda.*perfilado|emenda.*eletrocalha|saida.*eletrocalha|saida.*perfilado|saida lateral|saida horizontal|suporte.*eletrocalha|suporte.*perfilado|cruz.*eletrocalha|cruz.*perfilado|reducao.*eletrocalha|reducao conc|gancho.*perfilado|gancho vertical|tala |canaleta|chapa rolo galvanizada|tubo eletroduto|tubo msm|luva.*eletroduto|luva de emenda galvanizada|tampa quadrada 70|tampa redonda vazada lege|tampa eletrica|cabo de aco|conector sapato|cabo p/|cabo para|conector femea.*rj|conjunto de modulo|conjunto cbt|modulo de tomada|unidut|autotransformador|bateria|clipes 4/0|extensao eletrica|fita metrica|terminal (?!de ventila)|cabo coaxial|luva lisa de emenda|curva vertical|curva horizontal|potencia|contactor|spda|suporte horizontal|emenda t horizontal|suporte para eletrocalha|suporte para perfilado|suporte.*eletrocalha"],
+  ["Hidráulica", "caixa d.?\\s*agua|conector rosca|lavat|manometro|aguas? pluvia|terminal de ventila|pvc|soldavel|esgoto|\\bppr\\b|termofusao|joelho|\\bluva\\b|\\bte\\b|\\btê\\b|curva|\\bcap\\b|bucha de reducao|registro|torneira|\\btoneira|caixa d.agua|valvula|sifao|sifonada|\\bralo\\b|tanque|\\bvaso\\b|bacia|mictorio|\\bcuba\\b|chuveiro|louca|lavoratorio|caixa acoplada|caixa de descarga|caixa seca|corpo caixa|tubo|tubos|cobre|uniao|niple|conector de pressao|conector bxb|conector bxr|conector espigao|cotovelo|\\bflange\\b|adaptador|cola adesiva|cola pvc|anel de vedacao|anel de borracha|aned?l|mangueira|kanaflex|cano|ralo|gre?lha|desague|abracadeira tipo u|abracadeira tipo d|abracadeira.*cunha|abracadeira gota|bucha de lat|juncao|cavalete|\\bconexao\\b|kit instalacao mictorio|divisoria 03|terminal de ventilacao|reservatorio|ligacao|engate|caixa sifonada|ralinho|filtro \"y\"|filtro y|solucao limpadora|solucao limp|caixa de inspecao|bomba|carcaca"],
+  ["Drywall e Gesso", "drywall|dywall|caixinha para|gesso|placa de gesso|placa gesso|placa cimenticia|fita telada|perfil.*4,2|z par dw|par dw|dw montante|canaleta f-?530|roda forro|banda acustica|regulador.*f-?530|forro gemi|fita tectape|tarucel|massa p/|massa para|smart massa|massa acrilica|perfilado perf|perfil.*19x38|fita perfurada"],
+  ["Porcelanato e Pisos", "porcelanato|pastilha|ceramica|granito|soleira|peitoril|rejunte|argamassa ac|argamassa assenta|argamassa colante|piso intertravado|meio[- ]fio|espacador|nivelador|cunha|disco.*porcelanato|disco.*ceramic|lixa diamantada|policorte porcelanato|revestimento|divisoria|junta de dilatacao|porcelana"],
+  ["Impermeabilização", "impermeabiliz|manta liquida|manta asfaltica|manta asf|emulsao asfaltica|primer|betufrio|sikal?nol|impertudo|camada separadora|vedacit|pu eco"],
+  ["Pintura", "aguarras|tinta|\\bselador\\b|selador acrilico|massa corrida|massa pva|massa plastica|\\brolo\\b|trincha|pincel|broxa|esmalte|\\blixa\\b|lixa de|lixa para|fita crepe|fita adesiva|fita dupla face|fita pvc|\\badesivo\\b|adesivo instant|\\bcola\\b|silicone|selante|mastique|desmoldante|durepoxi|epoxi adesivo|verniz|stain|textura|thinner|solvente|decap|removedor|pastilha.*tinta"],
+  ["Estrutura e Civil", "ferro c|tela |cimento|areia|brita|cal virgem|cal hidr|vergalhao|aco ca|\\bca50\\b|ca50 |tela soldada|tela de aco|tela eletrosoldada|\\bmalha\\b|bloco|clock|argila|manilha|cobogo|meio fio|graute|argamassa|aditivo|concreto|perfil u de 4|perfil.*enrijecido|cantoneira.*polegada|isopor|placa de isopor|telha|su001|su002|su003|su0|su1|fck|cimento|pó de pedra|po de pedra"],
+  ["Madeiras", "\\bmdf\\b|madeir|sarrafo|caibro|tabua|barrote|estronca|compensado|\\bpinus\\b|madeira|madeirit|peça de madeira|pe. de madeira"],
+  ["Metais, Serralheria e Ferragens", "trinco|perfil|cantoneira|chapa|barra chata|barra redonda|tubo redondo|tubo industrial|barra roscada|barra rosqueavel|barra rosq|\\bbarra\\b|metalon|bobina|bobininha|tirante|inox|metal|cantoneira|gonzo|fechadura|fecho concha|contra marco|contra-manco|contra-marco|dobradica|cadeado|corrente|talha|moit.o|roldana|rolamento|correia|cavalete|torno de bancada|mola|chumbador|pedestal"],
+  ["Máquinas e Equipamentos", "betoneira|martelete|esmerilhadeira|serra maquina|serra marmore|cortador de piso|bomba|gerador|compactador|maquina|guincho|grua|andaime|escada|carrinho|carro de m.o|furadeira|parafusadeira|serra circular|serra tico|pistola de fixacao|compressor|vibrador|elevador|plataforma|roçadeira|cortador|balde para minigrua|balde metalico|caixa termica|soprador|misturador|mandril|retroescavadeira|filtro de ar|masseira|motor|painel solar"],
+  ["Ferramentas", "linha|pe de cabra|soquete|chave|alicate|espatula|trena|nivel|prumo|martelo|marreta|serrote|serrinha|arco de serra|serra copo|broca|disco|lima|formao|talhadeira|colher|desempenadeira|regua|esquadro|escova|rebolo|lamina|estilete|finca|grampeador|suporte serra|jogo de|ferramenta|cortador de vidro|esmeril|\\bmacaco\\b|guia|sargento|pua|cossinet|alavanca|ancel|ancinho|enxada|cavadeira|\\bp[aá]\\b|pá |picareta|machado|peneira|ponteiro|paquimetro|torqu.s|torques|trado|p.de cabra|rebitador|soprador|bisturi|tesoura|lixa|cabo de enxada|cabo extensor|cabo p/|bomba|cortador|bits|brocas|pistola|furadeira|parafusadeira|desbaste|esmerilhadeira|martelete|serra|multimetro|lupa|lanterna|eletrodo|acetileno|solda|toca para soldador|mandril|riscadeira|diamante|calibrador|termometro|nivelador de piso"],
+  ["EPI e Segurança", "oculo|tela protecao|capacete|bota|oculos|.culos|mascara|respirador|protetor|cinto|\\bcone\\b|fita zebrada|luvas?\\b|\\bluva de|calca|camisa|colete|abafador|perneira|creme|protetor solar|primeiros socorros|bandeira|fita de sinaliza|placa de sinaliza|cavalete de sinaliza|capa de chuva|touca"],
+  ["Fixação e Consumíveis", "parafuso|paraf\\.|\\bbucha\\b|buxa|chumbador|arruela|arroela|aruela|\\bporca\\b|abracadeira|prego|arame|grampo|grampos|rebite|\\bfita\\b|lona|estopa|pano|corda|barbante|calco|amortecedor|bucha de nylon|espuma expansiva|garra|cinta|tarugo|terminar olhal|termostato|termo retratil|termo retr.til|calco|olhal|pino|cavilha|prego|fincapino|conjunto fixa"],
+  ["Limpeza, Copa e Escritório", "limpeza|limpador|limpa |sabao|sabonete|esponja|desincrustante|acido muriatico|cido muri|agua sanitaria|alcool|desinfet.|vassoura|rodo|rodo |lixeira|saco de lixo|copo|caf.|açucar|acucar|adoçante|adocante|garrafa t.rmica|garrafa termica|desengripante|wd 40|white lub|graxa|oleo|óleo|lubrificante|caneta|caderno|agenda|corretivo|marca texto|marcador|papel|prancheta|arquivo|perfurador|tesoura p/ escrit|pilha|mouse|notebook|teclado|grampeador de mesa|clips|fita adesiva de mesa|apontador|lapis|l.pis|r.gua|arm.rio|roupeiro|cadeira|mesa|arquivo morto|naftalina|balde|bombona|garrafa|pasta dox|pasta lubrificante|spray|ferrugem|solucao|limpa vidros|multiuso"],
+  ["Veículos e Peças", "saveiro|para-choque|paralama|lanterna traseira|grade |moldura do|veiculo|pneu|camera de ar|roda para carrinho|roda brim"],
+  ["Diversos", ".*"]
+];
+const CAT_REGEX = CAT_RULES.map(([c,p])=>[c,new RegExp(p)]);
+function normCat(s){
+  s = String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  return s.replace(/\s+/g," ").trim().toLowerCase();
+}
+function classifyCat(name){
+  const n = normCat(name);
+  for(const [c,re] of CAT_REGEX) if(re.test(n)) return c;
+  return "Diversos";
+}
+
 /* ---------- cálculos ---------- */
 function compute(rows){
-  const R = rows.map(o=>({...o, tipo:normTipo(o.tipo), qtd:Number(o.qtd)||0}));
+  const R = rows.map(o=>{
+    const x = {...o, tipo:normTipo(o.tipo), qtd:Number(o.qtd)||0};
+    x.cat = (x.cat && String(x.cat).trim()) || classifyCat(x.material);
+    return x;
+  });
   const ent = R.filter(r=>r.tipo==="ENTRADA");
   const sai = R.filter(r=>r.tipo==="SAÍDA");
   const sum = a => a.reduce((s,r)=>s+r.qtd,0);
@@ -535,7 +594,17 @@ function compute(rows){
   });
   const variantes = [...grafias.values()].filter(s=>s.size>1).map(s=>[...s]);
 
-  return {R, ent, sai, totEnt:sum(ent), totSai:sum(sai),
+  const catMap = new Map();
+  R.forEach(r=>{
+    const cur = catMap.get(r.cat) || {cat:r.cat, itens:0, qtd:0};
+    cur.itens++;
+    if(r.tipo==="ENTRADA") cur.qtd+=r.qtd; else if(r.tipo==="SAÍDA") cur.qtd-=r.qtd;
+    catMap.set(r.cat,cur);
+  });
+  const ra = c => { const i = CAT_ORDER.indexOf(c); return i<0 ? 99 : i; };
+  const porCat = [...catMap.values()].sort((a,b)=> ra(a.cat)-ra(b.cat) || b.itens-a.itens);
+
+  return {R, ent, sai, totEnt:sum(ent), totSai:sum(sai), porCat,
           saldoArr, porDia:dias,           porPav:group(sai,r=>r.pav), porEmp:group(sai,r=>r.emp).filter(([k])=>k && k!=="—"),
           porMat:group(R,r=>r.material), pessoas, pavs, nMateriais:materiais.size,
           semResp, semPav, qtdRuim, ultima, diasSemMov, variantes,
@@ -563,6 +632,11 @@ function render(d){
     `<div class="kpi" id="kpiHist"><div class="label">Dias no histórico</div>
       <div class="value">—</div><div class="note">—</div></div>`
   ].join("");
+
+  $("catKpis").innerHTML = (d.porCat||[]).map(x=>`<div class="catkpi">`+
+    `<div class="catname">${esc(x.cat)}</div><div class="catval">${fmt(x.itens)}</div>`+
+    `<div class="catnote">itens · ${fmt(Math.round(x.qtd*100)/100)} un. em estoque</div></div>`).join("")
+    || `<div class="empty">sem dados</div>`;
 
   /* gráfico por dia */
   const maxE = Math.max(1, ...d.porDia.map(x=>x[1].e));
@@ -639,7 +713,7 @@ function render(d){
 
 function renderMov(){
   const q = normKey($("q").value);
-  const rows = (window.__rows||[]).filter(r=>!q || [r.material,r.emp,r.pav,r.local,r.obs,r.data].map(normKey).join(" ").includes(q));
+  const rows = (window.__rows||[]).filter(r=>!q || [r.material,r.cat,r.emp,r.pav,r.local,r.obs,r.data].map(normKey).join(" ").includes(q));
   $("tblMov").innerHTML = rows.slice(0,200).map(r=>`<tr>
     <td>${dtBR(r.data)}</td><td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
     <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
