@@ -259,7 +259,7 @@
     </div>
   </section>
 
-  <footer>Fonte: planilha “LISTA” no Google Sheets · leitura pública via gviz · os números são recalculados a cada carga · o Google pode atrasar a atualização em até ~5 min; use “Atualizar agora”</footer>
+  <footer>Fonte: planilha “LISTA” no Google Sheets · leitura pública via CSV (inclui linhas ocultas ou filtradas) · os números são recalculados a cada carga · o Google pode atrasar a atualização em até ~5 min; use “Atualizar agora”</footer>
 </main>
 
 <section id="printDay"></section>
@@ -407,8 +407,83 @@ function loadGviz(){
   });
 }
 
-/* leitura direta da planilha (gviz) */
-function loadSheet(){ return loadGviz(); }
+/* leitura completa da planilha (CSV export): não pula linhas ocultas nem filtradas */
+const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}`;
+
+function parseCsv(text){
+  const rows = [];
+  let row = [], cur = "", q = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i];
+    if(q){
+      if(c === '"'){ if(text[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += c;
+    }
+    else if(c === '"') q = true;
+    else if(c === ','){ row.push(cur); cur = ""; }
+    else if(c === '\n'){ row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if(c === '\r'){ /* ignora */ }
+    else cur += c;
+  }
+  if(cur !== "" || row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+
+function csvNum(v){
+  let s = String(v||"").trim().replace(/\s/g,"");
+  if(!s) return 0;
+  if(s.includes(",")) s = s.replace(/\./g,"").replace(",",".");
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,"");
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function csvDate(v){
+  const s = String(v||"").trim();
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
+  if(m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  return "";
+}
+
+async function loadCsv(){
+  const res = await fetch(CSV_URL + "&nocache=" + Date.now(), {cache:"no-store"});
+  if(!res.ok) throw new Error("http " + res.status);
+  const txt = await res.text();
+  const table = parseCsv(txt.replace(/^\ufeff/, ""));
+  if(!table.length) throw new Error("csv vazio");
+  const head = table[0].map(normKey);
+  const idx = name => head.indexOf(normKey(name));
+  const iMat = idx("MATERIAL");
+  if(iMat < 0) throw new Error("coluna MATERIAL ausente no csv");
+  const iUn = idx("UNID."), iTipo = idx("TIPO"), iQtd = idx("QUANTIDADE"),
+        iNome = idx("NOME"), iEmp = idx("EMPRESA"), iLocal = idx("LOCAL ALMOXARIFADO"),
+        iPav = idx("PAVIMENTO EANC"), iObs = idx("OBSERVAÇÃO"), iData = idx("DATA");
+  const get = (r,i) => i >= 0 && i < r.length ? r[i] : "";
+  const out = table.slice(1).map(r=>({
+    material: get(r,iMat),
+    un: get(r,iUn),
+    tipo: normTipo(get(r,iTipo)),
+    qtd: csvNum(get(r,iQtd)),
+    nome: get(r,iNome),
+    empresa: get(r,iEmp),
+    local: get(r,iLocal),
+    pav: get(r,iPav),
+    obs: get(r,iObs),
+    data: csvDate(get(r,iData))
+  })).map(o=>{
+    o.emp = (o.nome||"").toString().trim() || "";
+    return o;
+  }).filter(o=>o.material && String(o.material).trim() !== "");
+  if(!out.length) throw new Error("sem linhas de almoxarifado");
+  window.__source = "csv";
+  return out;
+}
+
+/* leitura direta da planilha: CSV completo; gviz só como reserva */
+function loadSheet(){
+  return loadCsv().catch(()=>loadGviz());
+}
 
 /* ---------- cálculos ---------- */
 function compute(rows){
