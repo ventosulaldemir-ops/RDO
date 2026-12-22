@@ -47,6 +47,17 @@
   .catkpi .catname{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);font-weight:700}
   .catkpi .catval{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
   .catkpi .catnote{font-size:12px;color:var(--tx2);margin-top:2px}
+  .catkpi{cursor:pointer;transition:box-shadow .15s,transform .15s}
+  .catkpi:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+  .catkpi .catbar{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:10px}
+  .catkpi .catbar .fill{height:100%;border-radius:99px;background:var(--accent)}
+  .catkpi .catpct{font-size:11px;color:var(--tx3);margin-top:4px;text-align:right}
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+  .modal-box{background:#fff;border-radius:16px;max-width:920px;width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
+  .modal-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
+  .modal-head h3{margin:0;font-size:15px;font-weight:700}
+  .modal-head .grow{flex:1}
+  .modal-body{padding:12px 22px 22px;overflow:auto}
   .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));margin-bottom:20px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
        padding:22px 24px;box-shadow:var(--shadow);transition:box-shadow .2s}
@@ -273,6 +284,26 @@
 </main>
 
 <section id="printDay"></section>
+
+<div id="catModal" class="modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="catModalTitle">Categoria</h3>
+      <div class="grow"></div>
+      <button id="catModalClose" class="small">Fechar</button>
+    </div>
+    <div class="modal-body">
+      <div id="catModalInfo" class="sub" style="margin-bottom:10px"></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Material</th><th>Un.</th><th class="num">Entradas</th>
+                     <th class="num">Saídas</th><th class="num">Saldo</th><th>Local</th></tr></thead>
+          <tbody id="catModalTbl"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 const SHEET_ID = "10sSBBme80vMyg8eBXnECR6eTs2PmxsmTxWtGDRBg7cY";
@@ -596,13 +627,16 @@ function compute(rows){
 
   const catMap = new Map();
   R.forEach(r=>{
-    const cur = catMap.get(r.cat) || {cat:r.cat, itens:0, qtd:0};
-    cur.itens++;
+    const cur = catMap.get(r.cat) || {cat:r.cat, materials:new Set(), qtd:0, lanc:0};
+    cur.materials.add(normKey(r.material)+"|"+normKey(r.un||"un"));
     if(r.tipo==="ENTRADA") cur.qtd+=r.qtd; else if(r.tipo==="SAÍDA") cur.qtd-=r.qtd;
+    cur.lanc++;
     catMap.set(r.cat,cur);
   });
   const ra = c => { const i = CAT_ORDER.indexOf(c); return i<0 ? 99 : i; };
-  const porCat = [...catMap.values()].sort((a,b)=> ra(a.cat)-ra(b.cat) || b.itens-a.itens);
+  const porCat = [...catMap.values()]
+    .map(x=>({...x, itens:x.materials.size}))
+    .sort((a,b)=> ra(a.cat)-ra(b.cat) || b.itens-a.itens);
 
   return {R, ent, sai, totEnt:sum(ent), totSai:sum(sai), porCat,
           saldoArr, porDia:dias,           porPav:group(sai,r=>r.pav), porEmp:group(sai,r=>r.emp).filter(([k])=>k && k!=="—"),
@@ -633,10 +667,15 @@ function render(d){
       <div class="value">—</div><div class="note">—</div></div>`
   ].join("");
 
-  $("catKpis").innerHTML = (d.porCat||[]).map(x=>`<div class="catkpi">`+
-    `<div class="catname">${esc(x.cat)}</div><div class="catval">${fmt(x.itens)}</div>`+
-    `<div class="catnote">itens · ${fmt(Math.round(x.qtd*100)/100)} un. em estoque</div></div>`).join("")
-    || `<div class="empty">sem dados</div>`;
+  const totalItensCat = (d.porCat||[]).reduce((s,x)=>s+(x.itens||0),0) || 1;
+  $("catKpis").innerHTML = (d.porCat||[]).map(x=>{
+    const pct = Math.round((x.itens||0)/totalItensCat*100);
+    return `<div class="catkpi" data-cat="${esc(x.cat)}">`+
+      `<div class="catname">${esc(x.cat)}</div><div class="catval">${fmt(x.itens)}</div>`+
+      `<div class="catnote">itens distintos · ${fmt(Math.round(x.qtd*100)/100)} un. em estoque</div>`+
+      `<div class="catbar"><div class="fill" style="width:${pct}%"></div></div>`+
+      `<div class="catpct">${pct}% do estoque</div></div>`;
+  }).join("") || `<div class="empty">sem dados</div>`;
 
   /* gráfico por dia */
   const maxE = Math.max(1, ...d.porDia.map(x=>x[1].e));
@@ -720,6 +759,31 @@ function renderMov(){
     <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td><td>${esc(r.obs)}</td></tr>`).join("")
     || `<tr><td colspan="9" class="empty">nenhum lançamento</td></tr>`;
 }
+
+/* ---------- modal de categoria ---------- */
+function openCatModal(cat){
+  const d = window.__data; if(!d) return;
+  const rows = d.R.filter(r=>r.cat===cat);
+  const groups = new Map();
+  rows.forEach(r=>{
+    const k = normKey(r.material)+"|"+normKey(r.un||"un");
+    const cur = groups.get(k) || {material:r.material, un:r.un||"un", ent:0, sai:0, local:r.local};
+    if(r.tipo==="ENTRADA") cur.ent+=r.qtd; else if(r.tipo==="SAÍDA") cur.sai+=r.qtd;
+    if(!cur.local && r.local) cur.local = r.local;
+    groups.set(k,cur);
+  });
+  const arr = [...groups.values()].sort((a,b)=>(b.ent-b.sai)-(a.ent-a.sai));
+  $("catModalTitle").textContent = cat + " — " + arr.length + " item(ns) distinto(s)";
+  $("catModalInfo").textContent = rows.length + " lançamento(s) · " + arr.length + " material(is) distinto(s)";
+  $("catModalTbl").innerHTML = arr.map(x=>`<tr>
+    <td>${esc(x.material)}</td><td>${esc(x.un)}</td>
+    <td class="num" style="color:#34d399">${fmt(x.ent)}</td><td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
+    <td class="num" style="color:${(x.ent-x.sai)>0?'#34d399':((x.ent-x.sai)<0?'#fb7185':'var(--tx2)')};font-weight:600">${fmt(x.ent-x.sai)}</td>
+    <td>${esc(x.local)}</td></tr>`).join("")
+    || `<tr><td colspan="6" class="empty">sem itens</td></tr>`;
+  $("catModal").style.display = "flex";
+}
+function closeCatModal(){ $("catModal").style.display = "none"; }
 
 /* ---------- histórico persistente ---------- */
 const HIST_KEY = "hges_almox_hist_v1";
@@ -914,6 +978,12 @@ $("dayPrev").addEventListener("click", ()=>shiftDay(-1));
 $("dayNext").addEventListener("click", ()=>shiftDay(1));
 $("dayToday").addEventListener("click", ()=>{ $("dayPick").value = diaPadrao(); buildDaySheet(); $("dayPick").blur(); });
 $("q").addEventListener("input", renderMov);
+$("catModalClose").addEventListener("click", closeCatModal);
+$("catModal").addEventListener("click", e=>{ if(e.target.id==="catModal") closeCatModal(); });
+$("catKpis").addEventListener("click", e=>{
+  const card = e.target.closest(".catkpi");
+  if(card && card.dataset.cat) openCatModal(card.dataset.cat);
+});
 
 /* fechar o dia de hoje manualmente */
 $("btnClose").addEventListener("click", ()=>{
