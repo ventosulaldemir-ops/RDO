@@ -52,6 +52,10 @@
   .catkpi .catbar{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:10px}
   .catkpi .catbar .fill{height:100%;border-radius:99px;background:var(--accent)}
   .catkpi .catpct{font-size:11px;color:var(--tx3);margin-top:4px;text-align:right}
+  .filterbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .filterbar label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);font-weight:600}
+  .filterbar select{background:#fff;border:1px solid var(--line2);color:var(--tx);border-radius:10px;padding:8px 10px;font-size:13px;outline:none}
+  .filterbar select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
   .modal{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
   .modal-box{background:#fff;border-radius:16px;max-width:920px;width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
   .modal-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
@@ -197,7 +201,20 @@
   <section class="kpis" id="kpis"></section>
 
   <section class="card" style="margin-bottom:20px">
-    <h2>O que tem no estoque por categoria</h2>
+    <div class="rowhead" style="flex-wrap:wrap">
+      <h2>O que tem no estoque por categoria</h2>
+      <div class="grow"></div>
+      <div class="filterbar">
+        <label for="fShelf">Prateleira</label>
+        <select id="fShelf" title="Filtra pelo LOCAL ALMOXARIFADO da planilha"><option value="">Todas as prateleiras</option></select>
+        <label for="fMetric">Contar por</label>
+        <select id="fMetric" title="Escolhe o valor mostrado em cada categoria">
+          <option value="itens">Itens distintos</option>
+          <option value="qtd">Quantidade lançada</option>
+        </select>
+      </div>
+    </div>
+    <div class="sub" id="catInfo" style="margin-bottom:12px"></div>
     <div class="catkpis" id="catKpis"></div>
   </section>
 
@@ -571,11 +588,21 @@ function classifyCat(name){
   return "Diversos";
 }
 
+/* ---------- prateleira: vem do LOCAL ALMOXARIFADO (ex.: "PRATELEIRA C" -> "C") ---------- */
+function shelfOf(local){
+  let s = String(local||"").trim().toUpperCase();
+  if(!s) return "";
+  s = s.replace(/^PRATELEIRA\s*[-:.]?\s*/,"").trim();
+  return s;
+}
+function shelfLabel(p){ return p ? ("Prateleira " + p) : "Sem prateleira"; }
+
 /* ---------- cálculos ---------- */
 function compute(rows){
   const R = rows.map(o=>{
     const x = {...o, tipo:normTipo(o.tipo), qtd:Number(o.qtd)||0};
     x.cat = (x.cat && String(x.cat).trim()) || classifyCat(x.material);
+    x.prat = shelfOf(x.local);
     return x;
   });
   const ent = R.filter(r=>r.tipo==="ENTRADA");
@@ -627,9 +654,12 @@ function compute(rows){
 
   const catMap = new Map();
   R.forEach(r=>{
-    const cur = catMap.get(r.cat) || {cat:r.cat, materials:new Set(), qtd:0, lanc:0};
+    const cur = catMap.get(r.cat) || {cat:r.cat, materials:new Set(), qtd:0, lanc:0, byUn:new Map()};
     cur.materials.add(normKey(r.material)+"|"+normKey(r.un||"un"));
-    if(r.tipo==="ENTRADA") cur.qtd+=r.qtd; else if(r.tipo==="SAÍDA") cur.qtd-=r.qtd;
+    const un = normKey(r.un||"un");
+    const dq = r.tipo==="ENTRADA" ? r.qtd : (r.tipo==="SAÍDA" ? -r.qtd : 0);
+    cur.qtd += dq;
+    if(dq) cur.byUn.set(un, (cur.byUn.get(un)||0) + dq);
     cur.lanc++;
     catMap.set(r.cat,cur);
   });
@@ -667,15 +697,35 @@ function render(d){
       <div class="value">—</div><div class="note">—</div></div>`
   ].join("");
 
-  const totalItensCat = (d.porCat||[]).reduce((s,x)=>s+(x.itens||0),0) || 1;
-  $("catKpis").innerHTML = (d.porCat||[]).map(x=>{
-    const pct = Math.round((x.itens||0)/totalItensCat*100);
+  const cats = d.porCat || [];
+  const qtdTxt = x => {
+    const parts = [...(x.byUn||new Map()).entries()]
+      .filter(([,v])=>Math.abs(v)>0)
+      .sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))
+      .map(([u,v])=>`${fmt(Math.round(v*100)/100)} ${esc(u)}`);
+    return parts.length ? parts.join(" · ") : "sem quantidade lançada";
+  };
+  const totalItensCat = cats.reduce((s,x)=>s+(x.itens||0),0) || 1;
+  const totalQtdCat = cats.reduce((s,x)=>s+Math.max(0,x.qtd||0),0) || 1;
+  $("catKpis").innerHTML = cats.map(x=>{
+    const porQtd = metricSel === "qtd";
+    const base = porQtd ? Math.max(0,x.qtd||0) : (x.itens||0);
+    const pct = Math.round(base / (porQtd ? totalQtdCat : totalItensCat) * 100);
+    const valor = porQtd ? fmt(Math.round((x.qtd||0)*100)/100) : fmt(x.itens||0);
+    const nota = porQtd ? `${fmt(x.itens||0)} item(ns) distinto(s)` : `qtd: ${qtdTxt(x)}`;
     return `<div class="catkpi" data-cat="${esc(x.cat)}">`+
-      `<div class="catname">${esc(x.cat)}</div><div class="catval">${fmt(x.itens)}</div>`+
-      `<div class="catnote">itens distintos · ${fmt(Math.round(x.qtd*100)/100)} un. em estoque</div>`+
+      `<div class="catname">${esc(x.cat)}</div><div class="catval">${valor}</div>`+
+      `<div class="catnote">${nota}</div>`+
       `<div class="catbar"><div class="fill" style="width:${pct}%"></div></div>`+
-      `<div class="catpct">${pct}% do estoque</div></div>`;
+      `<div class="catpct">${pct}% do ${porQtd ? "total em quantidade" : "total de itens"}</div></div>`;
   }).join("") || `<div class="empty">sem dados</div>`;
+  const infoEl = $("catInfo");
+  if(infoEl){
+    const nRows = (d.R||[]).length;
+    infoEl.textContent = (shelfSel !== null ? shelfLabel(shelfSel) : "Todas as prateleiras") + " · "
+      + fmt(nRows) + " lançamento(s) · " + cats.length + " categoria(s) · "
+      + (metricSel === "qtd" ? "valores em quantidade lançada" : "valores em itens distintos");
+  }
 
   /* gráfico por dia */
   const maxE = Math.max(1, ...d.porDia.map(x=>x[1].e));
@@ -747,7 +797,7 @@ function render(d){
   window.__rows = d.R.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
   window.__data = d;
   renderMov();
-  renderHist(d);
+  renderHist(window.__allData || d);
 }
 
 function renderMov(){
@@ -773,8 +823,12 @@ function openCatModal(cat){
     groups.set(k,cur);
   });
   const arr = [...groups.values()].sort((a,b)=>(b.ent-b.sai)-(a.ent-a.sai));
-  $("catModalTitle").textContent = cat + " — " + arr.length + " item(ns) distinto(s)";
-  $("catModalInfo").textContent = rows.length + " lançamento(s) · " + arr.length + " material(is) distinto(s)";
+  $("catModalTitle").textContent = cat + " — " + arr.length + " item(ns) distinto(s)" + (shelfSel !== null ? " · " + shelfLabel(shelfSel) : "");
+  const byUn = new Map();
+  arr.forEach(x=>{ const un = normKey(x.un||"un"); byUn.set(un,(byUn.get(un)||0)+(x.ent-x.sai)); });
+  const qtxt = [...byUn.entries()].filter(([,v])=>Math.abs(v)>0).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))
+    .map(([u,v])=>`${fmt(Math.round(v*100)/100)} ${u}`).join(" · ");
+  $("catModalInfo").textContent = rows.length + " lançamento(s) · " + arr.length + " material(is) distinto(s)" + (qtxt ? " · qtd: " + qtxt : " · sem quantidade lançada");
   $("catModalTbl").innerHTML = arr.map(x=>`<tr>
     <td>${esc(x.material)}</td><td>${esc(x.un)}</td>
     <td class="num" style="color:#34d399">${fmt(x.ent)}</td><td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
@@ -859,7 +913,7 @@ function drawAcum(all){
 
 /* ---------- dias com movimento ---------- */
 function diasComMovimento(){
-  return [...new Set((window.__rows||[]).map(r=>r.data).filter(Boolean))].sort();
+  return [...new Set((window.__allRowsSorted||window.__rows||[]).map(r=>r.data).filter(Boolean))].sort();
 }
 function shiftDay(step){
   const dias = diasComMovimento();
@@ -889,8 +943,8 @@ function diaPadrao(){
 function buildDaySheet(){
   const iso = $("dayPick").value || diaPadrao();
   if(!$("dayPick").value) $("dayPick").value = iso;
-  const rows = (window.__rows||[]).filter(r=>r.data===iso);
-  const d = window.__data;
+  const rows = (window.__allRowsSorted || window.__rows || []).filter(r=>r.data===iso);
+  const d = window.__allData || window.__data;
   const entDia = rows.filter(r=>r.tipo==="ENTRADA").reduce((s,r)=>s+r.qtd,0);
   const saiDia = rows.filter(r=>r.tipo==="SAÍDA").reduce((s,r)=>s+r.qtd,0);
   const acEnt = d ? (d.porDia||[]).filter(x=>x[0]<=iso).reduce((s,x)=>s+x[1].e,0) : 0;
@@ -948,13 +1002,44 @@ function buildDaySheet(){
   return iso;
 }
 
+/* ---------- filtro por prateleira ---------- */
+let shelfSel = null, metricSel = "itens";
+function fillShelfOptions(rows){
+  const set = new Set((rows||[]).map(r=>shelfOf(r.local)));
+  const opts = [...set].sort((a,b)=>{
+    if(a==="" && b!=="") return 1;
+    if(b==="" && a!=="") return -1;
+    return a.localeCompare(b,"pt-BR");
+  });
+  const cur = shelfSel === null ? "" : (shelfSel === "" ? "__sem__" : shelfSel);
+  const sel = $("fShelf");
+  sel.innerHTML = `<option value="">Todas as prateleiras (${(rows||[]).length})</option>` + opts.map(p=>{
+    const n = (rows||[]).filter(r=>shelfOf(r.local)===p).length;
+    return `<option value="${p==="" ? "__sem__" : esc(p)}">${esc(shelfLabel(p))} (${n})</option>`;
+  }).join("");
+  sel.value = opts.some(p=>cur === (p==="" ? "__sem__" : p)) ? cur : "";
+  if(sel.value !== cur) shelfSel = null;
+}
+function applyShelf(){
+  const rows = window.__allRows || [];
+  const sel = $("fShelf");
+  const v = sel ? sel.value : "";
+  shelfSel = v === "" ? null : (v === "__sem__" ? "" : v);
+  const filtered = shelfSel === null ? rows : rows.filter(r=>shelfOf(r.local) === shelfSel);
+  render(compute(filtered));
+}
+
 /* ---------- orquestração ---------- */
 let started=false;
 async function refresh(){
   $("status").textContent = "atualizando…";
   try{
     const rows = await loadSheet();
-    render(compute(rows));
+    window.__allRows = rows;
+    window.__allData = compute(rows);
+    window.__allRowsSorted = window.__allData.R.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
+    fillShelfOptions(rows);
+    applyShelf();
     $("dot").className = "dot";
     $("status").textContent = "online · " + new Date().toLocaleTimeString("pt-BR");
     $("origin").textContent = "Planilha (Google Sheets) · " + rows.length + " lançamento(s) · atualizado " + new Date().toLocaleTimeString("pt-BR");
@@ -978,6 +1063,8 @@ $("dayPrev").addEventListener("click", ()=>shiftDay(-1));
 $("dayNext").addEventListener("click", ()=>shiftDay(1));
 $("dayToday").addEventListener("click", ()=>{ $("dayPick").value = diaPadrao(); buildDaySheet(); $("dayPick").blur(); });
 $("q").addEventListener("input", renderMov);
+$("fShelf").addEventListener("change", applyShelf);
+$("fMetric").addEventListener("change", ()=>{ metricSel = $("fMetric").value; if(window.__data) render(window.__data); });
 $("catModalClose").addEventListener("click", closeCatModal);
 $("catModal").addEventListener("click", e=>{ if(e.target.id==="catModal") closeCatModal(); });
 $("catKpis").addEventListener("click", e=>{
