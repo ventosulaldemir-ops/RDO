@@ -42,6 +42,9 @@
   .kpi .value{font-size:28px;font-weight:700;margin-top:6px;line-height:1.1;
               font-variant-numeric:tabular-nums;color:var(--tx)}
   .kpi .note{font-size:12px;color:var(--tx2);margin-top:6px}
+  .kpi[data-kpi]{cursor:pointer;transition:box-shadow .15s,transform .15s}
+  .kpi[data-kpi]:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+  .kpi[data-kpi] .label:after{content:" ›";color:var(--accent);font-weight:700}
   .catkpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}
   .catkpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
   .catkpi .catname{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);font-weight:700}
@@ -181,7 +184,7 @@
   <div class="sub no-print"><span class="dot" id="dot"></span><span id="status">carregando</span></div>
   <button id="btnPrint" title="Gera uma folha A4 só com os lançamentos do dia escolhido">Imprimir o dia / PDF</button>
   <button id="btnRefresh" class="no-print">Atualizar agora</button>
-  <a class="no-print btn-sheet" href="index.html" title="Voltar aos painéis do RDO">← Painéis</a>
+  <a id="btnSheet" class="no-print btn-sheet" href="https://docs.google.com/spreadsheets/d/10sSBBme80vMyg8eBXnECR6eTs2PmxsmTxWtGDRBg7cY/edit?gid=1149444367" target="_blank" rel="noopener">Abrir planilha</a>
 </header>
 
 <main>
@@ -301,6 +304,25 @@
 </main>
 
 <section id="printDay"></section>
+
+<div id="detModal" class="modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="detModalTitle">Detalhe</h3>
+      <div class="grow"></div>
+      <button id="detModalClose" class="small">Fechar</button>
+    </div>
+    <div class="modal-body">
+      <div id="detModalInfo" class="sub" style="margin-bottom:10px"></div>
+      <div class="scroll">
+        <table>
+          <thead id="detModalHead"></thead>
+          <tbody id="detModalTbl"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div id="catModal" class="modal" style="display:none">
   <div class="modal-box">
@@ -676,24 +698,27 @@ function compute(rows){
 }
 
 /* ---------- render ---------- */
-function kpi(cls,label,value,note){
-  return `<div class="kpi ${cls||""}"><div class="label">${label}</div>
+function kpi(cls,label,value,note,key){
+  const click = key ? ` role="button" tabindex="0" title="Clique para ver o detalhe" onclick="openDetModal('${key}')"` : "";
+  return `<div class="kpi ${cls||""}"${key?` data-kpi="${key}"`: ""}${click}><div class="label">${label}</div>
           <div class="value">${value}</div>${note?`<div class="note">${note}</div>`:""}</div>`;
 }
 
+
+
 function render(d){
   $("kpis").innerHTML = [
-    kpi("in","Entradas", fmt(d.totEnt), `${d.ent.length} lançamento(s)`),
-    kpi("out","Saídas", fmt(d.totSai), `${d.sai.length} lançamento(s)`),
-    kpi("","Saldo em estoque", fmt(d.totEnt-d.totSai), `${d.comSaldo} material(is) com saldo`),
-    kpi("","Materiais", d.nMateriais, "itens distintos na lista"),
-    kpi("","Pessoas que retiraram", d.pessoas, "responsáveis distintos"),
-    kpi("","Pavimentos atendidos", d.pavs.length, d.pavs.join(", ") || "—"),
+    kpi("in","Entradas", fmt(d.totEnt), `${d.ent.length} lançamento(s) · total geral`,"entradas"),
+    kpi("out","Saídas", fmt(d.totSai), `${d.sai.length} lançamento(s) · total geral`,"saidas"),
+    kpi("","Estoque", fmt(d.totEnt-d.totSai), `${d.comSaldo} material(is) com saldo · total geral`,"saldo"),
+    kpi("","Materiais", d.nMateriais, "itens distintos na lista","materiais"),
+    kpi("","Pessoas que retiraram", d.pessoas, "responsáveis distintos","pessoas"),
+    kpi("","Pavimentos atendidos", d.pavs.length, d.pavs.join(", ") || "—","pavimentos"),
     kpi(d.diasSemMov!==null && d.diasSemMov>7 ? "bad":"", "Último lançamento",
-        d.ultima?dtBR(d.ultima):"—", d.diasSemMov===null?"sem data":`${d.diasSemMov} dia(s) atrás`),
+        d.ultima?dtBR(d.ultima):"—", d.diasSemMov===null?"sem data":`${d.diasSemMov} dia(s) atrás`,"ultimo"),
     kpi(d.semResp||d.semPav||d.qtdRuim ? "bad":"in","Pendências de registro",
-        (d.semResp+d.semPav+d.qtdRuim), `sem responsável: ${d.semResp} · sem pavimento: ${d.semPav} · qtd inválida: ${d.qtdRuim}`),
-    `<div class="kpi" id="kpiHist"><div class="label">Dias no histórico</div>
+        (d.semResp+d.semPav+d.qtdRuim), `sem responsável: ${d.semResp} · sem pavimento: ${d.semPav} · qtd inválida: ${d.qtdRuim}`,"pendencias"),
+    `<div class="kpi" id="kpiHist" data-kpi="hist" role="button" tabindex="0" title="Clique para ver o detalhe" onclick="openDetModal('hist')"><div class="label">Dias no histórico</div>
       <div class="value">—</div><div class="note">—</div></div>`
   ].join("");
 
@@ -838,6 +863,124 @@ function openCatModal(cat){
   $("catModal").style.display = "flex";
 }
 function closeCatModal(){ $("catModal").style.display = "none"; }
+
+/* ---------- modal de detalhe dos KPIs ---------- */
+function saldoDe(arr){
+  const m = new Map();
+  arr.forEach(r=>{
+    const k = normKey(r.material)+"|"+normKey(r.un||"un");
+    const cur = m.get(k) || {material:r.material, un:r.un||"un", ent:0, sai:0};
+    if(r.tipo==="ENTRADA") cur.ent+=r.qtd; else if(r.tipo==="SAÍDA") cur.sai+=r.qtd;
+    m.set(k,cur);
+  });
+  return [...m.values()].sort((a,b)=>(b.ent-b.sai)-(a.ent-a.sai));
+}
+function openDetModal(kind){
+  const d = window.__data || window.__allData; if(!d) return;
+  const rows = d.R || [];
+  const iso = ($("dayPick") && $("dayPick").value) || diaPadrao();
+  const byDate = arr => arr.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
+  const movHead = `<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Pessoa / empresa</th><th>Pavimento</th><th>Local</th></tr>`;
+  const movBody = arr => byDate(arr).map(r=>`<tr>
+    <td>${dtBR(r.data)}</td><td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
+    <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
+    <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td></tr>`).join("")
+    || `<tr><td colspan="8" class="empty">nenhum lançamento</td></tr>`;
+  const saldoTable = (arr, lastLabel) => {
+    const head = `<tr><th>Material</th><th>Un.</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">${lastLabel}</th></tr>`;
+    const body = arr.map(x=>`<tr><td>${esc(x.material)}</td><td>${esc(x.un)}</td>
+      <td class="num" style="color:#34d399">${fmt(x.ent)}</td>
+      <td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
+      <td class="num" style="font-weight:600">${fmt(x.ent-x.sai)}</td></tr>`).join("")
+      || `<tr><td colspan="5" class="empty">sem dados</td></tr>`;
+    return {head, body};
+  };
+  let title="", info="", head="", body="";
+  if(kind==="entradas"){
+    title="Entradas";
+    info=`${d.ent.length} lançamento(s) · total ${fmt(d.totEnt)}`;
+    head=movHead; body=movBody(d.ent);
+  } else if(kind==="saidas"){
+    title="Saídas";
+    info=`${d.sai.length} saída(s) · total ${fmt(d.totSai)}`;
+    head=movHead; body=movBody(d.sai);
+  } else if(kind==="saldo"){
+    title="Estoque";
+    info=`${d.comSaldo} material(is) com saldo · ${d.saldoArr.length} material(is) no total`;
+    const t = saldoTable(d.saldoArr, "Saldo"); head=t.head; body=t.body;
+  } else if(kind==="materiais"){
+    const arr = saldoDe(rows);
+    title="Materiais";
+    info=`${arr.length} material(is) distinto(s) na lista`;
+    const t = saldoTable(arr, "Saldo"); head=t.head; body=t.body;
+  } else if(kind==="pessoas"){
+    const m = new Map();
+    d.sai.forEach(r=>{
+      const k = normKey(r.emp); if(!k) return;
+      const cur = m.get(k) || {nome:r.emp, n:0, qtd:0, mats:new Set()};
+      cur.n++; cur.qtd+=r.qtd; cur.mats.add(normKey(r.material)); m.set(k,cur);
+    });
+    const arr = [...m.values()].sort((a,b)=>b.qtd-a.qtd);
+    title="Pessoas que retiraram";
+    info=`${arr.length} responsável(is) distinto(s) nas saídas`;
+    head=`<tr><th>Pessoa / empresa</th><th class="num">Saídas</th><th class="num">Qtd lançada</th><th class="num">Itens distintos</th></tr>`;
+    body=arr.map(x=>`<tr><td>${esc(x.nome)}</td><td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.qtd)}</td><td class="num">${fmt(x.mats.size)}</td></tr>`).join("")
+      || `<tr><td colspan="4" class="empty">sem saídas com responsável</td></tr>`;
+  } else if(kind==="pavimentos"){
+    const m = new Map();
+    d.sai.forEach(r=>{
+      const k = normKey(r.pav); if(!k) return;
+      const cur = m.get(k) || {pav:r.pav, n:0, qtd:0, pes:new Set()};
+      cur.n++; cur.qtd+=r.qtd; if(normKey(r.emp)) cur.pes.add(normKey(r.emp)); m.set(k,cur);
+    });
+    const arr = [...m.values()].sort((a,b)=>b.qtd-a.qtd);
+    title="Pavimentos atendidos";
+    info=`${arr.length} pavimento(s) com saída`;
+    head=`<tr><th>Pavimento</th><th class="num">Saídas</th><th class="num">Qtd lançada</th><th class="num">Pessoas distintas</th></tr>`;
+    body=arr.map(x=>`<tr><td>${esc(x.pav)}</td><td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.qtd)}</td><td class="num">${fmt(x.pes.size)}</td></tr>`).join("")
+      || `<tr><td colspan="4" class="empty">sem saídas com pavimento</td></tr>`;
+  } else if(kind==="ultimo"){
+    const arr = rows.filter(r=>r.data===d.ultima);
+    title="Último lançamento";
+    info=d.ultima ? `${dtBR(d.ultima)}${d.diasSemMov===null?"":` · ${d.diasSemMov} dia(s) atrás`} · ${arr.length} lançamento(s)` : "sem data";
+    head=movHead; body=movBody(arr);
+  } else if(kind==="pendencias"){
+    const probs = r => {
+      const p=[];
+      if(r.tipo==="SAÍDA" && !normKey(r.emp)) p.push("sem responsável");
+      if(r.tipo==="SAÍDA" && !normKey(r.pav)) p.push("sem pavimento");
+      if(!(r.qtd>0)) p.push("qtd inválida");
+      return p;
+    };
+    const arr = rows.filter(r=>probs(r).length);
+    title="Pendências de registro";
+    info=`sem responsável: ${d.semResp} · sem pavimento: ${d.semPav} · qtd inválida: ${d.qtdRuim}`;
+    head=`<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Problema</th><th>Pessoa</th><th>Pavimento</th></tr>`;
+    body=byDate(arr).map(r=>`<tr><td>${dtBR(r.data)}</td>
+      <td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
+      <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
+      <td>${esc(probs(r).join(", "))}</td><td>${esc(r.emp)}</td><td>${esc(r.pav)}</td></tr>`).join("")
+      || `<tr><td colspan="8" class="empty">nenhuma pendência</td></tr>`;
+  } else if(kind==="hist"){
+    const h = loadHist();
+    const dias = Object.keys(h.days).sort().reverse();
+    title="Dias no histórico";
+    info=dias.length ? `${dias.length} dia(s) gravado(s) neste PC` : "Nada gravado ainda";
+    head=`<tr><th>Dia</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Saldo do dia</th><th class="num">Acum. entradas</th><th class="num">Acum. saídas</th><th class="num">Acum. saldo</th></tr>`;
+    body=dias.map(dia=>{
+      const x=h.days[dia], saldo=(x.entAcum||0)-(x.saiAcum||0);
+      return `<tr><td>${dtBR(dia)}</td><td class="num">${fmt(x.ent||0)}</td><td class="num">${fmt(x.sai||0)}</td>
+        <td class="num">${fmt((x.ent||0)-(x.sai||0))}</td><td class="num">${fmt(x.entAcum||0)}</td>
+        <td class="num">${fmt(x.saiAcum||0)}</td><td class="num">${fmt(saldo)}</td></tr>`;
+    }).join("") || `<tr><td colspan="7" class="empty">O histórico começa quando o painel abre com a planilha.</td></tr>`;
+  } else return;
+  $("detModalTitle").textContent = title;
+  $("detModalInfo").textContent = info;
+  $("detModalHead").innerHTML = head;
+  $("detModalTbl").innerHTML = body;
+  $("detModal").style.display = "flex";
+}
+function closeDetModal(){ $("detModal").style.display = "none"; }
 
 /* ---------- histórico persistente ---------- */
 const HIST_KEY = "hges_almox_hist_v1";
@@ -1065,6 +1208,18 @@ $("dayToday").addEventListener("click", ()=>{ $("dayPick").value = diaPadrao(); 
 $("q").addEventListener("input", renderMov);
 $("fShelf").addEventListener("change", applyShelf);
 $("fMetric").addEventListener("change", ()=>{ metricSel = $("fMetric").value; if(window.__data) render(window.__data); });
+$("kpis").addEventListener("click", e=>{
+  const card = e.target.closest("[data-kpi]");
+  if(card) openDetModal(card.dataset.kpi);
+});
+$("kpis").addEventListener("keydown", e=>{
+  if(e.key!=="Enter" && e.key!==" ") return;
+  const card = e.target.closest("[data-kpi]");
+  if(!card) return;
+  e.preventDefault(); openDetModal(card.dataset.kpi);
+});
+$("detModalClose").addEventListener("click", closeDetModal);
+$("detModal").addEventListener("click", e=>{ if(e.target.id==="detModal") closeDetModal(); });
 $("catModalClose").addEventListener("click", closeCatModal);
 $("catModal").addEventListener("click", e=>{ if(e.target.id==="catModal") closeCatModal(); });
 $("catKpis").addEventListener("click", e=>{
