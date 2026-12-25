@@ -1,1269 +1,545 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel de Obra — Almoxarifado EANC</title>
-<style>
-  :root{
-    --bg:#f1f5f9; --bg2:#e2e8f0; --panel:#ffffff; --panel2:#f8fafc; --line:#e2e8f0; --line2:#cbd5e1;
-    --tx:#0f172a; --tx2:#475569; --tx3:#94a3b8;
-    --in:#059669; --out:#e11d48; --accent:#4f46e5; --accent2:#06b6d4; --bad:#dc2626;
-    --shadow:0 1px 3px rgba(15,23,42,.08),0 4px 12px rgba(15,23,42,.06);
-    --shadow-lg:0 8px 24px rgba(15,23,42,.12);
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--tx);
-       font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;
-       -webkit-font-smoothing:antialiased;line-height:1.5}
-  header{position:sticky;top:0;z-index:20;background:#ffffffcc;backdrop-filter:blur(12px);
-         border-bottom:1px solid var(--line);padding:16px 28px;display:flex;gap:16px;
-         align-items:center;flex-wrap:wrap;box-shadow:0 1px 0 var(--line)}
-  h1{font-size:18px;margin:0;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--tx)}
-  h1 span{color:var(--accent)}
-  .sub{color:var(--tx2);font-size:13px}
-  .grow{flex:1}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--in);display:inline-block;margin-right:6px}
-  .dot.off{background:var(--bad)}
-  button{background:#ffffff;color:var(--tx);border:1px solid var(--line2);border-radius:10px;
-         padding:9px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;
-         box-shadow:0 1px 2px rgba(15,23,42,.05)}
-  button:hover{background:var(--bg);border-color:var(--accent);color:var(--accent)}
-  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-  button.primary:hover{background:#4338ca;color:#fff}
-  main{padding:24px 28px 48px;max-width:1680px;margin:0 auto}
-  .kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:20px}
-  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;
-       padding:18px 20px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
-  .kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line2)}
-  .kpi.in:before{background:var(--in)} .kpi.out:before{background:var(--out)}
-  .kpi.bad:before{background:var(--bad)} .kpi.accent:before{background:var(--accent)}
-  .kpi .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);font-weight:600}
-  .kpi .value{font-size:28px;font-weight:700;margin-top:6px;line-height:1.1;
-              font-variant-numeric:tabular-nums;color:var(--tx)}
-  .kpi .note{font-size:12px;color:var(--tx2);margin-top:6px}
-  .kpi[data-kpi]{cursor:pointer;transition:box-shadow .15s,transform .15s}
-  .kpi[data-kpi]:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
-  .kpi[data-kpi] .label:after{content:" ›";color:var(--accent);font-weight:700}
-  .catkpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}
-  .catkpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-  .catkpi .catname{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);font-weight:700}
-  .catkpi .catval{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
-  .catkpi .catnote{font-size:12px;color:var(--tx2);margin-top:2px}
-  .catkpi{cursor:pointer;transition:box-shadow .15s,transform .15s}
-  .catkpi:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
-  .catkpi .catbar{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:10px}
-  .catkpi .catbar .fill{height:100%;border-radius:99px;background:var(--accent)}
-  .catkpi .catpct{font-size:11px;color:var(--tx3);margin-top:4px;text-align:right}
-  .filterbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .filterbar label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);font-weight:600}
-  .filterbar select{background:#fff;border:1px solid var(--line2);color:var(--tx);border-radius:10px;padding:8px 10px;font-size:13px;outline:none}
-  .filterbar select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
-  .modal{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
-  .modal-box{background:#fff;border-radius:16px;max-width:920px;width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
-  .modal-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line)}
-  .modal-head h3{margin:0;font-size:15px;font-weight:700}
-  .modal-head .grow{flex:1}
-  .modal-body{padding:12px 22px 22px;overflow:auto}
-  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));margin-bottom:20px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
-       padding:22px 24px;box-shadow:var(--shadow);transition:box-shadow .2s}
-  .card:hover{box-shadow:var(--shadow-lg)}
-  .card h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);
-           margin:0 0 16px;font-weight:700}
-  .bars{display:flex;flex-direction:column;gap:10px}
-  .bar{display:grid;grid-template-columns:120px 1fr 60px;gap:12px;align-items:center;font-size:13px}
-  .bar .name{color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .bar .track{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden}
-  .bar .fill{height:100%;border-radius:99px;background:var(--accent)}
-  .bar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--tx);font-weight:600}
-  .legend{display:flex;gap:18px;font-size:12px;color:var(--tx2);margin-top:12px}
-  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
-  .daychart-wrap{position:relative;padding:8px 0 0}
-  .daychart{display:flex;align-items:flex-end;gap:16px;height:230px;padding:16px 8px 0;overflow-x:auto;
-            border-bottom:1px solid var(--line);position:relative}
-  .daychart .col{flex:1;min-width:72px;display:flex;flex-direction:column;align-items:center;gap:8px}
-  .daychart .bars{display:flex;flex-direction:row;align-items:flex-end;gap:6px;height:170px}
-  .daychart .bar{width:26px;border-radius:8px 8px 0 0;position:relative;min-height:3px;transition:height .3s;
-                 box-shadow:0 2px 6px rgba(0,0,0,.08)}
-  .daychart .bar.e{background:linear-gradient(180deg,#34d399,#10b981)}
-  .daychart .bar.s{background:linear-gradient(180deg,#fb7185,#e11d48)}
-  .daychart .bar span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;
-     color:var(--tx);white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
-  .daychart .daylbl{font-size:11px;color:var(--tx2);text-align:center;white-space:nowrap;font-weight:600;margin-top:4px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
-     color:var(--tx3);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--bg)}
-  td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--tx)}
-  tr:hover td{background:#f8fafc}
-  tbody tr:nth-child(even) td{background:#fafbfc}
-  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-  .tag{display:inline-block;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.04em}
-  .tag.e{background:#d1fae5;color:#047857}
-  .tag.s{background:#ffe4e6;color:#be123c}
-  .tag.w{background:#fee2e2;color:#b91c1c}
-  .scroll{max-height:440px;overflow:auto}
-  .scroll::-webkit-scrollbar{width:10px}
-  .scroll::-webkit-scrollbar-thumb{background:var(--line2);border-radius:10px}
-  input[type=search],input[type=date]{background:#fff;border:1px solid var(--line2);color:var(--tx);
-    border-radius:10px;padding:9px 14px;font-size:13px;width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
-  input[type=search]:focus,input[type=date]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
-  input[type=date]{width:auto;color-scheme:light}
-  .daynav{display:flex;align-items:center;gap:0}
-  .daynav button{padding:10px 14px;font-size:13px;line-height:1;border-radius:10px 0 0 10px}
-  .daynav button:hover{background:var(--bg)}
-  .daynav button:disabled{opacity:.35;cursor:default;background:#fff;border-color:var(--line)}
-  .daynav #dayNext{border-radius:0 10px 10px 0;border-left:0}
-  .daynav input[type=date]{border-radius:0;border-left:0;border-right:0;text-align:center;font-size:14px;padding:9px 12px}
-  .daybar{display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:20px;
-          background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 24px;box-shadow:var(--shadow)}
-  .daybar-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:8px;font-weight:600}
-  .daybar-info{font-size:13px;color:var(--tx2);line-height:1.6}
-  .daybar-info b{color:var(--tx);font-variant-numeric:tabular-nums}
-  .daynav #dayToday{border-radius:10px;margin-left:10px;padding:9px 14px}
-  .rowhead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-  .rowhead h2{margin:0}
-  ul.alerts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
-  ul.alerts li{display:flex;gap:10px;align-items:flex-start;color:#9f1239;background:#fff1f2;
-               padding:10px 14px;border-radius:10px;border:1px solid #fecdd3}
-  ul.alerts li i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-top:6px}
-  ul.alerts li.ok{color:#047857;background:#ecfdf5;border-color:#a7f3d0}
-  ul.alerts li.ok i{background:var(--in)}
-  .empty{color:var(--tx3);font-size:13px;padding:16px 0}
-  footer{color:var(--tx3);font-size:12px;text-align:center;margin-top:32px;padding:16px;
-         border-top:1px solid var(--line)}
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RDO - Relatorio Diario de Obra</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="code16.css?v=45">
 
-  /* ---------- folha do dia ---------- */
-  #printDay{display:none}
-  @media print{
-    @page{size:A4 portrait;margin:12mm 11mm}
-    html,body{background:#fff!important;color:#111!important;font-size:11px}
-    header,main,footer,.no-print{display:none!important}
-    #printDay{display:block!important}
-    #printDay .sheet-head{border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px;
-      display:flex;gap:10px;align-items:flex-end}
-    #printDay .sheet-head h2{margin:0;font-size:14px;letter-spacing:.05em;text-transform:uppercase}
-    #printDay .sheet-head .right{margin-left:auto;text-align:right;font-size:9.5px;color:#333}
-    #printDay .sheet-sub{font-size:11px;color:#333;margin-bottom:8px}
-    #printDay .tot{display:flex;gap:7px;margin:8px 0 10px}
-    #printDay .tot>div{border:1px solid #999;border-radius:3px;padding:6px 9px;flex:1}
-    #printDay .tot span{display:block;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:#444}
-    #printDay .tot b{font-size:15px;font-variant-numeric:tabular-nums}
-    #printDay table{width:100%;border-collapse:collapse;font-size:10px}
-    #printDay th{background:#eee;border:1px solid #999;padding:4px 5px;font-size:8.5px;
-      text-transform:uppercase;letter-spacing:.05em;color:#222;white-space:normal}
-    #printDay td{border:1px solid #bbb;padding:4px 5px;color:#111;vertical-align:top}
-    #printDay td.num{text-align:right;font-variant-numeric:tabular-nums}
-    #printDay tfoot td{background:#f5f5f5;font-weight:700}
-    #printDay tr{break-inside:avoid;page-break-inside:avoid}
-    #printDay .none{padding:16px 0;color:#444;font-size:11px;text-align:center;border:1px dashed #999}
-    #printDay .stamp{margin-top:10px;border-top:1px solid #ccc;padding-top:4px;font-size:8.5px;color:#555}
+<style id="prod-modal-style">
+  #prod-month-modal-overlay .modal-card{max-width:1100px;width:min(1100px,calc(100vw - 24px));max-height:90vh;border-radius:10px}
+  #prod-month-modal-overlay .modal-h{background:#0891B2;padding:15px 18px;min-height:64px;align-items:center}
+  #prod-month-modal-overlay .modal-h h4{font-size:16px;line-height:1.2}
+  #prod-month-modal-overlay .modal-h-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  #prod-month-modal-overlay .modal-print-btn{font-family:'JetBrains Mono';font-size:9px;font-weight:700;background:#fff;color:#0E7490;border:0;border-radius:3px;padding:7px 10px;cursor:pointer;min-height:30px}
+  #prod-month-modal-overlay .modal-print-btn:hover{background:#ECFEFF}
+  #prod-month-modal-overlay .modal-b{padding:12px 14px}
+  .pm-prod-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .pm-prod-stat{padding:9px 10px;background:var(--paper);border:1px solid #E5EAF0;border-radius:4px;min-width:0}
+  .pm-prod-stat .p-l{font-family:'JetBrains Mono';font-size:8px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}
+  .pm-prod-stat .p-v{font-family:'Space Grotesk';font-size:18px;font-weight:700;color:var(--navy);line-height:1.1}
+  .pm-prod-stat .p-f{font-size:8px;color:var(--ink2);margin-top:3px;line-height:1.3}
+  .pm-prod-filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .pm-prod-filters input,.pm-prod-filters select{font-family:'Inter';font-size:12px;padding:7px 10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:3px;min-height:34px;flex:1;min-width:150px}
+  .pm-prod-break{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#E0F7FA;border:1px solid #BCE8EE;border-bottom:0;color:#0E7490;font-family:'JetBrains Mono';font-size:9px}
+  .pm-prod-table-wrap{overflow:auto;max-height:48vh;-webkit-overflow-scrolling:touch;border:1px solid #BCE8EE;border-top:0}
+  .pm-prod-table{width:100%;border-collapse:collapse;font-size:11px;min-width:980px}
+  .pm-prod-table th{position:sticky;top:0;background:#E0F7FA;color:#0E7490;font-family:'JetBrains Mono';font-size:8px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:8px 9px;z-index:2}
+  .pm-prod-table td{padding:8px 9px;border-bottom:1px solid #EAF4F6;vertical-align:top}
+  .pm-prod-table tr:hover td{background:#F8FAFC}
+  .pm-prod-table .unit-val{font-family:'JetBrains Mono';font-weight:700;white-space:nowrap}
+  .pm-prod-table .prod-launch{font-weight:600;color:#0E7490;max-width:220px}
+  .pm-prod-empty{text-align:center;color:var(--ink3);font-size:12px;padding:24px}
+  @media(max-width:900px){
+    .pm-prod-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
-  .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
-  button.small{padding:6px 11px;font-size:11.5px}
-  button.danger{color:#be123c;border-color:#fecdd3;background:#fff1f2}
-  button.danger:hover{background:#ffe4e6}
-  .chart-svg{width:100%;height:190px;display:block}
-  .chart-svg .axis{stroke:#cbd5e1;stroke-width:1}
-  .chart-svg .grid{stroke:#e2e8f0;stroke-width:1;stroke-dasharray:3 4}
-  .chart-svg text{fill:#94a3b8;font-size:9px;font-family:inherit}
-  .day-flag{font-size:10px;color:#b45309;margin-left:5px}
-  .btn-sheet{background:#fff;color:var(--tx);border:1px solid var(--line2);border-radius:10px;
-             padding:9px 16px;font-size:13px;text-decoration:none;display:inline-block}
-  .btn-sheet:hover{border-color:var(--accent);color:var(--accent)}
+  @media(max-width:640px){
+    #prod-month-modal-overlay{padding:8px}
+    #prod-month-modal-overlay .modal-card{width:100%;max-width:none!important;max-height:calc(100vh - 16px)}
+    #prod-month-modal-overlay .modal-h{padding:12px 14px;min-height:58px}
+    #prod-month-modal-overlay .modal-h h4{font-size:14px}
+    #prod-month-modal-overlay .modal-h-actions{gap:4px}
+    #prod-month-modal-overlay .modal-print-btn{font-size:8px;padding:6px 8px}
+    #prod-month-modal-overlay .modal-b{padding:10px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+    .pm-prod-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex-shrink:0}
+    .pm-prod-stat{padding:8px}
+    .pm-prod-stat .p-v{font-size:16px}
+    .pm-prod-filters{flex-direction:column;flex-shrink:0}
+    .pm-prod-filters input,.pm-prod-filters select{width:100%;min-width:0}
+    .pm-prod-table-wrap{max-height:none;flex:1;min-height:0}
+    .pm-prod-table{min-width:0;border-collapse:separate;border-spacing:0 6px;font-size:11px}
+    .pm-prod-table thead{display:none}
+    .pm-prod-table tbody{display:block;width:100%}
+    .pm-prod-table tr{display:block;width:100%;border:1px solid var(--line);border-radius:7px;background:#fff;margin-bottom:7px;overflow:hidden}
+    .pm-prod-table td{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%;padding:7px 9px!important;border-bottom:1px solid #EEF2F6;line-height:1.35;overflow-wrap:anywhere}
+    .pm-prod-table td:last-child{border-bottom:none}
+    .pm-prod-table td::before{content:attr(data-label);flex:0 0 88px;text-align:left;font-family:'JetBrains Mono';font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#94A3B8;padding-top:1px}
+    .pm-prod-table td > *{max-width:calc(100% - 98px);overflow-wrap:anywhere}
+  }
+  @page{size:A4 landscape;margin:10mm 9mm}
+  @media print{
+    body.monthly-prod-print{background:#fff!important;color:#111827!important}
+    body.monthly-prod-print .topbar,body.monthly-prod-print .container,body.monthly-prod-print footer{display:none!important}
+    body.monthly-prod-print .print-header{display:block!important;width:100%!important;padding:0 0 6px!important;margin:0 0 8px!important;border-bottom:2px solid #1F3557!important}
+    body.monthly-prod-print .print-header h1{margin:0!important;font-family:'Space Grotesk',Arial,sans-serif!important;font-size:16px!important;line-height:1.15!important;font-weight:700!important;color:#1F3557!important}
+    body.monthly-prod-print .print-header p{margin:3px 0 0!important;font-family:'JetBrains Mono',monospace!important;font-size:7.5px!important;line-height:1.25!important;color:#475569!important}
+    body.monthly-prod-print #print-db-section{display:block!important;width:100%!important;margin:0!important;padding:0!important}
+    body.monthly-prod-print .monthly-print-report{width:100%!important;font-family:Arial,sans-serif!important}
+    body.monthly-prod-print .monthly-print-report .mpr-summary{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important;margin:0 0 9px!important}
+    body.monthly-prod-print .monthly-print-report .mpr-group{border:1px solid #CBD5E1!important;border-radius:4px!important;overflow:hidden!important;break-inside:avoid!important}
+    body.monthly-prod-print .monthly-print-report .mpr-group-title{padding:4px 6px!important;background:#1F3557!important;color:#fff!important;font-size:8px!important;font-weight:700!important;letter-spacing:.04em!important;text-transform:uppercase!important}
+    body.monthly-prod-print .monthly-print-report .mpr-grid{display:grid!important;grid-template-columns:repeat(2,1fr)!important}
+    body.monthly-prod-print .monthly-print-report .mpr-stat{padding:5px 6px!important;border-right:1px solid #E2E8F0!important;border-bottom:1px solid #E2E8F0!important;min-height:42px!important}
+    body.monthly-prod-print .monthly-print-report .mpr-stat:nth-child(2n){border-right:0!important}
+    body.monthly-prod-print .monthly-print-report .mpr-stat:nth-last-child(-n+2){border-bottom:0!important}
+    body.monthly-prod-print .monthly-print-report .mpr-label{font-size:6.5px!important;color:#64748B!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.03em!important}
+    body.monthly-prod-print .monthly-print-report .mpr-val{font-size:11px!important;line-height:1.1!important;font-weight:700!important;color:#0F172A!important;margin-top:2px!important}
+    body.monthly-prod-print .monthly-print-report .mpr-fact{font-size:5.8px!important;color:#94A3B8!important;margin-top:2px!important}
+    body.monthly-prod-print .monthly-print-report .mpr-section-title{font-size:8px!important;font-weight:700!important;color:#1F3557!important;margin:5px 0 4px!important}
+    body.monthly-prod-print .monthly-print-report table{width:100%!important;border-collapse:collapse!important;table-layout:fixed!important;font-size:6.3px!important}
+    body.monthly-prod-print .monthly-print-report thead{display:table-header-group!important}
+    body.monthly-prod-print .monthly-print-report tr{break-inside:avoid!important;page-break-inside:avoid!important}
+    body.monthly-prod-print .monthly-print-report th{background:#2A3F5F!important;color:#fff!important;font-size:5.8px!important;font-weight:700!important;padding:3px 3px!important;text-align:left!important;line-height:1.1!important}
+    body.monthly-prod-print .monthly-print-report td{font-size:6.1px!important;padding:3px 3px!important;line-height:1.15!important;vertical-align:top!important;border-bottom:1px solid #E2E8F0!important;overflow-wrap:anywhere!important}
+    body.monthly-prod-print .monthly-print-report tbody tr:nth-child(even) td{background:#F8FAFC!important}
+    body.monthly-prod-print .monthly-print-report table{font-size:7px!important}
+    body.monthly-prod-print .monthly-print-report th{font-size:6.4px!important;padding:4px 4px!important}
+    body.monthly-prod-print .monthly-print-report td{font-size:6.8px!important;padding:4px 4px!important;line-height:1.2!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(1),body.monthly-prod-print .monthly-print-report td:nth-child(1){width:2.5%!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(2),body.monthly-prod-print .monthly-print-report td:nth-child(2){width:7%!important;white-space:nowrap!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(3),body.monthly-prod-print .monthly-print-report td:nth-child(3){width:10%!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(4),body.monthly-prod-print .monthly-print-report td:nth-child(4){width:7%!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(5),body.monthly-prod-print .monthly-print-report td:nth-child(5){width:8%!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(6),body.monthly-prod-print .monthly-print-report td:nth-child(6){width:5%!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(7),body.monthly-prod-print .monthly-print-report td:nth-child(7){width:10%!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(8),body.monthly-prod-print .monthly-print-report td:nth-child(8){width:25%!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(9),body.monthly-prod-print .monthly-print-report td:nth-child(9){width:8%!important;text-align:right!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(10),body.monthly-prod-print .monthly-print-report td:nth-child(10){width:6%!important;text-align:right!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(11),body.monthly-prod-print .monthly-print-report td:nth-child(11){width:6%!important;text-align:right!important}
+    body.monthly-prod-print .monthly-print-report th:nth-child(12),body.monthly-prod-print .monthly-print-report td:nth-child(12){width:6%!important;text-align:right!important}
+    body.monthly-prod-print .monthly-print-report .mpr-emp-table th:nth-child(1),body.monthly-prod-print .monthly-print-report .mpr-emp-table td:nth-child(1){width:5%!important;text-align:center!important}
+    body.monthly-prod-print .monthly-print-report .mpr-emp-table th:nth-child(2),body.monthly-prod-print .monthly-print-report .mpr-emp-table td:nth-child(2){width:30%!important}
+    body.monthly-prod-print .monthly-print-report .mpr-emp-table th:nth-child(3),body.monthly-prod-print .monthly-print-report .mpr-emp-table td:nth-child(3){width:17%!important;text-align:right!important}
+    body.monthly-prod-print .monthly-print-report .mpr-emp-table th:nth-child(4),body.monthly-prod-print .monthly-print-report .mpr-emp-table td:nth-child(4){width:17%!important;text-align:right!important}
+    body.monthly-prod-print .monthly-print-report .mpr-emp-table th:nth-child(5),body.monthly-prod-print .monthly-print-report .mpr-emp-table td:nth-child(5){width:14%!important;text-align:right!important}
+    body.monthly-prod-print .monthly-print-report .mpr-emp-table th:nth-child(6),body.monthly-prod-print .monthly-print-report .mpr-emp-table td:nth-child(6){width:17%!important;text-align:right!important}
+    body.monthly-prod-print .monthly-print-report .mpr-emp-table td:nth-child(3),body.monthly-prod-print .monthly-print-report .mpr-emp-table td:nth-child(4),body.monthly-prod-print .monthly-print-report .mpr-emp-table td:nth-child(5){color:#334155!important}
+    body.monthly-prod-print .monthly-print-report td:nth-child(3){font-weight:600!important}
+    body.monthly-prod-print .monthly-print-report td:nth-child(8){color:#334155!important}
+    body.monthly-prod-print .monthly-print-report .mpr-summary{gap:8px!important;margin-bottom:10px!important}
+    body.monthly-prod-print .monthly-print-report .mpr-group-title{padding:5px 7px!important;font-size:8.5px!important}
+    body.monthly-prod-print .monthly-print-report .mpr-stat{padding:6px 7px!important;min-height:44px!important}
+    body.monthly-prod-print .monthly-print-report .mpr-val{font-size:11.5px!important}
+    body.monthly-prod-print .monthly-print-report .mpr-section-title{font-size:9px!important;margin:7px 0 5px!important}
+    body.monthly-prod-print .monthly-print-report tr:nth-child(even) td{background:#F8FAFC!important}
+  }</style>
+
+<style id="range-print-style">
+@media print{
+  @page{size:A4 landscape;margin:9mm 9mm 10mm 9mm}
+  body.range-print{background:#fff!important;color:#111827!important}
+  body.range-print .topbar,body.range-print .container,body.range-print footer,body.range-print .modal-overlay{display:none!important}
+  body.range-print .print-header{display:block!important;width:100%!important;padding:0 0 6px!important;margin:0 0 8px!important;border-bottom:2px solid #1F3557!important}
+  body.range-print .print-header h1{margin:0!important;font-family:'Space Grotesk',Arial,sans-serif!important;font-size:16px!important;line-height:1.2!important;color:#1F3557!important}
+  body.range-print .print-header p{margin:3px 0 0!important;font-family:'JetBrains Mono',monospace!important;font-size:7.5px!important;line-height:1.3!important;color:#475569!important}
+  body.range-print #print-db-section{display:block!important;width:100%!important;margin:0!important;padding:0!important}
+  body.range-print .range-print{font-family:Arial,sans-serif!important;width:100%!important}
+  body.range-print .range-print-title{font-family:'Space Grotesk',Arial,sans-serif!important;font-size:11px!important;font-weight:700!important;color:#1F3557!important;margin:0 0 4px!important}
+  body.range-print .range-print-total-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important;margin-bottom:8px!important}
+  body.range-print .range-print-total{border:1px solid #CBD5E1!important;background:#F8FAFC!important;padding:6px 8px!important;border-radius:4px!important}
+  body.range-print .range-print-total span{display:block!important;font-size:6.5px!important;text-transform:uppercase!important;font-weight:700!important;color:#64748B!important}
+  body.range-print .range-print-total b{display:block!important;font-size:11px!important;color:#0F172A!important;margin-top:2px!important}
+  body.range-print .range-print-section-title{font-family:'Space Grotesk',Arial,sans-serif!important;font-size:9px!important;font-weight:700!important;color:#1F3557!important;margin:7px 0 4px!important}
+  body.range-print .range-print-table,body.range-print .range-print-summary-table{width:100%!important;border-collapse:collapse!important;table-layout:fixed!important}
+  body.range-print .range-print-table{font-size:6.5px!important}
+  body.range-print .range-print-summary-table{font-size:7px!important}
+  body.range-print .range-print-table th,body.range-print .range-print-summary-table th{background:#2A3F5F!important;color:#fff!important;font-size:5.8px!important;font-weight:700!important;padding:4px!important;text-align:left!important}
+  body.range-print .range-print-table td,body.range-print .range-print-summary-table td{padding:3px 4px!important;border-bottom:1px solid #E2E8F0!important;vertical-align:top!important;line-height:1.15!important;overflow-wrap:anywhere!important}
+  body.range-print .range-print-table tbody tr:nth-child(even) td,body.range-print .range-print-summary-table tbody tr:nth-child(even) td{background:#F8FAFC!important}
+  body.range-print .range-print-table th:nth-child(1),body.range-print .range-print-table td:nth-child(1){width:7%!important;white-space:nowrap!important}
+  body.range-print .range-print-table th:nth-child(2),body.range-print .range-print-table td:nth-child(2){width:11%!important}
+  body.range-print .range-print-table th:nth-child(3),body.range-print .range-print-table td:nth-child(3){width:9%!important}
+  body.range-print .range-print-table th:nth-child(4),body.range-print .range-print-table td:nth-child(4){width:9%!important}
+  body.range-print .range-print-table th:nth-child(5),body.range-print .range-print-table td:nth-child(5){width:7%!important}
+  body.range-print .range-print-table th:nth-child(6),body.range-print .range-print-table td:nth-child(6){width:12%!important}
+  body.range-print .range-print-table th:nth-child(7),body.range-print .range-print-table td:nth-child(7){width:31%!important}
+  body.range-print .range-print-table th:nth-child(8),body.range-print .range-print-table td:nth-child(8){width:14%!important}
+  body.range-print .range-print-summary-table th:nth-child(1),body.range-print .range-print-summary-table td:nth-child(1){width:40%!important}
+  body.range-print .range-print-summary-table th:nth-child(2),body.range-print .range-print-summary-table td:nth-child(2){width:20%!important;text-align:right!important}
+  body.range-print .range-print-summary-table th:nth-child(3),body.range-print .range-print-summary-table td:nth-child(3){width:20%!important;text-align:right!important}
+  body.range-print .range-print-summary-table th:nth-child(4),body.range-print .range-print-summary-table td:nth-child(4){width:20%!important;text-align:right!important}
+}
+
+/* ═══ Impressão: seção PPC (compartilhada pelos relatórios de dia e período) ═══ */
+@media print{
+  body.custom-print #print-db-section .ppc-print-block,body.range-print #print-db-section .ppc-print-block{margin-top:6px!important;page-break-inside:auto!important}
+  body.custom-print #print-db-section .ppc-print-title,body.range-print #print-db-section .ppc-print-title{font-family:'Space Grotesk',Arial,sans-serif!important;font-size:9.5px!important;font-weight:700!important;color:#1F3557!important;margin:0 0 4px!important}
+  body.custom-print #print-db-section .ppc-print-sum,body.range-print #print-db-section .ppc-print-sum{display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:5px!important;margin:0 0 4px!important}
+  body.custom-print #print-db-section .ppc-print-sum>div,body.range-print #print-db-section .ppc-print-sum>div{border:1px solid #CBD5E1!important;background:#F8FAFC!important;padding:4px 6px!important;border-radius:3px!important}
+  body.custom-print #print-db-section .ppc-print-sum span,body.range-print #print-db-section .ppc-print-sum span{display:block!important;font-size:6px!important;font-weight:700!important;text-transform:uppercase!important;color:#64748B!important}
+  body.custom-print #print-db-section .ppc-print-sum b,body.range-print #print-db-section .ppc-print-sum b{display:block!important;font-size:10px!important;color:#0F172A!important;margin-top:1px!important}
+  body.custom-print #print-db-section .ppc-print-causas,body.range-print #print-db-section .ppc-print-causas{font-size:7px!important;line-height:1.3!important;color:#475569!important;margin:0 0 4px!important}
+  body.custom-print #print-db-section .ppc-print-table,body.range-print #print-db-section .ppc-print-table{width:100%!important;border-collapse:collapse!important;table-layout:fixed!important;font-size:7px!important}
+  body.custom-print #print-db-section .ppc-print-table th,body.range-print #print-db-section .ppc-print-table th{background:#2A3F5F!important;color:#fff!important;font-family:'JetBrains Mono',monospace!important;font-size:6px!important;font-weight:700!important;padding:4px 5px!important;text-align:left!important}
+  body.custom-print #print-db-section .ppc-print-table td,body.range-print #print-db-section .ppc-print-table td{padding:3px 4px!important;border-bottom:1px solid #E2E8F0!important;vertical-align:top!important;line-height:1.2!important;overflow-wrap:anywhere!important;color:#1E293B!important;background:#fff!important}
+  body.custom-print #print-db-section .ppc-print-table tbody tr:nth-child(even) td,body.range-print #print-db-section .ppc-print-table tbody tr:nth-child(even) td{background:#F8FAFC!important}
+}
+</style>
+
+<style id="mobile-paineis-button-side-by-side">
+  @media (max-width: 640px) {
+    .topbar-in { flex-wrap: nowrap !important; gap: 8px; }
+    .topbar-in .brand { flex: 0 1 auto; min-width: 0; }
+    .topbar-in .actions {
+      flex: 1 1 auto;
+      min-width: 0;
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+      white-space: nowrap;
+      gap: 5px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .topbar-in .actions > * { flex: 0 0 auto; }
+    .topbar-in .actions a[href="DEC/index.html"] { order: -1; }
+    .topbar-in .actions #chip,
+    .topbar-in .actions #clk,
+    .topbar-in .actions [title="Proximo auto-refresh em"] { display: none !important; }
+    .topbar-in .brand small { display: none; }
+  }
 </style>
 </head>
 <body>
-
-<header>
-  <div>
-    <h1>Painel de Obra <span>· Almoxarifado EANC</span></h1>
-    <div class="sub" id="origin">Conectando à planilha LISTA…</div>
+<div class="print-header" id="print-header"></div>
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo">RDO</div>
+      <div><h1>Relatorio Diario de Obra</h1><small id="sub-info">Carregando...</small></div>
+    </div>
+    <div class="actions">
+      <span class="chip chip-warn" id="chip"><span class="livedot" style="display:none" id="livedot"></span><span id="chip-txt">carregando</span></span>
+      <span style="font-family:'JetBrains Mono';font-size:9px;color:#8BADC4" id="clk">--:--</span>
+      <span style="font-family:'JetBrains Mono';font-size:8px;color:#4A6580;white-space:nowrap" title="Proximo auto-refresh em">↻ <span id="auto-countdown">--:--</span></span>
+      <a class="btn btn-a" href="DEC/index.html">Paineis</a>
+      <button class="btn btn-a" id="btn-reload" onclick="doLoad()" aria-label="Atualizar"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 11-2.6-6.4M21 3v6h-6"/></svg><span class="btn-label">Atualizar</span></button>
+      <button class="btn btn-bl" id="btn-print" onclick="doPrint()" aria-label="Imprimir"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg><span class="btn-label">Imprimir</span></button>
+    </div>
   </div>
-  <div class="grow no-print"></div>
-  <div class="sub no-print"><span class="dot" id="dot"></span><span id="status">carregando</span></div>
-  <button id="btnPrint" title="Gera uma folha A4 só com os lançamentos do dia escolhido">Imprimir o dia / PDF</button>
-  <button id="btnRefresh" class="no-print">Atualizar agora</button>
-  <a id="btnSheet" class="no-print btn-sheet" href="https://docs.google.com/spreadsheets/d/10sSBBme80vMyg8eBXnECR6eTs2PmxsmTxWtGDRBg7cY/edit?gid=1149444367" target="_blank" rel="noopener">Abrir planilha</a>
-</header>
+</div>
 
-<main>
-  <section class="card daybar">
+<div class="container">
+  <div id="err-box"></div>
+
+  <div class="sec-h">
+    <div><h2><span class="tag-rdo">rdo</span>Efetivo &amp; Atividades</h2><p id="sub-date">--</p></div>
+    <div style="font-family:'JetBrains Mono';font-size:9px;color:var(--ink3)" id="upd-ts">--</div>
+  </div>
+
+  <div class="mode-tabs">
+    <button class="mode-tab on" id="tab-single" onclick="setViewMode('single')">Dia unico</button>
+    <button class="mode-tab" id="tab-range" onclick="setViewMode('range')">Periodo (varios dias)</button>
+  </div>
+
+  <div class="date-bar" id="date-bar">
+    <label for="fdate">Data:</label>
+    <div class="date-nav">
+      <button id="btn-prev" onclick="navDate(1)" title="Dia anterior">&#8249;</button>
+      <button id="btn-next" onclick="navDate(-1)" title="Proximo dia">&#8250;</button>
+    </div>
+    <div class="date-dd-wrap" id="fdate-wrap">
+      <button type="button" class="date-dd-btn" id="fdate-btn" onclick="toggleDateDropdown(event)">Carregando...</button>
+      <div class="date-dd-panel" id="fdate-panel" style="display:none"></div>
+    </div>
+    <span class="date-badge" id="date-count-badge"></span>
+  </div>
+
+  <div class="cd" id="range-card" style="display:none">
+    <div class="cd-h"><h3>Selecionar periodo / dias</h3><span class="mt" id="range-meta"></span></div>
+    <div class="range-box">
+      <div class="range-tools">
+        <button class="btn btn-bl" id="range-btn-all" onclick="selectAllRangeDates()">Selecionar todos</button>
+        <button class="btn btn-a" id="range-btn-clear" onclick="clearRangeDates()">Limpar selecao</button>
+        <button class="btn btn-gr" id="range-btn-7" onclick="selectLastNDates(7)">Ultimos 7 dias</button>
+        <button class="btn btn-gr" id="range-btn-30" onclick="selectLastNDates(30)">Ultimos 30 dias</button>
+        <button class="btn btn-gr" id="range-btn-month" onclick="selectCurrentMonth(0)">Este mes</button>
+        <button class="btn btn-gr" id="range-btn-prev-month" onclick="selectCurrentMonth(-1)">Mes passado</button>
+      </div>
+      <div class="date-chips" id="range-chips"></div>
+      <div class="range-summary" id="range-summary"></div>
+    </div>
+  </div>
+
+  <div class="kr" id="kpis"></div>
+
+  <div class="kr" id="kpis2" style="display:none"></div>
+
+  <div class="gg" id="range-extra" style="display:none">
     <div>
-      <div class="daybar-label">Dia em foco</div>
-      <div class="daynav">
-        <button id="dayPrev" title="Dia anterior com lançamento" aria-label="Dia anterior com lançamento">◀</button>
-        <input type="date" id="dayPick" title="Dia mostrado no painel e impresso em PDF">
-        <button id="dayNext" title="Próximo dia com lançamento" aria-label="Próximo dia com lançamento">▶</button>
-        <button id="dayToday" class="small" title="Voltar para hoje">Hoje</button>
+      <div class="cd">
+        <div class="cd-h"><h3>Efetivo por dia no periodo</h3><span class="mt" id="rchart-meta"></span></div>
+        <div class="chart-wrap" id="rchart-box"><div class="em">Sem dados</div></div>
       </div>
     </div>
-    <div class="daybar-info" id="dayInfo">carregando…</div>
-  </section>
+    <div>
+      <div class="cd">
+        <div class="cd-h"><h3>Empresa em destaque</h3><span class="mt" id="rtop-emp-meta" title="Clique em uma empresa para ver os cargos"></span></div>
+        <div style="padding:12px 14px" id="rtop-emp-bars"></div>
+      </div>
+      <div class="cd">
+        <div class="cd-h"><h3>Serviços por empresa</h3><span class="mt" id="rsrv-meta"></span></div>
+        <div style="padding:12px 14px" id="rsrv-bars"></div>
+      </div>
 
-  <section class="kpis" id="kpis"></section>
+      <div class="cd">
+        <div class="cd-h"><h3>Funcao em destaque</h3><span class="mt" id="rtop-func-meta"></span></div>
+        <div style="padding:12px 14px" id="rtop-func-bars"></div>
+      </div>
+    </div>
+  </div>
 
-  <section class="card" style="margin-bottom:20px">
-    <div class="rowhead" style="flex-wrap:wrap">
-      <h2>O que tem no estoque por categoria</h2>
-      <div class="grow"></div>
-      <div class="filterbar">
-        <label for="fShelf">Prateleira</label>
-        <select id="fShelf" title="Filtra pelo LOCAL ALMOXARIFADO da planilha"><option value="">Todas as prateleiras</option></select>
-        <label for="fMetric">Contar por</label>
-        <select id="fMetric" title="Escolhe o valor mostrado em cada categoria">
-          <option value="itens">Itens distintos</option>
-          <option value="qtd">Quantidade lançada</option>
+  <div class="gg" id="single-view">
+    <div>
+      <div class="cd">
+        <div class="cd-h"><h3>Efetivo por dia</h3><span class="mt" id="chart-meta"></span></div>
+        <div class="chart-wrap" id="chart-box"><div class="em">Carregando...</div></div>
+      </div>
+      <div class="cd">
+        <div class="cd-h"><h3>Equipe do dia</h3><span class="mt" id="tbl-meta"></span></div>
+        <div class="cd-t">
+          <input type="text" id="fq" placeholder="Buscar nome, atividade, local..." oninput="renderTable()">
+          <select id="femp" onchange="renderTable()"><option value="">Todas empresas</option></select>
+          <select id="ffunc" onchange="renderTable()"><option value="">Todas funcoes</option></select>
+          <select id="fpav" onchange="renderTable()"><option value="">Todos pavimentos</option></select>
+          <select id="fstatus" onchange="renderTable()">
+            <option value="ativo">Com atividade (padrão)</option>
+            <option value="sem">⚠ Sem atividade</option>
+            <option value="ferias">🌴 De ferias</option>
+            <option value="todos">Mostrar tudo junto</option>
+          </select>
+          <select id="fprod" onchange="renderTable()">
+            <option value="">Producao: todas</option>
+            <option value="com">Com producao</option>
+            <option value="sem">⚠ Sem producao</option>
+          </select>
+          <select id="faz" onchange="renderTable()">
+            <option value="">Ordem: padrão</option>
+            <option value="az">A → Z (nome)</option>
+            <option value="za">Z → A (nome)</option>
+          </select>
+        </div>
+        <div class="cd-b" id="tbl-box"></div>
+      </div>
+    </div>
+    <div>
+      <div class="cd">
+        <div class="cd-h"><h3>Por empresa</h3><span class="mt" id="emp-meta" title="Clique em uma empresa para ver os cargos"></span></div>
+        <div style="padding:12px 14px" id="emp-bars"></div>
+      </div>
+      <div id="prod-emp-home">
+      <div class="cd" id="single-prod-empresa-card">
+        <div class="cd-h"><h3>Produção por empresa</h3><span class="mt" id="single-prod-empresa-meta"></span></div>
+        <div class="prod-empresa-tools">
+          <button class="prod-unit-tab on" id="single-prod-tab-m2" onclick="setSingleProdEmpresaUnit('M2')">m²</button>
+          <button class="prod-unit-tab" id="single-prod-tab-m3" onclick="setSingleProdEmpresaUnit('M3')">m³</button>
+          <button class="prod-unit-tab" id="single-prod-tab-m" onclick="setSingleProdEmpresaUnit('M')">m</button>
+          <button class="prod-unit-tab" id="single-prod-tab-un" onclick="setSingleProdEmpresaUnit('UN')">UN</button>
+        </div>
+        <div id="single-prod-empresa-box" class="prod-empresa-box"></div>
+      </div>
+      </div>
+      <div class="cd" id="single-prod-func-card">
+        <div class="cd-h"><h3>Produção por função</h3><span class="mt" id="single-prod-func-meta"></span></div>
+        <div class="prod-empresa-tools">
+          <button class="prod-unit-tab on" id="single-prod-func-tab-m2" onclick="setSingleProdFuncUnit('M2')">m²</button>
+          <button class="prod-unit-tab" id="single-prod-func-tab-m3" onclick="setSingleProdFuncUnit('M3')">m³</button>
+          <button class="prod-unit-tab" id="single-prod-func-tab-m" onclick="setSingleProdFuncUnit('M')">m</button>
+          <button class="prod-unit-tab" id="single-prod-func-tab-un" onclick="setSingleProdFuncUnit('UN')">UN</button>
+        </div>
+        <div id="single-prod-func-box" class="prod-empresa-box"></div>
+      </div>
+      <div class="cd">
+        <div class="cd-h"><h3>Por funcao</h3><span class="mt" id="func-meta"></span></div>
+        <div style="padding:12px 14px" id="func-bars"></div>
+      </div>
+      <div class="cd">
+        <div class="cd-h"><h3>Por pavimento</h3><span class="mt" id="pav-meta" title="Clique em um pavimento para ver as funções"></span></div>
+        <div style="padding:12px 14px" id="pav-bars"></div>
+      </div>
+      <div class="cd">
+        <div class="cd-h"><h3>Por local</h3><span class="mt" id="reg-meta"></span></div>
+        <div style="padding:12px 14px" id="reg-bars"></div>
+      </div>
+      <div class="cd">
+        <div class="cd-h"><h3>Serviços por empresa</h3><span class="mt" id="srv-meta"></span></div>
+        <div style="padding:12px 14px" id="srv-bars"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="cd" id="range-view" style="display:none">
+    <div class="cd-h"><h3>Producao por pessoa no periodo selecionado</h3><span class="mt" id="range-tbl-meta"></span></div>
+    <div class="cd-t">
+      <input type="text" id="rq" placeholder="Buscar nome, empresa, funcao..." oninput="renderRangeTable()">
+      <select id="remp" onchange="renderRangeTable()"><option value="">Todas empresas</option></select>
+      <select id="rfunc" onchange="renderRangeTable()"><option value="">Todas funcoes</option></select>
+      <select id="rpav" onchange="renderRangeTable()"><option value="">Todos pavimentos</option></select>
+      <select id="rfaltas" onchange="renderRangeTable()" title="Filtrar por quantidade de faltas no periodo">
+        <option value="">Faltas: todas</option>
+        <option value="1">Com faltas (1+)</option>
+        <option value="2">2+ faltas</option>
+        <option value="3">3+ faltas</option>
+        <option value="5">5+ faltas</option>
+        <option value="0">Sem faltas</option>
+      </select>
+    </div>
+    <div class="cd-b" id="range-tbl-box"></div>
+  </div>
+
+  <div class="cd" id="hist-card">
+    <div class="cd-h"><h3>Historico por data</h3><span class="mt" id="hist-meta"></span></div>
+    <div class="cd-b" id="hist-box"></div>
+  </div>
+</div>
+<div id="print-db-section" style="display:none"></div>
+<footer style="max-width:1280px;margin:0 auto;padding:12px 14px;font-size:9px;color:var(--ink3);font-family:'JetBrains Mono';border-top:1px solid var(--line)">RDO - Painel de Mao de Obra</footer>
+<div id="toast"></div>
+
+
+<div id="prod-month-modal-overlay" class="modal-overlay" onclick="if(event.target===this)closeMonthlyProdModal()">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-h">
+      <div><h4 id="prod-month-modal-title">📐 Produção Total</h4><div class="mt2" id="prod-month-modal-sub">—</div></div>
+      <div class="modal-h-actions">
+        <button class="modal-print-btn" onclick="printMonthlyProdModal()" aria-label="Imprimir produção do período">🖨 Imprimir</button>
+        <button class="modal-close" onclick="closeMonthlyProdModal()" aria-label="Fechar">&times;</button>
+      </div>
+    </div>
+    <div class="modal-b">
+      <div class="pm-prod-summary" id="prod-month-modal-summary"></div>
+      <div id="pm-emp-summary"></div>
+      <div class="pm-prod-filters">
+        <input type="text" id="pm-prod-q" placeholder="Buscar nome, empresa, função, atividade..." oninput="renderMonthlyProdModal()">
+        <select id="pm-prod-emp" onchange="renderMonthlyProdModal()"><option value="">Todas as empresas</option></select>
+        <select id="pm-prod-func" onchange="renderMonthlyProdModal()"><option value="">Todas as funções</option></select>
+        <select id="pm-prod-pav" onchange="renderMonthlyProdModal()"><option value="">Todos os pavimentos</option></select>
+      </div>
+      <div class="pm-prod-break"><span>Lançamentos de produção do período</span><strong id="pm-prod-results">0 registro(s)</strong></div>
+      <div class="pm-prod-table-wrap" id="prod-month-modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<div id="hoje-modal-overlay" class="modal-overlay" onclick="if(event.target===this)closeHojeModal()">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-h">
+      <div><h4 id="hoje-modal-title">👥 Quem Chegou Hoje</h4><div class="mt2" id="hoje-modal-sub">—</div></div>
+      <button class="modal-close" onclick="closeHojeModal()" aria-label="Fechar">&times;</button>
+    </div>
+    <div class="modal-b">
+      <div class="hj-summary" id="hoje-modal-summary"></div>
+      <div class="hj-filter">
+        <input type="text" id="hj-q" placeholder="Buscar nome, função, empresa..." oninput="renderHojeModal()">
+        <select id="hj-func" onchange="renderHojeModal()"><option value="">Todas as funções</option></select>
+        <select id="hj-emp" onchange="renderHojeModal()"><option value="">Todas as empresas</option></select>
+        <select id="hj-pav" onchange="renderHojeModal()"><option value="">Todos os pavimentos</option></select>
+        <select id="hj-status" onchange="renderHojeModal()">
+          <option value="">Todos</option>
+          <option value="ativo">Com atividade</option>
+          <option value="ferias">Férias / Ausente</option>
         </select>
       </div>
+      <div class="hj-table-wrap" id="hoje-modal-body"></div>
     </div>
-    <div class="sub" id="catInfo" style="margin-bottom:12px"></div>
-    <div class="catkpis" id="catKpis"></div>
-  </section>
+  </div>
+</div>
 
-  <section class="grid">
-    <div class="card">
-      <h2>Movimentação por dia (entradas × saídas)</h2>
-      <svg class="chart-svg" id="chartDay" viewBox="0 0 620 230" preserveAspectRatio="none" style="height:230px"></svg>
-      <div class="legend"><span><i style="background:var(--in)"></i>Entradas</span>
-                          <span><i style="background:var(--out)"></i>Saídas</span></div>
+<div id="unicos-modal-overlay" class="modal-overlay" onclick="if(event.target===this)closeUnicosModal()">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-h">
+      <div><h4 id="unicos-modal-title">🔄 Presença Única</h4><div class="mt2" id="unicos-modal-sub">—</div></div>
+      <button class="modal-close" onclick="closeUnicosModal()" aria-label="Fechar">&times;</button>
     </div>
-    <div class="card">
-      <h2>Saídas por pavimento</h2>
-      <div class="bars" id="chartPav"></div>
-    </div>
-    <div class="card">
-      <h2>Quem retirou material (por volume)</h2>
-      <div class="bars" id="chartEmp"></div>
-    </div>
-    <div class="card">
-      <h2>Materiais mais movimentados</h2>
-      <div class="bars" id="chartMat"></div>
-    </div>
-  </section>
-
-  <section class="grid">
-    <div class="card">
-      <h2>Saldo em estoque por material</h2>
-      <div class="scroll">
-        <table>
-          <thead><tr><th>Material</th><th>Un.</th><th class="num">Entradas</th>
-                     <th class="num">Saídas</th><th class="num">Saldo</th></tr></thead>
-          <tbody id="tblSaldo"></tbody>
-        </table>
+    <div class="modal-b">
+      <div id="unicos-tools">
+        <input type="text" id="unicos-q" placeholder="Buscar nome para ver desde quando está na obra..." oninput="renderUnicosSearch()" autocomplete="off">
+        <button type="button" class="btn btn-a" onclick="clearUnicosSearch()">Limpar</button>
       </div>
+      <div id="unicos-result" style="display:none"></div>
+      <div id="unicos-modal-body"></div>
     </div>
-    <div class="card">
-      <h2>Conferência da planilha</h2>
-      <ul class="alerts" id="alerts"></ul>
-    </div>
-  </section>
+  </div>
+</div>
 
-  <section class="card">
-    <div class="rowhead">
-      <h2>Últimas movimentações</h2>
-      <div class="grow"></div>
-      <input type="search" id="q" placeholder="filtrar material, pessoa, pavimento, local…" style="max-width:330px">
-    </div>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th>
-                   <th>Un.</th><th>Pessoa / empresa</th><th>Pavimento</th><th>Local</th><th>Obs.</th></tr></thead>
-        <tbody id="tblMov"></tbody>
-      </table>
-    </div>
-  </section>
 
-  <section class="grid">
-    <div class="card">
-      <h2>Somatório acumulado ao longo do tempo</h2>
-      <svg class="chart-svg" id="chartAcum" viewBox="0 0 620 190" preserveAspectRatio="none"></svg>
-      <div class="legend"><span><i style="background:var(--in)"></i>Entradas acumuladas</span>
-                          <span><i style="background:var(--out)"></i>Saídas acumuladas</span></div>
+<div id="faltas-modal-overlay" class="modal-overlay" onclick="if(event.target===this)closeFaltasModal()">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-h">
+      <div><h4 id="faltas-modal-title">🚫 Faltas por pessoa</h4><div class="mt2" id="faltas-modal-sub">—</div></div>
+      <button class="modal-close" onclick="closeFaltasModal()" aria-label="Fechar">&times;</button>
     </div>
-    <div class="card">
-      <h2>Progresso do dia (salvo neste PC)</h2>
-      <div class="toolbar">
-        <button class="small" id="btnClose">Fechar o dia de hoje</button>
-        <button class="small" id="btnCsv">Baixar histórico (CSV)</button>
-        <button class="small danger" id="btnClear">Limpar histórico</button>
+    <div class="modal-b">
+      <div id="faltas-tools">
+        <input type="text" id="faltas-q" placeholder="Buscar nome, empresa ou função..." oninput="renderFaltasModal()" autocomplete="off">
+        <button type="button" class="btn btn-a" onclick="limparFaltasBusca()">Limpar</button>
       </div>
-      <div class="scroll" style="max-height:300px">
-        <table>
-          <thead><tr><th>Dia</th><th class="num">Entradas</th><th class="num">Saídas</th>
-                     <th class="num">Saldo do dia</th><th class="num">Acum. entradas</th>
-                     <th class="num">Acum. saídas</th><th class="num">Acum. saldo</th></tr></thead>
-          <tbody id="tblHist"></tbody>
-        </table>
+      <div id="faltas-modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<div id="print-modal-overlay" class="modal-overlay" onclick="if(event.target===this)closePrintModal()">
+  <div class="modal-card" style="max-width:500px" role="dialog" aria-modal="true">
+    <div class="modal-h" style="background:var(--blue)">
+      <div><h4>🖨️ Configurar Impressão</h4><div class="mt2" id="pm-sub">—</div></div>
+      <button class="modal-close" onclick="closePrintModal()" aria-label="Fechar">&times;</button>
+    </div>
+    <div class="modal-b">
+      <div class="pm-section">Empresa <span class="pm-selall" onclick="pmToggleAll('pm-emps',true)">todos</span> <span class="pm-selall" onclick="pmToggleAll('pm-emps',false)">nenhum</span></div>
+      <div class="pm-checklist" id="pm-emps"></div>
+      <div class="pm-section" style="margin-top:4px">Função <span class="pm-selall" onclick="pmToggleAll('pm-funcs',true)">todos</span> <span class="pm-selall" onclick="pmToggleAll('pm-funcs',false)">nenhum</span></div>
+      <div class="pm-checklist" id="pm-funcs"></div>
+      <div class="pm-section" style="margin-top:4px">Pavimento <span class="pm-selall" onclick="pmToggleAll('pm-pavs',true)">todos</span> <span class="pm-selall" onclick="pmToggleAll('pm-pavs',false)">nenhum</span></div>
+      <div class="pm-checklist" id="pm-pavs"></div>
+      <div class="pm-section" style="margin-top:4px">Ordem da lista</div>
+      <div class="pm-checklist">
+        <label class="pm-chip-label on" id="pm-lbl-alfa"><input type="checkbox" id="pm-alfa" checked onchange="this.closest('label').className='pm-chip-label'+(this.checked?' on':'');updatePrintPreview()"> 🔤 Ordem alfabética</label>
       </div>
-      <div class="sub" id="histInfo" style="margin-top:9px"></div>
-    </div>
-  </section>
-
-  <footer>Fonte: planilha “LISTA” no Google Sheets · leitura pública via CSV (inclui linhas ocultas ou filtradas) · os números são recalculados a cada carga · o Google pode atrasar a atualização em até ~5 min; use “Atualizar agora”</footer>
-</main>
-
-<section id="printDay"></section>
-
-<div id="detModal" class="modal" style="display:none">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3 id="detModalTitle">Detalhe</h3>
-      <div class="grow"></div>
-      <button id="detModalClose" class="small">Fechar</button>
-    </div>
-    <div class="modal-body">
-      <div id="detModalInfo" class="sub" style="margin-bottom:10px"></div>
-      <div class="scroll">
-        <table>
-          <thead id="detModalHead"></thead>
-          <tbody id="detModalTbl"></tbody>
-        </table>
+      <div id="pm-ordem-hint" style="font-family:'JetBrains Mono';font-size:9px;color:#5A6B80;margin:2px 0 6px">Ordenado por nome (A → Z).</div>
+      <div class="pm-section" style="margin-top:4px">Incluir na impressão</div>
+      <div class="pm-checklist">
+        <label class="pm-chip-label on" id="pm-lbl-faltosos"><input type="checkbox" id="pm-faltosos" checked onchange="this.closest('label').className='pm-chip-label'+(this.checked?' on':'');updatePrintPreview()"> 🚫 Faltosos</label>
+        <label class="pm-chip-label on" id="pm-lbl-ferias"><input type="checkbox" id="pm-ferias" checked onchange="this.closest('label').className='pm-chip-label'+(this.checked?' on':'');updatePrintPreview()"> 🌴 Férias</label>
+        <label class="pm-chip-label on" id="pm-lbl-ppc"><input type="checkbox" id="pm-ppc" checked onchange="this.closest('label').className='pm-chip-label'+(this.checked?' on':'');updatePrintPreview()"> 📋 PPC</label>
+      </div>
+      <div class="pm-preview" id="pm-preview">—</div>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-bl" style="flex:1;justify-content:center;font-size:11px" onclick="executePrint()">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+          Imprimir
+        </button>
+        <button class="btn" style="background:var(--paper);color:var(--ink2);border:1px solid var(--line)" onclick="closePrintModal()">Cancelar</button>
       </div>
     </div>
   </div>
 </div>
 
-<div id="catModal" class="modal" style="display:none">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h3 id="catModalTitle">Categoria</h3>
-      <div class="grow"></div>
-      <button id="catModalClose" class="small">Fechar</button>
+<div id="emp-modal-overlay" class="modal-overlay" onclick="if(event.target===this)closeEmpModal()">
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-h">
+      <div><h4 id="emp-modal-title">—</h4><div class="mt2" id="emp-modal-sub"></div></div>
+      <button class="modal-close" onclick="closeEmpModal()" aria-label="Fechar">&times;</button>
     </div>
-    <div class="modal-body">
-      <div id="catModalInfo" class="sub" style="margin-bottom:10px"></div>
-      <div class="scroll">
-        <table>
-          <thead><tr><th>Material</th><th>Un.</th><th class="num">Entradas</th>
-                     <th class="num">Saídas</th><th class="num">Saldo</th><th>Local</th></tr></thead>
-          <tbody id="catModalTbl"></tbody>
-        </table>
-      </div>
-    </div>
+    <div class="modal-b" id="emp-modal-body"></div>
   </div>
 </div>
 
-<script>
-const SHEET_ID = "10sSBBme80vMyg8eBXnECR6eTs2PmxsmTxWtGDRBg7cY";
-const GID = "1149444367";
-const AUTO_MS = 60000;
+<div id="ppc-modal-overlay" class="modal-overlay" onclick="if(event.target===this)closePPCModal()">
+  <div class="modal-card" style="max-width:760px" role="dialog" aria-modal="true">
+    <div class="modal-h">
+      <div><h4 id="ppc-modal-title">PPC — Planejamento a Curto Prazo</h4><div class="mt2" id="ppc-modal-sub"></div></div>
+      <button class="modal-close" onclick="closePPCModal()" aria-label="Fechar">&times;</button>
+    </div>
+    <div class="modal-b" id="ppc-modal-body"></div>
+  </div>
+</div>
 
-const hojeISO = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-};
-
-function gvizDate(v){
-  if(!v) return "";
-  const m = /Date\((\d+),(\d+),(\d+)/.exec(v);
-  if(!m) return "";
-  const y=+m[1], mo=+m[2]+1, d=+m[3];
-  return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-}
-
-const $ = id => document.getElementById(id);
-const normTipo = t => { t=(t||"").toUpperCase().trim(); return t.startsWith("SA") ? "SAÍDA" : (t.startsWith("ENT") ? "ENTRADA" : t); };
-const normKey = s => (s||"").toString().trim().toUpperCase().replace(/\s+/g," ");
-const esc = s => (s||"").toString().replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-const fmt = n => (typeof n==="number" ? n.toLocaleString("pt-BR") : (n||""));
-const dtBR = iso => {
-  if(!iso) return "—";
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  if(!m) return iso;
-  const d = new Date(+m[1], +m[2]-1, +m[3]);
-  return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});
-};
-const diaSemana = iso => {
-  if(!iso) return "";
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
-  if(!m) return "";
-  const d = new Date(+m[1], +m[2]-1, +m[3]);
-  return d.toLocaleDateString("pt-BR",{weekday:"long"});
-};
-
-/* ---------- carga dos dados ---------- */
-const APPS_URL = "https://script.google.com/macros/s/AKfycbwcWoojR7wfjIyg23J6WFhEyYg9QwK0qxecJ7ib10I0k5FrayY0_zsoFESAjfXM_CBITQ/exec";
-
-/* normaliza data DD/MM/AAAA (vinda do App da Web) para ISO */
-function normDataApp2(v){
-  const s = String(v||"").trim();
-  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
-  if(m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
-  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
-  const d = new Date(s);
-  if(!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  return s;
-}
-
-/* tenta o App da Web (planilha correta, dados frescos) */
-function loadApps(){
-  return new Promise((resolve,reject)=>{
-    const cb = "__apps_" + Date.now();
-    const s = document.createElement("script");
-    const to = setTimeout(()=>{ cleanup(); reject(new Error("timeout")); }, 20000);
-    function cleanup(){ clearTimeout(to); delete window[cb]; s.remove(); }
-    window[cb] = resp => {
-      try{
-        if(!resp || resp.status !== "ok") throw new Error((resp && resp.message) || "erro no app");
-        const rows = resp.rows || [];
-        if(!Array.isArray(rows)) throw new Error("formato inesperado");
-        const out = rows.map(r=>{
-          const get = (name) => {
-            const key = Object.keys(r).find(k => normKey(k)===normKey(name));
-            return key ? r[key] : "";
-          };
-          return {
-            material: get("MATERIAL") || get("Material"),
-            un: get("UNID.") || get("UNID") || get("Unidade"),
-            tipo: normTipo(get("TIPO") || get("Tipo")),
-            qtd: parseFloat(get("QUANTIDADE") || get("Quantidade") || 0) || 0,
-            emp: (()=>{
-              const t = normTipo(get("TIPO") || get("Tipo"));
-              const nome = get("NOME") || get("Nome") || "";
-              const empresa = get("EMPRESA") || get("Empresa") || "";
-              return nome || "";
-            })(),
-            local: get("LOCAL ALMOXARIFADO") || get("Local"),
-            pav: get("PAVIMENTO EANC") || get("Pavimento") || get("PAV"),
-            obs: get("OBSERVAÇÃO") || get("Observacao") || get("Obs"),
-            cat: get("CATEGORIA") || get("Categoria") || "",
-            data: normDataApp2(get("DATA") || get("Data"))
-          };
-        }).filter(o=>o.material && String(o.material).trim()!=="");
-        if(!out.length) throw new Error("sem linhas de almoxarifado");
-        window.__source = "apps";
-        cleanup();
-        resolve(out);
-      }catch(e){ cleanup(); reject(e); }
-    };
-    s.onerror = ()=>{ cleanup(); reject(new Error("network")); };
-    s.src = APPS_URL + "?callback=" + cb + "&nocache=" + Date.now();
-    document.head.appendChild(s);
-  });
-}
-
-function loadGviz(){
-  return new Promise((resolve,reject)=>{
-    const cb = "__gviz_" + Date.now();
-    const s = document.createElement("script");
-    const to = setTimeout(()=>{ cleanup(); reject(new Error("timeout")); }, 15000);
-    function cleanup(){ clearTimeout(to); delete window[cb]; s.remove(); }
-    window[cb] = resp => {
-      try{
-        const rows = resp.table.rows.map(r=>{
-          const o={};
-          resp.table.cols.forEach((c,i)=>{
-            const cell = r.c[i];
-            const v = cell ? (cell.v ?? "") : "";
-            const lab = normKey(c.label);
-            if(lab==="DATA") o.data = gvizDate(v) || (cell && cell.f ? cell.f.split("/").reverse().join("-") : "");
-            else if(lab==="QUANTIDADE") o.qtd = typeof v==="number" ? v : parseFloat(v)||0;
-            else if(lab==="MATERIAL") o.material = v;
-            else if(lab==="UNID.") o.un = v;
-            else if(lab==="TIPO") o.tipo = normTipo(v);
-            else if(lab==="EMPRESA") o.empresa = v;
-            else if(lab==="NOME") o.nome = v;
-            else if(lab==="LOCAL ALMOXARIFADO") o.local = v;
-            else if(lab==="PAVIMENTO EANC") o.pav = v;
-            else if(lab==="OBSERVAÇÃO") o.obs = v;
-            else if(lab==="CATEGORIA") o.cat = v;
-          });
-          return o;
-        }).map(o=>{
-          const tipo = normTipo(o.tipo);
-          const nome = (o.nome||"").toString().trim();
-          const empresa = (o.empresa||"").toString().trim();
-          o.tipo = tipo;
-          o.emp = nome || "";
-          return o;
-        }).filter(o=>o.material && String(o.material).trim()!=="");
-        window.__source = "gviz";
-        cleanup();
-        resolve(rows);
-      }catch(e){ cleanup(); reject(e); }
-    };
-    s.onerror = ()=>{ cleanup(); reject(new Error("network")); };
-    s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=responseHandler:${cb}&gid=${GID}&headers=1&nocache=${Date.now()}`;
-    document.head.appendChild(s);
-  });
-}
-
-/* leitura completa da planilha (CSV export): não pula linhas ocultas nem filtradas */
-const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}`;
-
-function parseCsv(text){
-  const rows = [];
-  let row = [], cur = "", q = false;
-  for(let i=0;i<text.length;i++){
-    const c = text[i];
-    if(q){
-      if(c === '"'){ if(text[i+1] === '"'){ cur += '"'; i++; } else q = false; }
-      else cur += c;
-    }
-    else if(c === '"') q = true;
-    else if(c === ','){ row.push(cur); cur = ""; }
-    else if(c === '\n'){ row.push(cur); rows.push(row); row = []; cur = ""; }
-    else if(c === '\r'){ /* ignora */ }
-    else cur += c;
-  }
-  if(cur !== "" || row.length){ row.push(cur); rows.push(row); }
-  return rows;
-}
-
-function csvNum(v){
-  let s = String(v||"").trim().replace(/\s/g,"");
-  if(!s) return 0;
-  if(s.includes(",")) s = s.replace(/\./g,"").replace(",",".");
-  else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,"");
-  const n = parseFloat(s);
-  return isNaN(n) ? 0 : n;
-}
-
-function csvDate(v){
-  const s = String(v||"").trim();
-  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
-  if(m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
-  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
-  return "";
-}
-
-async function loadCsv(){
-  const res = await fetch(CSV_URL + "&nocache=" + Date.now(), {cache:"no-store"});
-  if(!res.ok) throw new Error("http " + res.status);
-  const txt = await res.text();
-  const table = parseCsv(txt.replace(/^\ufeff/, ""));
-  if(!table.length) throw new Error("csv vazio");
-  const head = table[0].map(normKey);
-  const idx = name => head.indexOf(normKey(name));
-  const iMat = idx("MATERIAL");
-  if(iMat < 0) throw new Error("coluna MATERIAL ausente no csv");
-  const iUn = idx("UNID."), iTipo = idx("TIPO"), iQtd = idx("QUANTIDADE"),
-        iNome = idx("NOME"), iEmp = idx("EMPRESA"), iLocal = idx("LOCAL ALMOXARIFADO"),
-        iPav = idx("PAVIMENTO EANC"), iObs = idx("OBSERVAÇÃO"), iData = idx("DATA"), iCat = idx("CATEGORIA");
-  const get = (r,i) => i >= 0 && i < r.length ? r[i] : "";
-  const out = table.slice(1).map(r=>({
-    material: get(r,iMat),
-    un: get(r,iUn),
-    tipo: normTipo(get(r,iTipo)),
-    qtd: csvNum(get(r,iQtd)),
-    nome: get(r,iNome),
-    empresa: get(r,iEmp),
-    local: get(r,iLocal),
-    pav: get(r,iPav),
-    obs: get(r,iObs),
-    data: csvDate(get(r,iData)),
-    cat: get(r,iCat)
-  })).map(o=>{
-    o.emp = (o.nome||"").toString().trim() || "";
-    return o;
-  }).filter(o=>o.material && String(o.material).trim() !== "");
-  if(!out.length) throw new Error("sem linhas de almoxarifado");
-  window.__source = "csv";
-  return out;
-}
-
-/* leitura direta da planilha: CSV completo; gviz só como reserva */
-function loadSheet(){
-  return loadCsv().catch(()=>loadGviz());
-}
-
-/* ---------- categorias: usa a coluna CATEGORIA da planilha; se estiver vazia, classifica pelo nome ---------- */
-const CAT_ORDER = ["Elétrica", "Hidráulica", "Incêndio", "Climatização", "Ar comprimido", "Drywall e Gesso", "Porcelanato e Pisos", "Impermeabilização", "Pintura", "Estrutura e Civil", "Madeiras", "Metais, Serralheria e Ferragens", "Máquinas e Equipamentos", "Ferramentas", "EPI e Segurança", "Fixação e Consumíveis", "Limpeza, Copa e Escritório", "Veículos e Peças", "Diversos"];
-const CAT_RULES = [
-  ["Elétrica", "^eletroduto"],
-  ["Hidráulica", "cutuvelo|cotuvelo|reducao excentrica|\\by de \\d|guarni[cç].o de borracha|chicote de lat.o|suporte para g.s|\\bg.s\\b"],
-  ["Climatização", "isolamento termico tubul|controle do ar cond"],
-  ["Fixação e Consumíveis", "^anilhas? com|bucha.*chumbador|^chumbador|^bucha cone"],
-  ["Máquinas e Equipamentos", "betoneira|martelete|esmerilhadeira|serra m.rmore|cortador de piso|bomba|carcaca|gerador|compactador|carrinho|carro de m.o|escada|furadeira|parafusadeira|misturador|m.quina|roda brim|soprador t.rmico|grua|plataforma|andaime|vibrador"],
-  ["Ferramentas", "^broca|^disco|^serra|^serrote|^serrinha|^espatula|^desempenadeira|^marreta|^martelo|^cabo de madeira|^alicate|^chave|^tesoura|^trena|^nivel|^prumo|^enxada|^cavadeira|^picareta|^machado|^foice|^arco de serra|^lixa|^trincha|^pincel|^broxa|^esquadro|^regua|^colher|^torqu|^formao|^talhadeira|^ponteiro|^paquimetro|^multimetro|^termometro|^lamina|^rolo anti|^lanterna|^bisturi|^kit |^pa |^p[aá] |^p.de cabra"],
-  ["EPI e Segurança", "luva (de )?(latex|raspa|prote|nitril|vaqueta|pigment|multicam|t.cnica)|\\bluvas?\\b.*(prote|segur|latex|raspa)"],
-  ["Metais, Serralheria e Ferragens", "tubo redondo|tubo industrial|chapa xadrez|^chapa|\\bporta (de |corta|do |p[ms]|em |com )|contra.?marco|barra roscada|barra rosqueavel|sarrafo de aluminio|contra marco"],
-  ["Incêndio", "incendio|hidrante|extintor|storz|\\breg gav\\b|\\bvalv horiz\\b|\\bvalv vert\\b|valvula angular|tampao 40x60|caixa p/incendio|caixa de incendio|mangueira.*incendio|ramal.*incendio"],
-  ["Climatização", "armaflex|tubo isol|g[aá]s refrigerante|r410|evaporadora|ar[- ]?cnd|ar[- ]?condicionado|duto flexivel|cobre ret|cobre bob|cobre panc|cobre flexivel|cano cobre|colarinho para duto|fita p/ emendas.*elastom|isolante.*clima"],
-  ["Ar comprimido", "ar comprimido|conector macho sem rosca"],
-  ["Elétrica", "interr|conector cabo|conector macho.*rj|conector femea.*rj|cabo \\d+mm|multicabo|rack 19|perfura[cç].o|caixa de.*rj|terminal de ventila|cabo flex|cabo pp|cabo nu|cabo de aluminio|cabo u/utp|cabo utp|cabo shield|cabo 1kv|cabo.*mm\\b|cabo flexivel|fita isolante|disjuntor|\\bidr\\b|\\bdps\\b|eletroduto|eletrocalha|eletroc\\.|perfilado|condulete|condulet|tomada|interruptor|interrptor|\\bplug\\b|luminaria|lampada|refletor|projetor|\\breled?\\b|fotocelula|barramento|aterramento|haste de aterr|haste.*cobreada|quadro de dist|quadro geral|quadro de tomadas|quadro comando|quadro quadruplex|quadro com tomadas|quadro.*disjuntor|patch panel|contator|medidor|caixa de passagem|caixa eletrica|caixa amarela|caixa el.trica|caixa.*4x2|caixa passagem|caixa hermetica|caixa p/ painel eletrico|caixa padr.o coelba|caixa condulet|caixa de montagem|caixa de cabo|curva.*eletro|curva.*perfilado|curva.*eletrocalha|\\bt\\b.*eletrocalha|t.*perfilado|leito p/ cabos|leito semi|trilho din|sensor de presenca|molde|cartucho de solda|solda exoterm|palito ignitor|isolador|emenda de compress|split.?bolt|perfurante|perfura.o|bocal|bocal soquete|poste|caixa.*30x30|caixa.*20x20|caixa.*40x40|abracadeira c/ chaveta|rebar|conector estrutural|massa de vedacao|tampa .*condulete|tampa cega|caixa de passagem sobrepor|conector box|box reto|boxe reto|box c.nico|box cOnico|emenda.*perfilado|emenda.*eletrocalha|saida.*eletrocalha|saida.*perfilado|saida lateral|saida horizontal|suporte.*eletrocalha|suporte.*perfilado|cruz.*eletrocalha|cruz.*perfilado|reducao.*eletrocalha|reducao conc|gancho.*perfilado|gancho vertical|tala |canaleta|chapa rolo galvanizada|tubo eletroduto|tubo msm|luva.*eletroduto|luva de emenda galvanizada|tampa quadrada 70|tampa redonda vazada lege|tampa eletrica|cabo de aco|conector sapato|cabo p/|cabo para|conector femea.*rj|conjunto de modulo|conjunto cbt|modulo de tomada|unidut|autotransformador|bateria|clipes 4/0|extensao eletrica|fita metrica|terminal (?!de ventila)|cabo coaxial|luva lisa de emenda|curva vertical|curva horizontal|potencia|contactor|spda|suporte horizontal|emenda t horizontal|suporte para eletrocalha|suporte para perfilado|suporte.*eletrocalha"],
-  ["Hidráulica", "caixa d.?\\s*agua|conector rosca|lavat|manometro|aguas? pluvia|terminal de ventila|pvc|soldavel|esgoto|\\bppr\\b|termofusao|joelho|\\bluva\\b|\\bte\\b|\\btê\\b|curva|\\bcap\\b|bucha de reducao|registro|torneira|\\btoneira|caixa d.agua|valvula|sifao|sifonada|\\bralo\\b|tanque|\\bvaso\\b|bacia|mictorio|\\bcuba\\b|chuveiro|louca|lavoratorio|caixa acoplada|caixa de descarga|caixa seca|corpo caixa|tubo|tubos|cobre|uniao|niple|conector de pressao|conector bxb|conector bxr|conector espigao|cotovelo|\\bflange\\b|adaptador|cola adesiva|cola pvc|anel de vedacao|anel de borracha|aned?l|mangueira|kanaflex|cano|ralo|gre?lha|desague|abracadeira tipo u|abracadeira tipo d|abracadeira.*cunha|abracadeira gota|bucha de lat|juncao|cavalete|\\bconexao\\b|kit instalacao mictorio|divisoria 03|terminal de ventilacao|reservatorio|ligacao|engate|caixa sifonada|ralinho|filtro \"y\"|filtro y|solucao limpadora|solucao limp|caixa de inspecao|bomba|carcaca"],
-  ["Drywall e Gesso", "drywall|dywall|caixinha para|gesso|placa de gesso|placa gesso|placa cimenticia|fita telada|perfil.*4,2|z par dw|par dw|dw montante|canaleta f-?530|roda forro|banda acustica|regulador.*f-?530|forro gemi|fita tectape|tarucel|massa p/|massa para|smart massa|massa acrilica|perfilado perf|perfil.*19x38|fita perfurada"],
-  ["Porcelanato e Pisos", "porcelanato|pastilha|ceramica|granito|soleira|peitoril|rejunte|argamassa ac|argamassa assenta|argamassa colante|piso intertravado|meio[- ]fio|espacador|nivelador|cunha|disco.*porcelanato|disco.*ceramic|lixa diamantada|policorte porcelanato|revestimento|divisoria|junta de dilatacao|porcelana"],
-  ["Impermeabilização", "impermeabiliz|manta liquida|manta asfaltica|manta asf|emulsao asfaltica|primer|betufrio|sikal?nol|impertudo|camada separadora|vedacit|pu eco"],
-  ["Pintura", "aguarras|tinta|\\bselador\\b|selador acrilico|massa corrida|massa pva|massa plastica|\\brolo\\b|trincha|pincel|broxa|esmalte|\\blixa\\b|lixa de|lixa para|fita crepe|fita adesiva|fita dupla face|fita pvc|\\badesivo\\b|adesivo instant|\\bcola\\b|silicone|selante|mastique|desmoldante|durepoxi|epoxi adesivo|verniz|stain|textura|thinner|solvente|decap|removedor|pastilha.*tinta"],
-  ["Estrutura e Civil", "ferro c|tela |cimento|areia|brita|cal virgem|cal hidr|vergalhao|aco ca|\\bca50\\b|ca50 |tela soldada|tela de aco|tela eletrosoldada|\\bmalha\\b|bloco|clock|argila|manilha|cobogo|meio fio|graute|argamassa|aditivo|concreto|perfil u de 4|perfil.*enrijecido|cantoneira.*polegada|isopor|placa de isopor|telha|su001|su002|su003|su0|su1|fck|cimento|pó de pedra|po de pedra"],
-  ["Madeiras", "\\bmdf\\b|madeir|sarrafo|caibro|tabua|barrote|estronca|compensado|\\bpinus\\b|madeira|madeirit|peça de madeira|pe. de madeira"],
-  ["Metais, Serralheria e Ferragens", "trinco|perfil|cantoneira|chapa|barra chata|barra redonda|tubo redondo|tubo industrial|barra roscada|barra rosqueavel|barra rosq|\\bbarra\\b|metalon|bobina|bobininha|tirante|inox|metal|cantoneira|gonzo|fechadura|fecho concha|contra marco|contra-manco|contra-marco|dobradica|cadeado|corrente|talha|moit.o|roldana|rolamento|correia|cavalete|torno de bancada|mola|chumbador|pedestal"],
-  ["Máquinas e Equipamentos", "betoneira|martelete|esmerilhadeira|serra maquina|serra marmore|cortador de piso|bomba|gerador|compactador|maquina|guincho|grua|andaime|escada|carrinho|carro de m.o|furadeira|parafusadeira|serra circular|serra tico|pistola de fixacao|compressor|vibrador|elevador|plataforma|roçadeira|cortador|balde para minigrua|balde metalico|caixa termica|soprador|misturador|mandril|retroescavadeira|filtro de ar|masseira|motor|painel solar"],
-  ["Ferramentas", "linha|pe de cabra|soquete|chave|alicate|espatula|trena|nivel|prumo|martelo|marreta|serrote|serrinha|arco de serra|serra copo|broca|disco|lima|formao|talhadeira|colher|desempenadeira|regua|esquadro|escova|rebolo|lamina|estilete|finca|grampeador|suporte serra|jogo de|ferramenta|cortador de vidro|esmeril|\\bmacaco\\b|guia|sargento|pua|cossinet|alavanca|ancel|ancinho|enxada|cavadeira|\\bp[aá]\\b|pá |picareta|machado|peneira|ponteiro|paquimetro|torqu.s|torques|trado|p.de cabra|rebitador|soprador|bisturi|tesoura|lixa|cabo de enxada|cabo extensor|cabo p/|bomba|cortador|bits|brocas|pistola|furadeira|parafusadeira|desbaste|esmerilhadeira|martelete|serra|multimetro|lupa|lanterna|eletrodo|acetileno|solda|toca para soldador|mandril|riscadeira|diamante|calibrador|termometro|nivelador de piso"],
-  ["EPI e Segurança", "oculo|tela protecao|capacete|bota|oculos|.culos|mascara|respirador|protetor|cinto|\\bcone\\b|fita zebrada|luvas?\\b|\\bluva de|calca|camisa|colete|abafador|perneira|creme|protetor solar|primeiros socorros|bandeira|fita de sinaliza|placa de sinaliza|cavalete de sinaliza|capa de chuva|touca"],
-  ["Fixação e Consumíveis", "parafuso|paraf\\.|\\bbucha\\b|buxa|chumbador|arruela|arroela|aruela|\\bporca\\b|abracadeira|prego|arame|grampo|grampos|rebite|\\bfita\\b|lona|estopa|pano|corda|barbante|calco|amortecedor|bucha de nylon|espuma expansiva|garra|cinta|tarugo|terminar olhal|termostato|termo retratil|termo retr.til|calco|olhal|pino|cavilha|prego|fincapino|conjunto fixa"],
-  ["Limpeza, Copa e Escritório", "limpeza|limpador|limpa |sabao|sabonete|esponja|desincrustante|acido muriatico|cido muri|agua sanitaria|alcool|desinfet.|vassoura|rodo|rodo |lixeira|saco de lixo|copo|caf.|açucar|acucar|adoçante|adocante|garrafa t.rmica|garrafa termica|desengripante|wd 40|white lub|graxa|oleo|óleo|lubrificante|caneta|caderno|agenda|corretivo|marca texto|marcador|papel|prancheta|arquivo|perfurador|tesoura p/ escrit|pilha|mouse|notebook|teclado|grampeador de mesa|clips|fita adesiva de mesa|apontador|lapis|l.pis|r.gua|arm.rio|roupeiro|cadeira|mesa|arquivo morto|naftalina|balde|bombona|garrafa|pasta dox|pasta lubrificante|spray|ferrugem|solucao|limpa vidros|multiuso"],
-  ["Veículos e Peças", "saveiro|para-choque|paralama|lanterna traseira|grade |moldura do|veiculo|pneu|camera de ar|roda para carrinho|roda brim"],
-  ["Diversos", ".*"]
-];
-const CAT_REGEX = CAT_RULES.map(([c,p])=>[c,new RegExp(p)]);
-function normCat(s){
-  s = String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  return s.replace(/\s+/g," ").trim().toLowerCase();
-}
-function classifyCat(name){
-  const n = normCat(name);
-  for(const [c,re] of CAT_REGEX) if(re.test(n)) return c;
-  return "Diversos";
-}
-
-/* ---------- prateleira: vem do LOCAL ALMOXARIFADO (ex.: "PRATELEIRA C" -> "C") ---------- */
-function shelfOf(local){
-  let s = String(local||"").trim().toUpperCase();
-  if(!s) return "";
-  s = s.replace(/^PRATELEIRA\s*[-:.]?\s*/,"").trim();
-  return s;
-}
-function shelfLabel(p){ return p ? ("Prateleira " + p) : "Sem prateleira"; }
-
-/* ---------- cálculos ---------- */
-function compute(rows){
-  const R = rows.map(o=>{
-    const x = {...o, tipo:normTipo(o.tipo), qtd:Number(o.qtd)||0};
-    x.cat = (x.cat && String(x.cat).trim()) || classifyCat(x.material);
-    x.prat = shelfOf(x.local);
-    return x;
-  });
-  const ent = R.filter(r=>r.tipo==="ENTRADA");
-  const sai = R.filter(r=>r.tipo==="SAÍDA");
-  const sum = a => a.reduce((s,r)=>s+r.qtd,0);
-
-  const saldo = new Map();
-  R.forEach(r=>{
-    const k = normKey(r.material)+"|"+normKey(r.un||"un");
-    const cur = saldo.get(k) || {material:(r.material||"").trim(), un:(r.un||"un"), ent:0, sai:0};
-    if(r.tipo==="ENTRADA") cur.ent+=r.qtd; else if(r.tipo==="SAÍDA") cur.sai+=r.qtd;
-    saldo.set(k,cur);
-  });
-  const saldoArr = [...saldo.values()].map(x=>({...x, saldo:x.ent-x.sai}))
-                      .sort((a,b)=>b.saldo-a.saldo);
-
-  const group = (arr, keyFn) => {
-    const m = new Map();
-    arr.forEach(r=>{ const k=keyFn(r)||"—"; m.set(k,(m.get(k)||0)+r.qtd); });
-    return [...m.entries()].sort((a,b)=>b[1]-a[1]);
-  };
-
-  const porDia = new Map();
-  R.forEach(r=>{
-    if(!r.data) return;
-    const cur = porDia.get(r.data) || {e:0,s:0};
-    if(r.tipo==="ENTRADA") cur.e+=r.qtd; else if(r.tipo==="SAÍDA") cur.s+=r.qtd;
-    porDia.set(r.data,cur);
-  });
-  const dias = [...porDia.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
-
-  const pessoas = [...new Set(sai.map(r=>normKey(r.emp)).filter(Boolean))].length;
-  const pavs = [...new Set(sai.map(r=>normKey(r.pav)).filter(Boolean))];
-  const materiais = new Set(R.map(r=>normKey(r.material)));
-  const semResp = sai.filter(r=>!normKey(r.emp)).length;
-  const semPav  = sai.filter(r=>!normKey(r.pav)).length;
-  const qtdRuim = R.filter(r=>!(r.qtd>0)).length;
-  const datas = R.map(r=>r.data).filter(Boolean).sort();
-  const ultima = datas[datas.length-1] || "";
-  const diasSemMov = ultima ? Math.floor((Date.now()-new Date(ultima+"T12:00:00"))/86400000) : null;
-
-  const grafias = new Map();
-  R.forEach(r=>{
-    const base = normKey(r.material).replace(/[^A-Z0-9]/g,"");
-    if(!grafias.has(base)) grafias.set(base,new Set());
-    grafias.get(base).add((r.material||"").trim());
-  });
-  const variantes = [...grafias.values()].filter(s=>s.size>1).map(s=>[...s]);
-
-  const catMap = new Map();
-  R.forEach(r=>{
-    const cur = catMap.get(r.cat) || {cat:r.cat, materials:new Set(), qtd:0, lanc:0, byUn:new Map()};
-    cur.materials.add(normKey(r.material)+"|"+normKey(r.un||"un"));
-    const un = normKey(r.un||"un");
-    const dq = r.tipo==="ENTRADA" ? r.qtd : (r.tipo==="SAÍDA" ? -r.qtd : 0);
-    cur.qtd += dq;
-    if(dq) cur.byUn.set(un, (cur.byUn.get(un)||0) + dq);
-    cur.lanc++;
-    catMap.set(r.cat,cur);
-  });
-  const ra = c => { const i = CAT_ORDER.indexOf(c); return i<0 ? 99 : i; };
-  const porCat = [...catMap.values()]
-    .map(x=>({...x, itens:x.materials.size}))
-    .sort((a,b)=> ra(a.cat)-ra(b.cat) || b.itens-a.itens);
-
-  return {R, ent, sai, totEnt:sum(ent), totSai:sum(sai), porCat,
-          saldoArr, porDia:dias,           porPav:group(sai,r=>r.pav), porEmp:group(sai,r=>r.emp).filter(([k])=>k && k!=="—"),
-          porMat:group(R,r=>r.material), pessoas, pavs, nMateriais:materiais.size,
-          semResp, semPav, qtdRuim, ultima, diasSemMov, variantes,
-          comSaldo: saldoArr.filter(x=>x.saldo>0).length};
-}
-
-/* ---------- render ---------- */
-function kpi(cls,label,value,note,key){
-  const click = key ? ` role="button" tabindex="0" title="Clique para ver o detalhe" onclick="openDetModal('${key}')"` : "";
-  return `<div class="kpi ${cls||""}"${key?` data-kpi="${key}"`: ""}${click}><div class="label">${label}</div>
-          <div class="value">${value}</div>${note?`<div class="note">${note}</div>`:""}</div>`;
-}
+<div id="people-modal-overlay" class="modal-overlay" onclick="if(event.target===this)closePeopleModal()">
+  <div class="modal-card" style="max-width:520px" role="dialog" aria-modal="true">
+    <div class="modal-h" id="people-modal-hdr">
+      <div><h4 id="people-modal-title">—</h4><div class="mt2" id="people-modal-sub"></div></div>
+      <button class="modal-close" onclick="closePeopleModal()" aria-label="Fechar">&times;</button>
+    </div>
+    <div class="modal-b" id="people-modal-body"></div>
+  </div>
+</div>
 
 
-
-function render(d){
-  $("kpis").innerHTML = [
-    kpi("in","Entradas", fmt(d.totEnt), `${d.ent.length} lançamento(s) · total geral`,"entradas"),
-    kpi("out","Saídas", fmt(d.totSai), `${d.sai.length} lançamento(s) · total geral`,"saidas"),
-    kpi("","Estoque", fmt(d.totEnt-d.totSai), `${d.comSaldo} material(is) com saldo · total geral`,"saldo"),
-    kpi("","Materiais", d.nMateriais, "itens distintos na lista","materiais"),
-    kpi("","Pessoas que retiraram", d.pessoas, "responsáveis distintos","pessoas"),
-    kpi("","Pavimentos atendidos", d.pavs.length, d.pavs.join(", ") || "—","pavimentos"),
-    kpi(d.diasSemMov!==null && d.diasSemMov>7 ? "bad":"", "Último lançamento",
-        d.ultima?dtBR(d.ultima):"—", d.diasSemMov===null?"sem data":`${d.diasSemMov} dia(s) atrás`,"ultimo"),
-    kpi(d.semResp||d.semPav||d.qtdRuim ? "bad":"in","Pendências de registro",
-        (d.semResp+d.semPav+d.qtdRuim), `sem responsável: ${d.semResp} · sem pavimento: ${d.semPav} · qtd inválida: ${d.qtdRuim}`,"pendencias"),
-    `<div class="kpi" id="kpiHist" data-kpi="hist" role="button" tabindex="0" title="Clique para ver o detalhe" onclick="openDetModal('hist')"><div class="label">Dias no histórico</div>
-      <div class="value">—</div><div class="note">—</div></div>`
-  ].join("");
-
-  const cats = d.porCat || [];
-  const qtdTxt = x => {
-    const parts = [...(x.byUn||new Map()).entries()]
-      .filter(([,v])=>Math.abs(v)>0)
-      .sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))
-      .map(([u,v])=>`${fmt(Math.round(v*100)/100)} ${esc(u)}`);
-    return parts.length ? parts.join(" · ") : "sem quantidade lançada";
-  };
-  const totalItensCat = cats.reduce((s,x)=>s+(x.itens||0),0) || 1;
-  const totalQtdCat = cats.reduce((s,x)=>s+Math.max(0,x.qtd||0),0) || 1;
-  $("catKpis").innerHTML = cats.map(x=>{
-    const porQtd = metricSel === "qtd";
-    const base = porQtd ? Math.max(0,x.qtd||0) : (x.itens||0);
-    const pct = Math.round(base / (porQtd ? totalQtdCat : totalItensCat) * 100);
-    const valor = porQtd ? fmt(Math.round((x.qtd||0)*100)/100) : fmt(x.itens||0);
-    const nota = porQtd ? `${fmt(x.itens||0)} item(ns) distinto(s)` : `qtd: ${qtdTxt(x)}`;
-    return `<div class="catkpi" data-cat="${esc(x.cat)}">`+
-      `<div class="catname">${esc(x.cat)}</div><div class="catval">${valor}</div>`+
-      `<div class="catnote">${nota}</div>`+
-      `<div class="catbar"><div class="fill" style="width:${pct}%"></div></div>`+
-      `<div class="catpct">${pct}% do ${porQtd ? "total em quantidade" : "total de itens"}</div></div>`;
-  }).join("") || `<div class="empty">sem dados</div>`;
-  const infoEl = $("catInfo");
-  if(infoEl){
-    const nRows = (d.R||[]).length;
-    infoEl.textContent = (shelfSel !== null ? shelfLabel(shelfSel) : "Todas as prateleiras") + " · "
-      + fmt(nRows) + " lançamento(s) · " + cats.length + " categoria(s) · "
-      + (metricSel === "qtd" ? "valores em quantidade lançada" : "valores em itens distintos");
-  }
-
-  /* gráfico por dia */
-  const maxE = Math.max(1, ...d.porDia.map(x=>x[1].e));
-  const maxS = Math.max(1, ...d.porDia.map(x=>x[1].s));
-  const maxB = Math.max(maxE,maxS);
-  /* gráfico de pontos (scatter) por dia */
-  const svgD = $("chartDay");
-  const W=620,H=230,L=46,R=12,T=16,B=30;
-  if(!d.porDia.length){ svgD.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#94a3b8" font-size="12">sem dados</text>`; }
-  else {
-    const n=d.porDia.length;
-    const maxB = Math.max(1, ...d.porDia.map(x=>Math.max(x[1].e,x[1].s)));
-    const px = i => n===1 ? (L+W-R)/2 : L + (i*(W-L-R))/(n-1);
-    const py = v => H-B - (v/maxB)*(H-B-T);
-    let out="";
-    for(let g=0; g<=4; g++){
-      const v=maxB*g/4, y=py(v);
-      out += `<line class="grid" x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}"></line>`
-           + `<text x="${L-6}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmt(Math.round(v*10)/10)}</text>`;
-    }
-    out += `<line class="axis" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"></line>`;
-    /* linha conectando pontos de entrada */
-    const ptsE = d.porDia.map(([dia,v],i)=>`${px(i).toFixed(1)},${py(v.e).toFixed(1)}`).join(" ");
-    const ptsS = d.porDia.map(([dia,v],i)=>`${px(i).toFixed(1)},${py(v.s).toFixed(1)}`).join(" ");
-    out += `<polyline points="${ptsE}" fill="none" stroke="#10b981" stroke-width="1.6" stroke-linejoin="round" opacity=".55"></polyline>`;
-    out += `<polyline points="${ptsS}" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linejoin="round" opacity=".55"></polyline>`;
-    d.porDia.forEach(([dia,v],i)=>{
-      const x=px(i), ye=py(v.e), ys=py(v.s);
-      out += `<circle cx="${x.toFixed(1)}" cy="${ye.toFixed(1)}" r="5" fill="#10b981" stroke="#fff" stroke-width="1.5"><title>entradas ${fmt(v.e)}</title></circle>`;
-      out += `<circle cx="${x.toFixed(1)}" cy="${ys.toFixed(1)}" r="5" fill="#f43f5e" stroke="#fff" stroke-width="1.5"><title>saídas ${fmt(v.s)}</title></circle>`;
-      out += `<text x="${x.toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="9">${dia.slice(5).replace("-","/")}</text>`;
-    });
-    svgD.innerHTML = out;
-  }
-
-  const barChart = (el, arr, color) => {
-    const max = Math.max(1, ...arr.map(x=>x[1]));
-    el.innerHTML = arr.slice(0,12).map(([name,n])=>{
-      const w = Math.round(n/max*100);
-      return `<div class="bar"><div class="name" title="${esc(name)}">${esc(name||"—")}</div>
-        <div class="track"><div class="fill" style="width:${w}%;background:${color}"></div></div>
-        <div class="n">${fmt(Math.round(n*100)/100)}</div></div>`;
-    }).join("") || `<div class="empty">sem dados</div>`;
-  };
-  barChart($("chartPav"), d.porPav, "var(--out)");
-  barChart($("chartEmp"), d.porEmp, "var(--accent)");
-  barChart($("chartMat"), d.porMat, "var(--in)");
-
-  /* saldo */
-  $("tblSaldo").innerHTML = d.saldoArr.map(x=>`<tr>
-    <td>${esc(x.material)}</td><td>${esc(x.un)}</td>
-    <td class="num" style="color:#34d399">${fmt(x.ent)}</td><td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
-    <td class="num" style="color:${x.saldo>0?'#34d399':(x.saldo<0?'#fb7185':'var(--tx2)')};font-weight:600">${fmt(x.saldo)}</td></tr>`).join("")
-    || `<tr><td colspan="5" class="empty">sem dados</td></tr>`;
-
-  /* alertas */
-  const al = [];
-  if(d.semResp) al.push(`${d.semResp} saída(s) sem responsável.`);
-  if(d.semPav) al.push(`${d.semPav} saída(s) sem pavimento.`);
-  if(d.qtdRuim) al.push(`${d.qtdRuim} lançamento(s) com quantidade vazia ou zero.`);
-  d.variantes.slice(0,4).forEach(v=>al.push(`Mesmo material com grafias diferentes: ${v.map(x=>`“${esc(x)}”`).join(" × ")}.`));
-  if(d.diasSemMov!==null && d.diasSemMov>7) al.push(`Sem lançamento há ${d.diasSemMov} dias.`);
-  const neg = d.saldoArr.filter(x=>x.saldo<0);
-  neg.forEach(x=>al.push(`Saldo negativo em “${esc(x.material)}” (${fmt(x.saldo)} ${esc(x.un)}) — saída maior que a entrada.`));
-  $("alerts").innerHTML = al.length
-    ? al.map(t=>`<li><i></i><span>${t}</span></li>`).join("")
-    : `<li class="ok"><i></i><span>Planilha em ordem: toda saída tem responsável e pavimento.</span></li>`;
-
-  window.__rows = d.R.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
-  window.__data = d;
-  renderMov();
-  renderHist(window.__allData || d);
-}
-
-function renderMov(){
-  const q = normKey($("q").value);
-  const rows = (window.__rows||[]).filter(r=>!q || [r.material,r.cat,r.emp,r.pav,r.local,r.obs,r.data].map(normKey).join(" ").includes(q));
-  $("tblMov").innerHTML = rows.slice(0,200).map(r=>`<tr>
-    <td>${dtBR(r.data)}</td><td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
-    <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-    <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td><td>${esc(r.obs)}</td></tr>`).join("")
-    || `<tr><td colspan="9" class="empty">nenhum lançamento</td></tr>`;
-}
-
-/* ---------- modal de categoria ---------- */
-function openCatModal(cat){
-  const d = window.__data; if(!d) return;
-  const rows = d.R.filter(r=>r.cat===cat);
-  const groups = new Map();
-  rows.forEach(r=>{
-    const k = normKey(r.material)+"|"+normKey(r.un||"un");
-    const cur = groups.get(k) || {material:r.material, un:r.un||"un", ent:0, sai:0, local:r.local};
-    if(r.tipo==="ENTRADA") cur.ent+=r.qtd; else if(r.tipo==="SAÍDA") cur.sai+=r.qtd;
-    if(!cur.local && r.local) cur.local = r.local;
-    groups.set(k,cur);
-  });
-  const arr = [...groups.values()].sort((a,b)=>(b.ent-b.sai)-(a.ent-a.sai));
-  $("catModalTitle").textContent = cat + " — " + arr.length + " item(ns) distinto(s)" + (shelfSel !== null ? " · " + shelfLabel(shelfSel) : "");
-  const byUn = new Map();
-  arr.forEach(x=>{ const un = normKey(x.un||"un"); byUn.set(un,(byUn.get(un)||0)+(x.ent-x.sai)); });
-  const qtxt = [...byUn.entries()].filter(([,v])=>Math.abs(v)>0).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))
-    .map(([u,v])=>`${fmt(Math.round(v*100)/100)} ${u}`).join(" · ");
-  $("catModalInfo").textContent = rows.length + " lançamento(s) · " + arr.length + " material(is) distinto(s)" + (qtxt ? " · qtd: " + qtxt : " · sem quantidade lançada");
-  $("catModalTbl").innerHTML = arr.map(x=>`<tr>
-    <td>${esc(x.material)}</td><td>${esc(x.un)}</td>
-    <td class="num" style="color:#34d399">${fmt(x.ent)}</td><td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
-    <td class="num" style="color:${(x.ent-x.sai)>0?'#34d399':((x.ent-x.sai)<0?'#fb7185':'var(--tx2)')};font-weight:600">${fmt(x.ent-x.sai)}</td>
-    <td>${esc(x.local)}</td></tr>`).join("")
-    || `<tr><td colspan="6" class="empty">sem itens</td></tr>`;
-  $("catModal").style.display = "flex";
-}
-function closeCatModal(){ $("catModal").style.display = "none"; }
-
-/* ---------- modal de detalhe dos KPIs ---------- */
-function saldoDe(arr){
-  const m = new Map();
-  arr.forEach(r=>{
-    const k = normKey(r.material)+"|"+normKey(r.un||"un");
-    const cur = m.get(k) || {material:r.material, un:r.un||"un", ent:0, sai:0};
-    if(r.tipo==="ENTRADA") cur.ent+=r.qtd; else if(r.tipo==="SAÍDA") cur.sai+=r.qtd;
-    m.set(k,cur);
-  });
-  return [...m.values()].sort((a,b)=>(b.ent-b.sai)-(a.ent-a.sai));
-}
-function openDetModal(kind){
-  const d = window.__data || window.__allData; if(!d) return;
-  const rows = d.R || [];
-  const iso = ($("dayPick") && $("dayPick").value) || diaPadrao();
-  const byDate = arr => arr.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
-  const movHead = `<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Pessoa / empresa</th><th>Pavimento</th><th>Local</th></tr>`;
-  const movBody = arr => byDate(arr).map(r=>`<tr>
-    <td>${dtBR(r.data)}</td><td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
-    <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-    <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td></tr>`).join("")
-    || `<tr><td colspan="8" class="empty">nenhum lançamento</td></tr>`;
-  const saldoTable = (arr, lastLabel) => {
-    const head = `<tr><th>Material</th><th>Un.</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">${lastLabel}</th></tr>`;
-    const body = arr.map(x=>`<tr><td>${esc(x.material)}</td><td>${esc(x.un)}</td>
-      <td class="num" style="color:#34d399">${fmt(x.ent)}</td>
-      <td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
-      <td class="num" style="font-weight:600">${fmt(x.ent-x.sai)}</td></tr>`).join("")
-      || `<tr><td colspan="5" class="empty">sem dados</td></tr>`;
-    return {head, body};
-  };
-  let title="", info="", head="", body="";
-  if(kind==="entradas"){
-    title="Entradas";
-    info=`${d.ent.length} lançamento(s) · total ${fmt(d.totEnt)}`;
-    head=movHead; body=movBody(d.ent);
-  } else if(kind==="saidas"){
-    title="Saídas";
-    info=`${d.sai.length} saída(s) · total ${fmt(d.totSai)}`;
-    head=movHead; body=movBody(d.sai);
-  } else if(kind==="saldo"){
-    title="Estoque";
-    info=`${d.comSaldo} material(is) com saldo · ${d.saldoArr.length} material(is) no total`;
-    const t = saldoTable(d.saldoArr, "Saldo"); head=t.head; body=t.body;
-  } else if(kind==="materiais"){
-    const arr = saldoDe(rows);
-    title="Materiais";
-    info=`${arr.length} material(is) distinto(s) na lista`;
-    const t = saldoTable(arr, "Saldo"); head=t.head; body=t.body;
-  } else if(kind==="pessoas"){
-    const m = new Map();
-    d.sai.forEach(r=>{
-      const k = normKey(r.emp); if(!k) return;
-      const cur = m.get(k) || {nome:r.emp, n:0, qtd:0, mats:new Set()};
-      cur.n++; cur.qtd+=r.qtd; cur.mats.add(normKey(r.material)); m.set(k,cur);
-    });
-    const arr = [...m.values()].sort((a,b)=>b.qtd-a.qtd);
-    title="Pessoas que retiraram";
-    info=`${arr.length} responsável(is) distinto(s) nas saídas`;
-    head=`<tr><th>Pessoa / empresa</th><th class="num">Saídas</th><th class="num">Qtd lançada</th><th class="num">Itens distintos</th></tr>`;
-    body=arr.map(x=>`<tr><td>${esc(x.nome)}</td><td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.qtd)}</td><td class="num">${fmt(x.mats.size)}</td></tr>`).join("")
-      || `<tr><td colspan="4" class="empty">sem saídas com responsável</td></tr>`;
-  } else if(kind==="pavimentos"){
-    const m = new Map();
-    d.sai.forEach(r=>{
-      const k = normKey(r.pav); if(!k) return;
-      const cur = m.get(k) || {pav:r.pav, n:0, qtd:0, pes:new Set()};
-      cur.n++; cur.qtd+=r.qtd; if(normKey(r.emp)) cur.pes.add(normKey(r.emp)); m.set(k,cur);
-    });
-    const arr = [...m.values()].sort((a,b)=>b.qtd-a.qtd);
-    title="Pavimentos atendidos";
-    info=`${arr.length} pavimento(s) com saída`;
-    head=`<tr><th>Pavimento</th><th class="num">Saídas</th><th class="num">Qtd lançada</th><th class="num">Pessoas distintas</th></tr>`;
-    body=arr.map(x=>`<tr><td>${esc(x.pav)}</td><td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.qtd)}</td><td class="num">${fmt(x.pes.size)}</td></tr>`).join("")
-      || `<tr><td colspan="4" class="empty">sem saídas com pavimento</td></tr>`;
-  } else if(kind==="ultimo"){
-    const arr = rows.filter(r=>r.data===d.ultima);
-    title="Último lançamento";
-    info=d.ultima ? `${dtBR(d.ultima)}${d.diasSemMov===null?"":` · ${d.diasSemMov} dia(s) atrás`} · ${arr.length} lançamento(s)` : "sem data";
-    head=movHead; body=movBody(arr);
-  } else if(kind==="pendencias"){
-    const probs = r => {
-      const p=[];
-      if(r.tipo==="SAÍDA" && !normKey(r.emp)) p.push("sem responsável");
-      if(r.tipo==="SAÍDA" && !normKey(r.pav)) p.push("sem pavimento");
-      if(!(r.qtd>0)) p.push("qtd inválida");
-      return p;
-    };
-    const arr = rows.filter(r=>probs(r).length);
-    title="Pendências de registro";
-    info=`sem responsável: ${d.semResp} · sem pavimento: ${d.semPav} · qtd inválida: ${d.qtdRuim}`;
-    head=`<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Problema</th><th>Pessoa</th><th>Pavimento</th></tr>`;
-    body=byDate(arr).map(r=>`<tr><td>${dtBR(r.data)}</td>
-      <td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
-      <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-      <td>${esc(probs(r).join(", "))}</td><td>${esc(r.emp)}</td><td>${esc(r.pav)}</td></tr>`).join("")
-      || `<tr><td colspan="8" class="empty">nenhuma pendência</td></tr>`;
-  } else if(kind==="hist"){
-    const h = loadHist();
-    const dias = Object.keys(h.days).sort().reverse();
-    title="Dias no histórico";
-    info=dias.length ? `${dias.length} dia(s) gravado(s) neste PC` : "Nada gravado ainda";
-    head=`<tr><th>Dia</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Saldo do dia</th><th class="num">Acum. entradas</th><th class="num">Acum. saídas</th><th class="num">Acum. saldo</th></tr>`;
-    body=dias.map(dia=>{
-      const x=h.days[dia], saldo=(x.entAcum||0)-(x.saiAcum||0);
-      return `<tr><td>${dtBR(dia)}</td><td class="num">${fmt(x.ent||0)}</td><td class="num">${fmt(x.sai||0)}</td>
-        <td class="num">${fmt((x.ent||0)-(x.sai||0))}</td><td class="num">${fmt(x.entAcum||0)}</td>
-        <td class="num">${fmt(x.saiAcum||0)}</td><td class="num">${fmt(saldo)}</td></tr>`;
-    }).join("") || `<tr><td colspan="7" class="empty">O histórico começa quando o painel abre com a planilha.</td></tr>`;
-  } else return;
-  $("detModalTitle").textContent = title;
-  $("detModalInfo").textContent = info;
-  $("detModalHead").innerHTML = head;
-  $("detModalTbl").innerHTML = body;
-  $("detModal").style.display = "flex";
-}
-function closeDetModal(){ $("detModal").style.display = "none"; }
-
-/* ---------- histórico persistente ---------- */
-const HIST_KEY = "hges_almox_hist_v1";
-
-function loadHist(){ try{ const h=JSON.parse(localStorage.getItem(HIST_KEY)); if(h&&h.days) return h; }catch(e){} return {days:{},updated:null}; }
-function saveHist(h){ try{ localStorage.setItem(HIST_KEY,JSON.stringify(h)); return true; }catch(e){ return false; } }
-function recalcHist(h){
-  let ea=0, sa=0;
-  Object.keys(h.days).sort().forEach(d=>{ ea += h.days[d].ent||0; sa += h.days[d].sai||0; h.days[d].entAcum=ea; h.days[d].saiAcum=sa; });
-  h.updated = new Date().toISOString();
-}
-function mergeHist(porDia){
-  const h = loadHist();
-  (porDia||[]).forEach(([dia,v])=>{
-    const cur = h.days[dia];
-    if(cur && cur.manual) return;
-    h.days[dia] = {ent:v.e, sai:v.s};
-  });
-  recalcHist(h); saveHist(h); return h;
-}
-function renderHist(d){
-  const h = mergeHist(d.porDia);
-  const dias = Object.keys(h.days).sort().reverse();
-  $("tblHist").innerHTML = dias.length ? dias.map(dia=>{
-    const x=h.days[dia], saldo=(x.entAcum||0)-(x.saiAcum||0);
-    return `<tr><td>${dtBR(dia)}${x.manual?'<span class="day-flag">fechado</span>':''}</td>
-      <td class="num">${fmt(x.ent||0)}</td><td class="num">${fmt(x.sai||0)}</td>
-      <td class="num">${fmt((x.ent||0)-(x.sai||0))}</td>
-      <td class="num">${fmt(x.entAcum||0)}</td><td class="num">${fmt(x.saiAcum||0)}</td>
-      <td class="num" style="color:${saldo>0?'#34d399':(saldo<0?'#fb7185':'var(--tx2)')}">${fmt(saldo)}</td></tr>`;
-  }).join("") : `<tr><td colspan="7" class="empty">O histórico começa quando o painel abre com a planilha.</td></tr>`;
-
-  const totalSaldo = dias.length ? (h.days[dias[0]].entAcum||0)-(h.days[dias[0]].saiAcum||0) : 0;
-  $("histInfo").textContent = dias.length
-    ? `${dias.length} dia(s) no histórico · saldo acumulado até ${dtBR(dias[0])}: ${fmt(totalSaldo)} · gravado ${h.updated?new Date(h.updated).toLocaleString("pt-BR"):"—"}`
-    : "Nada gravado ainda — abra o painel com a planilha para começar o histórico.";
-
-  const kh=$("kpiHist");
-  if(kh){ kh.querySelector(".value").textContent = dias.length; kh.querySelector(".note").textContent = dias.length ? `saldo acumulado ${fmt(totalSaldo)}` : "aguardando o 1º dia"; }
-  drawAcum(dias.slice().reverse().map(dia=>({...h.days[dia], dia})));
-}
-function serieAcum(series){
-  if(series.length <= 45) return series;
-  const porMes = new Map();
-  series.forEach(x=>porMes.set(x.dia.slice(0,7), x));
-  return [...porMes.values()];
-}
-function drawAcum(all){
-  const svg=$("chartAcum"), W=620, H=190, L=46, R=9, T=12, B=22;
-  const series = serieAcum(all);
-  if(!series.length){ svg.innerHTML=""; return; }
-  const maxV = Math.max(1, ...series.map(x=>Math.max(x.entAcum||0, x.saiAcum||0)));
-  const n = series.length;
-  const px = i => n===1 ? (L+W-R)/2 : L + (i*(W-L-R))/(n-1);
-  const py = v => H-B - (v/maxV)*(H-B-T);
-  let out="";
-  for(let g=0; g<=4; g++){
-    const v = maxV*g/4, y = py(v);
-    out += `<line class="grid" x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}"></line>`
-         + `<text x="${L-6}" y="${(y+3).toFixed(1)}" text-anchor="end">${fmt(Math.round(v*10)/10)}</text>`;
-  }
-  out += `<line class="axis" x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}"></line>`;
-  const line=(key,color)=>{
-    const pts = series.map((x,i)=>`${px(i).toFixed(1)},${py(x[key]||0).toFixed(1)}`).join(" ");
-    return `<polygon points="${L},${H-B} ${pts} ${px(n-1).toFixed(1)},${H-B}" fill="${color}" opacity=".10"></polygon>`
-         + `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round"></polyline>`;
-  };
-  out += line("entAcum","#10b981") + line("saiAcum","#f43f5e");
-  out += `<text x="${L}" y="${H-6}">${dtBR(series[0].dia)}</text>`;
-  if(n>1) out += `<text x="${W-R}" y="${H-6}" text-anchor="end">${dtBR(series[n-1].dia)}</text>`;
-  svg.innerHTML = out;
-}
-
-/* ---------- dias com movimento ---------- */
-function diasComMovimento(){
-  return [...new Set((window.__allRowsSorted||window.__rows||[]).map(r=>r.data).filter(Boolean))].sort();
-}
-function shiftDay(step){
-  const dias = diasComMovimento();
-  if(!dias.length) return;
-  const cur = $("dayPick").value;
-  let alvo;
-  if(step < 0){ const antes = cur ? dias.filter(d=>d < cur) : dias; alvo = antes.length ? antes[antes.length-1] : dias[0]; }
-  else { const depois = cur ? dias.filter(d=>d > cur) : dias; alvo = depois.length ? depois[0] : dias[dias.length-1]; }
-  $("dayPick").value = alvo;
-  buildDaySheet();
-}
-function updateNavState(){
-  const dias = diasComMovimento();
-  const cur = $("dayPick").value;
-  $("dayPrev").disabled = !dias.length || !dias.some(d=>d < cur);
-  $("dayNext").disabled = !dias.length || !dias.some(d=>d > cur);
-}
-function diaPadrao(){
-  const dias = diasComMovimento();
-  const hoje = hojeISO();
-  if(dias.includes(hoje)) return hoje;
-  const antes = dias.filter(d=>d <= hoje);
-  return antes.length ? antes[antes.length-1] : (dias.length ? dias[dias.length-1] : hoje);
-}
-
-/* ---------- folha do dia ---------- */
-function buildDaySheet(){
-  const iso = $("dayPick").value || diaPadrao();
-  if(!$("dayPick").value) $("dayPick").value = iso;
-  const rows = (window.__allRowsSorted || window.__rows || []).filter(r=>r.data===iso);
-  const d = window.__allData || window.__data;
-  const entDia = rows.filter(r=>r.tipo==="ENTRADA").reduce((s,r)=>s+r.qtd,0);
-  const saiDia = rows.filter(r=>r.tipo==="SAÍDA").reduce((s,r)=>s+r.qtd,0);
-  const acEnt = d ? (d.porDia||[]).filter(x=>x[0]<=iso).reduce((s,x)=>s+x[1].e,0) : 0;
-  const acSai = d ? (d.porDia||[]).filter(x=>x[0]<=iso).reduce((s,x)=>s+x[1].s,0) : 0;
-
-  let html = `<div class="sheet-head">
-    <div><h2>Almoxarifado EANC · Movimentação do dia</h2>
-      <div style="font-size:10px;color:#333;margin-top:2px">folha de lançamentos do dia</div></div>
-    <div class="right"><div style="font-size:12px;font-weight:700">${dtBR(iso)}</div>
-      <div>${diaSemana(iso)}</div></div></div>`;
-
-  html += `<div class="sheet-sub">Lançamentos registrados na planilha LISTA para este dia.</div>`;
-
-  html += `<div class="tot">
-    <div><span>Entradas</span><b>${fmt(entDia)}</b></div>
-    <div><span>Saídas</span><b>${fmt(saiDia)}</b></div>
-    <div><span>Saldo do dia</span><b>${fmt(entDia-saiDia)}</b></div>
-    <div><span>Acumulado até o dia</span><b>${fmt(acEnt)} / ${fmt(acSai)}</b></div>
-  </div>`;
-
-  if(!rows.length){
-    html += `<div class="none">Nenhum lançamento em ${dtBR(iso)}.</div>`;
-  } else {
-    html += `<table><thead><tr>
-      <th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th>
-      <th>Pessoa / empresa</th><th>Pavimento</th><th>Local</th><th>Obs.</th></tr></thead><tbody>`;
-    rows.forEach(r=>{
-      html += `<tr><td>${r.tipo==="ENTRADA"?"ENTRADA":"SAÍDA"}</td>
-        <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-        <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td><td>${esc(r.obs)}</td></tr>`;
-    });
-    html += `</tbody><tfoot><tr><td colspan="8">Total: ${fmt(rows.length)} lançamento(s) · entradas ${fmt(entDia)} · saídas ${fmt(saiDia)}</td></tr></tfoot></table>`;
-  }
-
-  html += `<div class="stamp">Emitido em ${new Date().toLocaleString("pt-BR")} · fonte: planilha LISTA (Google Sheets)</div>`;
-  $("printDay").innerHTML = html;
-
-  const info = $("dayInfo");
-  if(rows.length){
-    info.innerHTML = `<b>${dtBR(iso)} (${diaSemana(iso)})</b> · ${fmt(rows.length)} lançamento(s)`
-      + ` · entradas <b>${fmt(entDia)}</b> · saídas <b>${fmt(saiDia)}</b>`
-      + ` · saldo do dia <b>${fmt(entDia-saiDia)}</b>`
-      + ` · acumulado até o dia: entradas <b>${fmt(acEnt)}</b> / saídas <b>${fmt(acSai)}</b>`
-      + `<br><span style="color:var(--tx3)">dias com lançamento na planilha: ${diasComMovimento().length}`
-      + (diasComMovimento().length===1 ? ` (${dtBR(diasComMovimento()[0])})` : ` (de ${dtBR(diasComMovimento()[0])} a ${dtBR(diasComMovimento().slice(-1)[0])})`)
-      + ` — as setas andam só entre eles</span>`;
-  } else {
-    info.innerHTML = `<b>${dtBR(iso)} (${diaSemana(iso)})</b> · nenhum lançamento neste dia`
-      + ` · acumulado até o dia: entradas <b>${fmt(acEnt)}</b> / saídas <b>${fmt(acSai)}</b>`
-      + `<br><span style="color:var(--tx3)">dias com lançamento na planilha: ${diasComMovimento().length}`
-      + (diasComMovimento().length===1 ? ` (${dtBR(diasComMovimento()[0])})` : ` (de ${dtBR(diasComMovimento()[0])} a ${dtBR(diasComMovimento().slice(-1)[0])})`)
-      + ` — as setas andam só entre eles</span>`;
-  }
-  updateNavState();
-  return iso;
-}
-
-/* ---------- filtro por prateleira ---------- */
-let shelfSel = null, metricSel = "itens";
-function fillShelfOptions(rows){
-  const set = new Set((rows||[]).map(r=>shelfOf(r.local)));
-  const opts = [...set].sort((a,b)=>{
-    if(a==="" && b!=="") return 1;
-    if(b==="" && a!=="") return -1;
-    return a.localeCompare(b,"pt-BR");
-  });
-  const cur = shelfSel === null ? "" : (shelfSel === "" ? "__sem__" : shelfSel);
-  const sel = $("fShelf");
-  sel.innerHTML = `<option value="">Todas as prateleiras (${(rows||[]).length})</option>` + opts.map(p=>{
-    const n = (rows||[]).filter(r=>shelfOf(r.local)===p).length;
-    return `<option value="${p==="" ? "__sem__" : esc(p)}">${esc(shelfLabel(p))} (${n})</option>`;
-  }).join("");
-  sel.value = opts.some(p=>cur === (p==="" ? "__sem__" : p)) ? cur : "";
-  if(sel.value !== cur) shelfSel = null;
-}
-function applyShelf(){
-  const rows = window.__allRows || [];
-  const sel = $("fShelf");
-  const v = sel ? sel.value : "";
-  shelfSel = v === "" ? null : (v === "__sem__" ? "" : v);
-  const filtered = shelfSel === null ? rows : rows.filter(r=>shelfOf(r.local) === shelfSel);
-  render(compute(filtered));
-}
-
-/* ---------- orquestração ---------- */
-let started=false;
-async function refresh(){
-  $("status").textContent = "atualizando…";
-  try{
-    const rows = await loadSheet();
-    window.__allRows = rows;
-    window.__allData = compute(rows);
-    window.__allRowsSorted = window.__allData.R.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
-    fillShelfOptions(rows);
-    applyShelf();
-    $("dot").className = "dot";
-    $("status").textContent = "online · " + new Date().toLocaleTimeString("pt-BR");
-    $("origin").textContent = "Planilha (Google Sheets) · " + rows.length + " lançamento(s) · atualizado " + new Date().toLocaleTimeString("pt-BR");
-  }catch(e){
-    if(!started){
-      $("origin").textContent = "Sem conexão com a planilha — exibindo a última leitura salva (snapshot).";
-    }
-    $("dot").className = "dot off";
-    $("status").textContent = "offline · " + new Date().toLocaleTimeString("pt-BR");
-  }
-  if(!$("dayPick").value) $("dayPick").value = diaPadrao();
-  buildDaySheet();
-  started = true;
-}
-
-$("btnRefresh").addEventListener("click", refresh);
-$("btnPrint").addEventListener("click", ()=>{ buildDaySheet(); window.print(); });
-window.addEventListener("beforeprint", ()=>{ if(!$("printDay").innerHTML.trim()) buildDaySheet(); });
-$("dayPick").addEventListener("change", buildDaySheet);
-$("dayPrev").addEventListener("click", ()=>shiftDay(-1));
-$("dayNext").addEventListener("click", ()=>shiftDay(1));
-$("dayToday").addEventListener("click", ()=>{ $("dayPick").value = diaPadrao(); buildDaySheet(); $("dayPick").blur(); });
-$("q").addEventListener("input", renderMov);
-$("fShelf").addEventListener("change", applyShelf);
-$("fMetric").addEventListener("change", ()=>{ metricSel = $("fMetric").value; if(window.__data) render(window.__data); });
-$("kpis").addEventListener("click", e=>{
-  const card = e.target.closest("[data-kpi]");
-  if(card) openDetModal(card.dataset.kpi);
-});
-$("kpis").addEventListener("keydown", e=>{
-  if(e.key!=="Enter" && e.key!==" ") return;
-  const card = e.target.closest("[data-kpi]");
-  if(!card) return;
-  e.preventDefault(); openDetModal(card.dataset.kpi);
-});
-$("detModalClose").addEventListener("click", closeDetModal);
-$("detModal").addEventListener("click", e=>{ if(e.target.id==="detModal") closeDetModal(); });
-$("catModalClose").addEventListener("click", closeCatModal);
-$("catModal").addEventListener("click", e=>{ if(e.target.id==="catModal") closeCatModal(); });
-$("catKpis").addEventListener("click", e=>{
-  const card = e.target.closest(".catkpi");
-  if(card && card.dataset.cat) openCatModal(card.dataset.cat);
-});
-
-/* fechar o dia de hoje manualmente */
-$("btnClose").addEventListener("click", ()=>{
-  const d = window.__data; if(!d) return;
-  const hoje = hojeISO();
-  const achou = (d.porDia||[]).find(([dia])=>dia===hoje);
-  if(!achou){ alert("Não há movimentação lançada na planilha com a data de hoje ("+dtBR(hoje)+")."); return; }
-  const h = loadHist();
-  h.days[hoje] = {ent:achou[1].e, sai:achou[1].s, manual:true};
-  recalcHist(h); saveHist(h); renderHist(d);
-});
-
-/* exportar histórico */
-$("btnCsv").addEventListener("click", ()=>{
-  const h = loadHist();
-  const dias = Object.keys(h.days).sort();
-  if(!dias.length){ alert("Histórico vazio."); return; }
-  const linhas = ["Data;Entradas do dia;Saidas do dia;Saldo do dia;Entradas acumuladas;Saidas acumuladas;Saldo acumulado;Fechamento manual"]
-    .concat(dias.map(dia=>{
-      const x=h.days[dia];
-      return [dtBR(dia), x.ent||0, x.sai||0, (x.ent||0)-(x.sai||0),
-              x.entAcum||0, x.saiAcum||0, (x.entAcum||0)-(x.saiAcum||0), x.manual?"SIM":"nao"].join(";");
-    }));
-  const blob = new Blob(["\ufeff"+linhas.join("\n")], {type:"text/csv;charset=utf-8"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "historico-almoxarifado-eanc.csv";
-  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
-});
-
-$("btnClear").addEventListener("click", ()=>{
-  if(!confirm("Apagar todo o histórico salvo neste PC?")) return;
-  localStorage.removeItem(HIST_KEY);
-  if(window.__data) renderHist(window.__data);
-});
-
-refresh();
-setInterval(()=>{ if(!document.hidden) refresh(); }, AUTO_MS);
-</script>
+<script src="code16.js?v=53"></script>
 </body>
 </html>
+
