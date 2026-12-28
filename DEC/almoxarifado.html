@@ -374,139 +374,6 @@
   .daychart .bar span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--tx);white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
   .daychart .daylbl{font-size:11px;color:var(--tx2);text-align:center;white-space:nowrap;font-weight:600;margin-top:4px}
 
-  /* ── resumo executivo ── */
-  .exec-summary{
-    display:grid;gap:12px;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    margin-bottom:22px;
-  }
-  .exec-card{
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:18px 20px;box-shadow:var(--shadow);display:flex;gap:14px;align-items:flex-start;
-  }
-  .exec-icon{
-    width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;
-    font-size:18px;flex-shrink:0;
-  }
-  .exec-icon.green{background:var(--in-lt)}
-  .exec-icon.red{background:var(--out-lt)}
-  .exec-icon.blue{background:var(--accent-lt)}
-  .exec-icon.yellow{background:var(--warn-lt)}
-  .exec-icon.gray{background:var(--bg2)}
-  .exec-body{}
-  .exec-label{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);font-weight:700}
-  .exec-value{font-size:22px;font-weight:800;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums;color:var(--tx)}
-  .exec-note{font-size:11.5px;color:var(--tx2);margin-top:4px;line-height:1.4}
-  .exec-trend{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-top:5px}
-  .exec-trend.up{background:var(--in-lt);color:var(--in)}
-  .exec-trend.down{background:var(--out-lt);color:var(--out)}
-  .exec-trend.neutral{background:var(--bg2);color:var(--tx2)}
-
-  /* ── insights row ── */
-  .insights-row{
-    display:grid;gap:12px;
-    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-    margin-bottom:22px;
-  }
-  .insight{
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;
-  }
-  .insight::before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
-  .insight.ok::before{background:linear-gradient(90deg,var(--in),#34d399)}
-  .insight.warn::before{background:linear-gradient(90deg,var(--warn),#fbbf24)}
-  .insight.crit::before{background:linear-gradient(90deg,var(--bad),#f87171)}
-  .insight.info::before{background:linear-gradient(90deg,var(--accent),var(--accent2))}
-  .insight-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);font-weight:700}
-  .insight-value{font-size:26px;font-weight:800;margin-top:5px;line-height:1;font-variant-numeric:tabular-nums;color:var(--tx)}
-  .insight-note{font-size:11.5px;color:var(--tx2);margin-top:5px;line-height:1.4}
-  .insight-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
-    padding:3px 9px;border-radius:99px;margin-top:6px}
-  .insight-pill.ok{background:var(--in-lt);color:#047857}
-  .insight-pill.warn{background:var(--warn-lt);color:#92400e}
-  .insight-pill.crit{background:var(--out-lt);color:#be123c}
-  .insight-pill.info{background:var(--accent-lt);color:var(--accent)}
-
-  /* ── sparkline ── */
-  .spark{display:block;width:100%;height:28px;margin-top:8px}
-  .spark-wrap{margin-top:8px}
-
-  /* ── alertas inteligentes ── */
-  .smart-alerts{display:flex;flex-direction:column;gap:8px}
-  .alert-item{
-    display:flex;gap:10px;align-items:flex-start;
-    padding:11px 14px;border-radius:var(--radius-sm);
-    border-left:4px solid;font-size:13px;line-height:1.5;
-  }
-  .alert-item.crit{background:#fdf2f2;border-color:var(--bad);color:#7f1d1d}
-  .alert-item.warn{background:#fffbeb;border-color:var(--warn);color:#78350f}
-  .alert-item.ok{background:var(--in-lt);border-color:var(--in);color:#064e3b}
-  .alert-item.info{background:var(--accent-lt);border-color:var(--accent);color:#1e3a8a}
-  .alert-badge{
-    flex-shrink:0;font-size:9.5px;font-weight:800;letter-spacing:.06em;
-    text-transform:uppercase;padding:2px 7px;border-radius:99px;margin-top:1px;white-space:nowrap;
-  }
-  .alert-badge.crit{background:#fee2e2;color:var(--bad)}
-  .alert-badge.warn{background:#fef3c7;color:var(--warn)}
-  .alert-badge.ok{background:#d1fae5;color:var(--in)}
-  .alert-badge.info{background:#dbeafe;color:var(--accent)}
-  .alert-text{flex:1}
-  .alert-title{font-weight:700;display:block;margin-bottom:2px}
-  .alert-desc{font-size:12px;opacity:.85}
-
-  /* ── heat map ── */
-  .heatmap-wrap{overflow-x:auto}
-  .heatmap{display:flex;gap:3px;align-items:flex-end}
-  .heatmap-col{display:flex;flex-direction:column;gap:3px;align-items:center}
-  .heatmap-cell{
-    width:16px;height:16px;border-radius:3px;
-    background:var(--bg2);transition:transform .1s;cursor:default;
-    position:relative;
-  }
-  .heatmap-cell:hover{transform:scale(1.3);z-index:2}
-  .heatmap-cell[data-v="0"]{background:var(--bg2)}
-  .heatmap-lbl{font-size:9px;color:var(--tx3);text-align:center;white-space:nowrap;margin-top:3px}
-  .heatmap-day{font-size:9px;color:var(--tx3);writing-mode:vertical-lr;text-orientation:mixed;
-    transform:rotate(180deg);height:36px;display:flex;align-items:center;justify-content:center}
-
-  /* ── top risco ── */
-  .risk-list{display:flex;flex-direction:column;gap:9px}
-  .risk-item{
-    display:flex;gap:10px;align-items:center;padding:10px 14px;
-    background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-sm);
-    font-size:13px;
-  }
-  .risk-rank{
-    width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    font-size:11px;font-weight:800;flex-shrink:0;
-  }
-  .risk-rank.r1{background:#fee2e2;color:var(--bad)}
-  .risk-rank.r2{background:#fef3c7;color:var(--warn)}
-  .risk-rank.r3{background:#fefce8;color:#a16207}
-  .risk-rank.rn{background:var(--bg2);color:var(--tx2)}
-  .risk-name{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .risk-saldo{font-variant-numeric:tabular-nums;font-weight:700}
-  .risk-dias{font-size:11px;color:var(--tx2)}
-  .risk-bar-wrap{width:80px;height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;flex-shrink:0}
-  .risk-bar-fill{height:100%;border-radius:99px}
-
-  /* ── tabela melhorada ── */
-  .saldo-neg td{background:#fff5f5!important}
-  .saldo-zero td{background:#fafbfd!important;opacity:.7}
-  .saldo-low td{background:#fffceb!important}
-  td .saldo-badge{
-    display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;
-    padding:1px 7px;border-radius:99px;margin-left:5px;vertical-align:middle;
-  }
-  td .saldo-badge.neg{background:#fee2e2;color:var(--bad)}
-  td .saldo-badge.low{background:#fef3c7;color:var(--warn)}
-  td .saldo-badge.ok{background:var(--in-lt);color:var(--in)}
-
-  /* ── tooltip ── */
-  .tt{position:fixed;background:#1e293b;color:#f1f5f9;font-size:11.5px;padding:7px 11px;
-    border-radius:8px;pointer-events:none;z-index:999;white-space:nowrap;
-    box-shadow:0 4px 16px rgba(0,0,0,.3);display:none;line-height:1.5}
-
   /* ── print ── */
   #printDay{display:none}
   @media print{
@@ -553,12 +420,6 @@
 </header>
 
 <main>
-  <!-- tooltip global -->
-  <div class="tt" id="tooltip"></div>
-
-  <!-- ── RESUMO EXECUTIVO ── -->
-  <section class="exec-summary" id="execSummary"></section>
-
   <section class="card daybar">
     <div>
       <div class="daybar-label">Dia em foco</div>
@@ -573,9 +434,6 @@
   </section>
 
   <section class="kpis" id="kpis"></section>
-
-  <!-- ── KPI INSIGHTS ── -->
-  <section class="insights-row" id="insightsRow"></section>
 
   <section class="card" style="margin-bottom:22px">
     <div class="rowhead" style="flex-wrap:wrap">
@@ -618,40 +476,13 @@
     </div>
   </section>
 
-  <!-- ── ALERTAS INTELIGENTES + TOP RISCO ── -->
-  <section class="grid" style="margin-bottom:22px">
-    <div class="card">
-      <h2>Alertas inteligentes</h2>
-      <div class="smart-alerts" id="smartAlerts"></div>
-    </div>
-    <div class="card">
-      <h2>Top materiais em risco de falta</h2>
-      <div class="risk-list" id="riskList"></div>
-    </div>
-    <div class="card">
-      <h2>Mapa de calor — atividade por semana</h2>
-      <div class="heatmap-wrap" id="heatmapWrap"></div>
-      <div class="legend" style="margin-top:12px">
-        <span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx2)">
-          Menos <span style="display:inline-flex;gap:3px;margin:0 4px">
-            <span style="width:12px;height:12px;border-radius:2px;background:#e3eaf2;display:inline-block"></span>
-            <span style="width:12px;height:12px;border-radius:2px;background:#bfdbfe;display:inline-block"></span>
-            <span style="width:12px;height:12px;border-radius:2px;background:#60a5fa;display:inline-block"></span>
-            <span style="width:12px;height:12px;border-radius:2px;background:#3b82f6;display:inline-block"></span>
-            <span style="width:12px;height:12px;border-radius:2px;background:#1d4ed8;display:inline-block"></span>
-          </span> Mais
-        </span>
-      </div>
-    </div>
-  </section>
-
   <section class="grid">
     <div class="card">
       <h2>Saldo em estoque por material</h2>
       <div class="scroll">
         <table>
-          <thead><tr><th>Material</th><th>Cat.</th><th></th>Un.</th><th class="num">Entradas</th>
-                     <th class="num">Saídas</th><th class="num">Saldo</th><th class="num">Giro</th></tr></thead>
+          <thead><tr><th>Material</th><th>Un.</th><th class="num">Entradas</th>
+                     <th class="num">Saídas</th><th class="num">Saldo</th></tr></thead>
           <tbody id="tblSaldo"></tbody>
         </table>
       </div>
@@ -1058,14 +889,12 @@ function compute(rows){
   const saldo = new Map();
   R.forEach(r=>{
     const k = normKey(r.material)+"|"+normKey(r.un||"un");
-    const cur = saldo.get(k) || {material:(r.material||"").trim(), un:(r.un||"un"), ent:0, sai:0, local:"", localData:""};
+    const cur = saldo.get(k) || {material:(r.material||"").trim(), un:(r.un||"un"), ent:0, sai:0};
     if(r.tipo==="ENTRADA") cur.ent+=r.qtd; else if(r.tipo==="SAÍDA") cur.sai+=r.qtd;
-    if(r.local && String(r.local).trim() && (r.data||"") >= cur.localData){ cur.local = String(r.local).trim(); cur.localData = r.data||""; }
     saldo.set(k,cur);
   });
   const saldoArr = [...saldo.values()].map(x=>({...x, saldo:x.ent-x.sai}))
                       .sort((a,b)=>b.saldo-a.saldo);
-  saldoArr.forEach(x=>{ delete x.localData; });
 
   const group = (arr, keyFn) => {
     const m = new Map();
@@ -1116,264 +945,11 @@ function compute(rows){
     .map(x=>({...x, itens:x.materials.size}))
     .sort((a,b)=> ra(a.cat)-ra(b.cat) || b.itens-a.itens);
 
-  /* ── insights extras ── */
-  const diasComSai = dias.filter(([,v])=>v.s>0);
-  const ult14 = diasComSai.slice(-14);
-  const ritmoSai = ult14.length ? Math.round((ult14.reduce((s,[,v])=>s+v.s,0)/ult14.length)*10)/10 : 0;
-  const ritmoEnt = ult14.length ? Math.round((ult14.reduce((s,[,v])=>s+v.e,0)/ult14.length)*10)/10 : 0;
-  const ultSemana = dias.slice(-7).reduce((s,[,v])=>({e:s.e+v.e,s:s.s+v.s}),{e:0,s:0});
-  const semAnt = dias.slice(-14,-7).reduce((s,[,v])=>({e:s.e+v.e,s:s.s+v.s}),{e:0,s:0});
-  const tendSai = semAnt.s>0 ? Math.round(((ultSemana.s-semAnt.s)/semAnt.s)*100) : 0;
-  const tendEnt = semAnt.e>0 ? Math.round(((ultSemana.e-semAnt.e)/semAnt.e)*100) : 0;
-  const saldoTotal = saldoArr.reduce((s,x)=>s+(x.saldo>0?x.saldo:0),0);
-  const diasEstoque = ritmoSai>0 ? Math.round(saldoTotal/ritmoSai) : null;
-  const matBaixo = saldoArr.filter(x=>x.ent>0&&x.saldo>0&&(x.saldo/x.ent)<0.2);
-  const matNeg   = saldoArr.filter(x=>x.saldo<0);
-  const matZero  = saldoArr.filter(x=>x.ent>0&&x.saldo===0);
-  const topRisco = saldoArr.filter(x=>x.saldo>0&&x.ent>0)
-    .map(x=>({...x,consumoPct:x.sai/x.ent}))
-    .sort((a,b)=>b.consumoPct-a.consumoPct).slice(0,7);
-  const picoDia = dias.length ? dias.reduce((m,c)=>c[1].s>m[1].s?c:m) : null;
-  const saiTotal2 = sai.length;
-  const eficiencia = saiTotal2>0 ? Math.round(sai.filter(r=>normKey(r.emp)&&normKey(r.pav)).length/saiTotal2*100) : 100;
-  const spark10 = dias.slice(-10).map(([,v])=>v.s);
-  const catSai = new Map();
-  sai.forEach(r=>catSai.set(r.cat,(catSai.get(r.cat)||0)+r.qtd));
-  const topCatSai = [...catSai.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
-
   return {R, ent, sai, totEnt:sum(ent), totSai:sum(sai), porCat,
-          saldoArr, porDia:dias, porPav:group(sai,r=>r.pav), porEmp:group(sai,r=>r.emp).filter(([k])=>k && k!=="—"),
+          saldoArr, porDia:dias,           porPav:group(sai,r=>r.pav), porEmp:group(sai,r=>r.emp).filter(([k])=>k && k!=="—"),
           porMat:group(R,r=>r.material), pessoas, pavs, nMateriais:materiais.size,
           semResp, semPav, qtdRuim, ultima, diasSemMov, variantes,
-          comSaldo:saldoArr.filter(x=>x.saldo>0).length,
-          ritmoSai, ritmoEnt, tendSai, tendEnt, diasEstoque, matBaixo, matNeg, matZero,
-          topRisco, picoDia, eficiencia, spark10, saldoTotal, ultSemana, semAnt, topCatSai};
-}
-
-/* ---------- sparkline SVG ── */
-function sparklineSVG(vals, color){
-  if(!vals||!vals.length) return "";
-  const W=100,H=28,pad=2;
-  const max=Math.max(1,...vals);
-  const n=vals.length;
-  const pts=vals.map((v,i)=>{
-    const x=pad+(i/(Math.max(n-1,1)))*(W-2*pad);
-    const y=H-pad-(v/max)*(H-2*pad);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(" ");
-  const area=`${pad},${H-pad} ${pts} ${(W-pad).toFixed(1)},${H-pad}`;
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <polygon points="${area}" fill="${color}" opacity=".15"/>
-    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"/>
-    <circle cx="${(pad+(n-1)/(Math.max(n-1,1))*(W-2*pad)).toFixed(1)}" cy="${(H-pad-(vals[vals.length-1]/max)*(H-2*pad)).toFixed(1)}" r="2.5" fill="${color}"/>
-  </svg>`;
-}
-
-/* ---------- resumo executivo ── */
-function renderExecSummary(d){
-  const el = $("execSummary"); if(!el) return;
-  const trendArrow = v => v>0?"▲":v<0?"▼":"→";
-  const trendCls   = v => v>0?"up":v<0?"down":"neutral";
-  const cards = [
-    {icon:"📦", iconCls:"blue",  label:"Saldo em estoque",
-     value:fmt(d.saldoTotal), note:`${d.comSaldo} material(is) com saldo positivo`,
-     trend:null},
-    {icon:"📤", iconCls:"red",   label:"Saídas esta semana",
-     value:fmt(d.ultSemana.s), note:`Semana anterior: ${fmt(d.semAnt.s)}`,
-     trend:d.tendSai},
-    {icon:"📥", iconCls:"green", label:"Entradas esta semana",
-     value:fmt(d.ultSemana.e), note:`Semana anterior: ${fmt(d.semAnt.e)}`,
-     trend:d.tendEnt},
-    {icon:"⚡", iconCls:"yellow",label:"Ritmo diário de saída",
-     value:fmt(d.ritmoSai), note:`Média dos últimos dias com movimento`,
-     trend:null},
-    {icon:"⏳", iconCls:"gray",  label:"Dias de estoque",
-     value:d.diasEstoque!==null ? d.diasEstoque+"d" : "—",
-     note:d.diasEstoque!==null
-       ? (d.diasEstoque<30?"Atenção: estoque baixo":d.diasEstoque<90?"Estoque moderado":"Estoque folgado")
-       : "Sem dados de ritmo",
-     trend:null},
-    {icon:"✅", iconCls:"green", label:"Qualidade dos registros",
-     value:d.eficiencia+"%", note:`${d.sai.length} saídas · ${d.semResp+d.semPav} pendências`,
-     trend:null},
-  ];
-  el.innerHTML = cards.map(c=>`
-    <div class="exec-card">
-      <div class="exec-icon ${c.iconCls}">${c.icon}</div>
-      <div class="exec-body">
-        <div class="exec-label">${c.label}</div>
-        <div class="exec-value">${c.value}</div>
-        <div class="exec-note">${c.note}</div>
-        ${c.trend!==null?`<div class="exec-trend ${trendCls(c.trend)}">${trendArrow(c.trend)} ${Math.abs(c.trend)}% vs sem. ant.</div>`:""}
-      </div>
-    </div>`).join("");
-}
-
-/* ---------- insights row ── */
-function renderInsights(d){
-  const el = $("insightsRow"); if(!el) return;
-  const diasEst = d.diasEstoque;
-  const estCls  = diasEst===null?"info":diasEst<30?"crit":diasEst<90?"warn":"ok";
-  const estPill = diasEst===null?"Sem dado":diasEst<30?"Crítico":diasEst<90?"Atenção":"Seguro";
-  const efCls   = d.eficiencia>=95?"ok":d.eficiencia>=80?"warn":"crit";
-  const negCls  = d.matNeg.length>0?"crit":d.matBaixo.length>0?"warn":"ok";
-  const picoTxt = d.picoDia ? `${dtBR(d.picoDia[0])}: ${fmt(d.picoDia[1].s)}` : "—";
-
-  el.innerHTML = `
-    <div class="insight ${estCls}">
-      <div class="insight-label">Dias de estoque estimados</div>
-      <div class="insight-value">${diasEst!==null?diasEst+"d":"—"}</div>
-      <div class="insight-note">Saldo ÷ ritmo médio diário de saída (${fmt(d.ritmoSai)}/dia)</div>
-      <span class="insight-pill ${estCls}">${estPill}</span>
-      ${sparklineSVG(d.spark10,"#3b5bdb")}
-    </div>
-    <div class="insight ${negCls}">
-      <div class="insight-label">Materiais em risco</div>
-      <div class="insight-value">${d.matNeg.length+d.matBaixo.length+d.matZero.length}</div>
-      <div class="insight-note">
-        ${d.matNeg.length} saldo negativo · ${d.matBaixo.length} saldo &lt;20% · ${d.matZero.length} zerado
-      </div>
-      <span class="insight-pill ${negCls}">${d.matNeg.length>0?"Crítico":d.matBaixo.length>0?"Atenção":"OK"}</span>
-    </div>
-    <div class="insight ${efCls}">
-      <div class="insight-label">Qualidade dos registros</div>
-      <div class="insight-value">${d.eficiencia}%</div>
-      <div class="insight-note">Saídas com responsável e pavimento preenchidos</div>
-      <span class="insight-pill ${efCls}">${d.eficiencia>=95?"Excelente":d.eficiencia>=80?"Bom":"Melhorar"}</span>
-    </div>
-    <div class="insight info">
-      <div class="insight-label">Pico de saídas</div>
-      <div class="insight-value">${d.picoDia?fmt(d.picoDia[1].s):"—"}</div>
-      <div class="insight-note">Dia de maior volume: ${picoTxt}</div>
-      <span class="insight-pill info">Histórico</span>
-    </div>
-    <div class="insight ${d.tendSai>10?"crit":d.tendSai>0?"warn":d.tendSai<-10?"ok":"info"}">
-      <div class="insight-label">Tendência de saídas</div>
-      <div class="insight-value">${d.tendSai>0?"+":""}${d.tendSai}%</div>
-      <div class="insight-note">Variação semana atual vs semana anterior</div>
-      <span class="insight-pill ${d.tendSai>10?"crit":d.tendSai>0?"warn":d.tendSai<-10?"ok":"info"}">${d.tendSai>0?"Acelerando":d.tendSai<0?"Desacelerando":"Estável"}</span>
-      ${sparklineSVG(d.spark10,"#e11d48")}
-    </div>
-  `;
-}
-
-/* ---------- alertas inteligentes ── */
-function renderSmartAlerts(d){
-  const el = $("smartAlerts"); if(!el) return;
-  const items = [];
-
-  // Críticos
-  if(d.matNeg.length){
-    items.push({lvl:"crit",title:"Saldo negativo detectado",
-      desc:`${d.matNeg.length} material(is) com saída maior que entrada: ${d.matNeg.slice(0,2).map(x=>x.material).join(", ")}${d.matNeg.length>2?" e outros":""}.`});
-  }
-  if(d.diasEstoque!==null && d.diasEstoque<30){
-    items.push({lvl:"crit",title:"Estoque crítico",
-      desc:`Ao ritmo atual (${fmt(d.ritmoSai)}/dia), o estoque dura apenas ${d.diasEstoque} dia(s).`});
-  }
-  if(d.semResp>5){
-    items.push({lvl:"crit",title:"Muitas saídas sem responsável",
-      desc:`${d.semResp} saída(s) sem nome de responsável — rastreabilidade comprometida.`});
-  }
-
-  // Atenção
-  if(d.matBaixo.length){
-    items.push({lvl:"warn",title:`${d.matBaixo.length} material(is) com saldo baixo`,
-      desc:`Saldo abaixo de 20% da entrada total: ${d.matBaixo.slice(0,2).map(x=>x.material).join(", ")}${d.matBaixo.length>2?" e outros":""}.`});
-  }
-  if(d.diasEstoque!==null && d.diasEstoque>=30 && d.diasEstoque<90){
-    items.push({lvl:"warn",title:"Estoque moderado",
-      desc:`Estimativa de ${d.diasEstoque} dias de estoque ao ritmo atual.`});
-  }
-  if(d.tendSai>20){
-    items.push({lvl:"warn",title:"Aceleração no consumo",
-      desc:`Saídas desta semana ${d.tendSai}% acima da semana anterior.`});
-  }
-  if(d.variantes.length){
-    items.push({lvl:"warn",title:`${d.variantes.length} material(is) com grafias duplicadas`,
-      desc:`Risco de dupla contagem. Ex.: ${d.variantes[0].map(x=>`"${x}"`).join(" × ")}.`});
-  }
-  if(d.diasSemMov!==null && d.diasSemMov>7){
-    items.push({lvl:"warn",title:"Sem lançamento recente",
-      desc:`Último lançamento há ${d.diasSemMov} dias (${dtBR(d.ultima)}).`});
-  }
-
-  // Info/OK
-  if(d.eficiencia>=95){
-    items.push({lvl:"ok",title:"Registros completos",
-      desc:`${d.eficiencia}% das saídas têm responsável e pavimento preenchidos.`});
-  }
-  if(d.diasEstoque!==null && d.diasEstoque>=90){
-    items.push({lvl:"ok",title:"Estoque confortável",
-      desc:`Estimativa de ${d.diasEstoque} dias de estoque ao ritmo atual.`});
-  }
-
-  if(!items.length){
-    items.push({lvl:"ok",title:"Tudo em ordem",desc:"Nenhuma irregularidade detectada na planilha."});
-  }
-
-  el.innerHTML = items.slice(0,8).map(it=>`
-    <div class="alert-item ${it.lvl}">
-      <span class="alert-badge ${it.lvl}">${it.lvl==="crit"?"CRÍTICO":it.lvl==="warn"?"ATENÇÃO":it.lvl==="ok"?"OK":"INFO"}</span>
-      <span class="alert-text"><span class="alert-title">${it.title}</span><span class="alert-desc">${it.desc}</span></span>
-    </div>`).join("");
-}
-
-/* ---------- top risco ── */
-function renderRiskList(d){
-  const el = $("riskList"); if(!el) return;
-  if(!d.topRisco.length){ el.innerHTML=`<div class="empty">Sem materiais com saldo disponível</div>`; return; }
-  el.innerHTML = d.topRisco.map((x,i)=>{
-    const pct = Math.round(x.consumoPct*100);
-    const cls = pct>=90?"r1":pct>=70?"r2":pct>=50?"r3":"rn";
-    const barColor = pct>=90?"var(--bad)":pct>=70?"var(--warn)":pct>=50?"#a16207":"var(--accent)";
-    return `<div class="risk-item">
-      <div class="risk-rank ${cls}">${i+1}</div>
-      <div class="risk-name" title="${esc(x.material)}">${esc(x.material)}</div>
-      <div>
-        <div class="risk-dias">${esc(x.un)} · saldo ${fmt(x.saldo)}</div>
-        <div class="risk-bar-wrap"><div class="risk-bar-fill" style="width:${Math.min(pct,100)}%;background:${barColor}"></div></div>
-      </div>
-      <div class="risk-saldo" style="color:${barColor}">${pct}%</div>
-    </div>`;
-  }).join("");
-}
-
-/* ---------- heat map ── */
-function renderHeatmap(d){
-  const wrap = $("heatmapWrap"); if(!wrap) return;
-  if(!d.porDia.length){ wrap.innerHTML=`<div class="empty">Sem dados</div>`; return; }
-  // pega as últimas 16 semanas
-  const hoje = new Date();
-  const cells = {};
-  d.porDia.forEach(([dia,v])=>{ cells[dia]=v.s; });
-  const semanas = 16;
-  const dias7 = ["D","S","T","Q","Q","S","S"];
-  // encontra domingo da semana atual
-  const dow = hoje.getDay();
-  const domingo = new Date(hoje); domingo.setDate(hoje.getDate()-dow);
-
-  let html = `<div class="heatmap">`;
-  for(let w=semanas-1;w>=0;w--){
-    html += `<div class="heatmap-col">`;
-    for(let d2=0;d2<7;d2++){
-      const dt = new Date(domingo);
-      dt.setDate(domingo.getDate()-(w*7)+(d2));
-      const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
-      const v = cells[iso]||0;
-      const maxV = Math.max(1,...Object.values(cells));
-      const intensity = v>0 ? Math.ceil((v/maxV)*4) : 0;
-      const colors = ["#e3eaf2","#bfdbfe","#60a5fa","#3b82f6","#1d4ed8"];
-      const bg = colors[intensity];
-      html += `<div class="heatmap-cell" style="background:${bg}" title="${dtBR(iso)}: ${fmt(v)} saída(s)"></div>`;
-    }
-    // label da semana (mês/dia)
-    const semLabel = new Date(domingo); semLabel.setDate(domingo.getDate()-(w*7));
-    html += `<div class="heatmap-lbl">${String(semLabel.getDate()).padStart(2,"0")}/${String(semLabel.getMonth()+1).padStart(2,"0")}</div>`;
-    html += `</div>`;
-  }
-  html += `</div>`;
-  wrap.innerHTML = html;
+          comSaldo: saldoArr.filter(x=>x.saldo>0).length};
 }
 
 /* ---------- render ---------- */
@@ -1386,13 +962,6 @@ function kpi(cls,label,value,note,key){
 
 
 function render(d){
-  // ── resumo executivo + insights
-  renderExecSummary(d);
-  renderInsights(d);
-  renderSmartAlerts(d);
-  renderRiskList(d);
-  renderHeatmap(d);
-
   $("kpis").innerHTML = [
     kpi("in","Entradas", fmt(d.totEnt), `${d.ent.length} lançamento(s) · total geral`,"entradas"),
     kpi("out","Saídas", fmt(d.totSai), `${d.sai.length} lançamento(s) · total geral`,"saidas"),
@@ -1465,54 +1034,32 @@ function render(d){
     out += `<polyline points="${ptsS}" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-linejoin="round" opacity=".55"></polyline>`;
     d.porDia.forEach(([dia,v],i)=>{
       const x=px(i), ye=py(v.e), ys=py(v.s);
-      out += `<circle cx="${x.toFixed(1)}" cy="${ye.toFixed(1)}" r="5" fill="#10b981" stroke="#fff" stroke-width="1.5" style="cursor:pointer" onmouseenter="showTT(event,'${dtBR(dia)} · Entradas: ${fmt(v.e)}')" onmouseleave="hideTT()"></circle>`;
-      out += `<circle cx="${x.toFixed(1)}" cy="${ys.toFixed(1)}" r="5" fill="#f43f5e" stroke="#fff" stroke-width="1.5" style="cursor:pointer" onmouseenter="showTT(event,'${dtBR(dia)} · Saídas: ${fmt(v.s)}')" onmouseleave="hideTT()"></circle>`;
+      out += `<circle cx="${x.toFixed(1)}" cy="${ye.toFixed(1)}" r="5" fill="#10b981" stroke="#fff" stroke-width="1.5"><title>entradas ${fmt(v.e)}</title></circle>`;
+      out += `<circle cx="${x.toFixed(1)}" cy="${ys.toFixed(1)}" r="5" fill="#f43f5e" stroke="#fff" stroke-width="1.5"><title>saídas ${fmt(v.s)}</title></circle>`;
       out += `<text x="${x.toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="9">${dia.slice(5).replace("-","/")}</text>`;
     });
     svgD.innerHTML = out;
   }
 
-  const barChart = (el, arr, color, gradEnd) => {
+  const barChart = (el, arr, color) => {
     const max = Math.max(1, ...arr.map(x=>x[1]));
-    el.innerHTML = arr.slice(0,12).map(([name,n],i)=>{
+    el.innerHTML = arr.slice(0,12).map(([name,n])=>{
       const w = Math.round(n/max*100);
-      const bg = gradEnd
-        ? `linear-gradient(90deg,${color},${gradEnd})`
-        : color;
-      return `<div class="bar">
-        <div class="name" title="${esc(name)}">${esc(name||"—")}</div>
-        <div class="track" style="cursor:default" onmouseenter="showTT(event,'${esc(name||"—")}: ${fmt(Math.round(n*100)/100)}')" onmouseleave="hideTT()">
-          <div class="fill" style="width:${w}%;background:${bg}"></div>
-        </div>
-        <div class="n">${fmt(Math.round(n*100)/100)}</div>
-      </div>`;
+      return `<div class="bar"><div class="name" title="${esc(name)}">${esc(name||"—")}</div>
+        <div class="track"><div class="fill" style="width:${w}%;background:${color}"></div></div>
+        <div class="n">${fmt(Math.round(n*100)/100)}</div></div>`;
     }).join("") || `<div class="empty">sem dados</div>`;
   };
-  barChart($("chartPav"), d.porPav, "#f43f5e","#fb7185");
-  barChart($("chartEmp"), d.porEmp, "var(--accent)","var(--accent2)");
-  barChart($("chartMat"), d.porMat, "var(--in)","#34d399");
+  barChart($("chartPav"), d.porPav, "var(--out)");
+  barChart($("chartEmp"), d.porEmp, "var(--accent)");
+  barChart($("chartMat"), d.porMat, "var(--in)");
 
-  /* saldo — tabela melhorada com badges */
-  $("tblSaldo").innerHTML = d.saldoArr.map(x=>{
-    const giro = x.ent>0 ? Math.round(x.sai/x.ent*100) : 0;
-    const rowCls = x.saldo<0?"saldo-neg":x.saldo===0?"saldo-zero":x.ent>0&&(x.saldo/x.ent)<0.2?"saldo-low":"";
-    const badge = x.saldo<0
-      ? `<span class="saldo-badge neg">Negativo</span>`
-      : x.saldo===0
-        ? `<span class="saldo-badge ok" style="background:#e2e8f0;color:#64748b">Zerado</span>`
-        : x.ent>0&&(x.saldo/x.ent)<0.2
-          ? `<span class="saldo-badge low">Baixo</span>`
-          : "";
-    const giroCor = giro>=90?"var(--bad)":giro>=70?"var(--warn)":giro>=50?"#a16207":"var(--in)";
-    return `<tr class="${rowCls}">
-      <td>${esc(x.material)}${badge}</td>
-      <td><span style="font-size:10px;color:var(--tx3)">${esc(x.un)}</span></td>
-      <td class="num" style="color:#0a9e6e">${fmt(x.ent)}</td>
-      <td class="num" style="color:#d4213d">${fmt(x.sai)}</td>
-      <td class="num" style="color:${x.saldo>0?'#0a9e6e':(x.saldo<0?'#d4213d':'var(--tx2)')};font-weight:700">${fmt(x.saldo)}</td>
-      <td class="num"><span style="font-size:12px;font-weight:700;color:${giroCor}">${giro}%</span></td>
-    </tr>`;
-  }).join("") || `<tr><td colspan="6" class="empty">sem dados</td></tr>`;
+  /* saldo */
+  $("tblSaldo").innerHTML = d.saldoArr.map(x=>`<tr>
+    <td>${esc(x.material)}</td><td>${esc(x.un)}</td>
+    <td class="num" style="color:#34d399">${fmt(x.ent)}</td><td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
+    <td class="num" style="color:${x.saldo>0?'#34d399':(x.saldo<0?'#fb7185':'var(--tx2)')};font-weight:600">${fmt(x.saldo)}</td></tr>`).join("")
+    || `<tr><td colspan="5" class="empty">sem dados</td></tr>`;
 
   /* alertas */
   const al = [];
@@ -1849,12 +1396,12 @@ function buildPrintSheet(sel){
       html += `<div class="none">Nenhum material com saldo em estoque.</div>`;
     } else {
       html += `<table><thead><tr>
-        <th>Material</th><th>Un.</th><th>Local</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th></tr></thead><tbody>`;
+        <th>Material</th><th>Un.</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th></tr></thead><tbody>`;
       estoque.forEach(x=>{
-        html += `<tr><td>${esc(x.material)}</td><td>${esc(x.un)}</td><td>${esc(x.local||"—")}</td>
+        html += `<tr><td>${esc(x.material)}</td><td>${esc(x.un)}</td>
           <td class="num">${fmt(x.ent)}</td><td class="num">${fmt(x.sai)}</td><td class="num">${fmt(x.saldo)}</td></tr>`;
       });
-      html += `</tbody><tfoot><tr><td colspan="5">Total: ${fmt(estoque.length)} material(is) em estoque</td><td class="num">${fmt(totSaldo)}</td></tr></tfoot></table>`;
+      html += `</tbody><tfoot><tr><td colspan="4">Total: ${fmt(estoque.length)} material(is) em estoque</td><td class="num">${fmt(totSaldo)}</td></tr></tfoot></table>`;
     }
     html += `</section>`;
   }
@@ -1929,10 +1476,7 @@ function fillShelfOptions(rows){
     const n = (rows||[]).filter(r=>shelfOf(r.local)===p).length;
     return `<option value="${p==="" ? "__sem__" : esc(p)}">${esc(shelfLabel(p))} (${n})</option>`;
   }).join("");
-  const target = opts.some(p=>cur === (p==="" ? "__sem__" : p)) ? cur : "";
-  sel.value = target;
-  /* se shelfSel é null (padrão), força "Todas as prateleiras" */
-  if(shelfSel === null) sel.value = "";
+  sel.value = opts.some(p=>cur === (p==="" ? "__sem__" : p)) ? cur : "";
   if(sel.value !== cur) shelfSel = null;
 }
 function applyShelf(){
@@ -1969,20 +1513,6 @@ async function refresh(){
   buildDaySheet();
   started = true;
 }
-
-/* ---------- tooltip ── */
-function showTT(e, txt){
-  const tt = $("tooltip"); if(!tt) return;
-  tt.textContent = txt;
-  tt.style.display = "block";
-  tt.style.left = (e.clientX+12)+"px";
-  tt.style.top  = (e.clientY-28)+"px";
-}
-function hideTT(){ const tt=$("tooltip"); if(tt) tt.style.display="none"; }
-document.addEventListener("mousemove", e=>{
-  const tt=$("tooltip"); if(!tt||tt.style.display==="none") return;
-  tt.style.left=(e.clientX+12)+"px"; tt.style.top=(e.clientY-28)+"px";
-});
 
 $("btnRefresh").addEventListener("click", refresh);
 $("btnPrint").addEventListener("click", openPrintModal);
