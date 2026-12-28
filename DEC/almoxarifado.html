@@ -1384,12 +1384,19 @@ function buildPrintSheet(sel){
       <div>${diaSemana(iso)}</div></div></div>`;
 
   if(sel.estoque){
-    const estoque = (d ? (d.saldoArr||[]) : []).filter(x=>x.saldo>0)
-      .slice().sort((a,b)=>(a.material||"").localeCompare(b.material||"","pt-BR"));
+    const estoque = (d ? (d.saldoArr||[]) : []).filter(x=>x.saldo>0).slice();
+    const pratKey = x => shelfOf(x.local).trim();
+    const pratRank = p => !p ? 2 : (p.length===1 && /[A-Z]/.test(p)) ? 0 : 1;
+    estoque.sort((a,b)=>{
+      const pa = pratKey(a), pb = pratKey(b);
+      return pratRank(pa)-pratRank(pb)
+        || pa.localeCompare(pb,"pt-BR",{sensitivity:"base"})
+        || (a.material||"").localeCompare(b.material||"","pt-BR");
+    });
     const totSaldo = estoque.reduce((s,x)=>s+x.saldo,0);
     html += `<section class="rep">
       <h3>Materiais em estoque</h3>
-      <div class="sheet-sub">Saldo atual por material (entradas menos saídas de toda a planilha LISTA).</div>
+      <div class="sheet-sub">Saldo atual por material (entradas menos saídas de toda a planilha LISTA). Ordenado por prateleira (A, B, C…).</div>
       <div class="tot">
         <div><span>Materiais em estoque</span><b>${fmt(estoque.length)}</b></div>
         <div><span>Saldo em estoque</span><b>${fmt(totSaldo)}</b></div>
