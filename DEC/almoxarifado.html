@@ -889,12 +889,14 @@ function compute(rows){
   const saldo = new Map();
   R.forEach(r=>{
     const k = normKey(r.material)+"|"+normKey(r.un||"un");
-    const cur = saldo.get(k) || {material:(r.material||"").trim(), un:(r.un||"un"), ent:0, sai:0};
+    const cur = saldo.get(k) || {material:(r.material||"").trim(), un:(r.un||"un"), ent:0, sai:0, local:"", localData:""};
     if(r.tipo==="ENTRADA") cur.ent+=r.qtd; else if(r.tipo==="SAÍDA") cur.sai+=r.qtd;
+    if(r.local && String(r.local).trim() && (r.data||"") >= cur.localData){ cur.local = String(r.local).trim(); cur.localData = r.data||""; }
     saldo.set(k,cur);
   });
   const saldoArr = [...saldo.values()].map(x=>({...x, saldo:x.ent-x.sai}))
                       .sort((a,b)=>b.saldo-a.saldo);
+  saldoArr.forEach(x=>{ delete x.localData; });
 
   const group = (arr, keyFn) => {
     const m = new Map();
@@ -1396,12 +1398,12 @@ function buildPrintSheet(sel){
       html += `<div class="none">Nenhum material com saldo em estoque.</div>`;
     } else {
       html += `<table><thead><tr>
-        <th>Material</th><th>Un.</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th></tr></thead><tbody>`;
+        <th>Material</th><th>Un.</th><th>Local</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th></tr></thead><tbody>`;
       estoque.forEach(x=>{
-        html += `<tr><td>${esc(x.material)}</td><td>${esc(x.un)}</td>
+        html += `<tr><td>${esc(x.material)}</td><td>${esc(x.un)}</td><td>${esc(x.local||"—")}</td>
           <td class="num">${fmt(x.ent)}</td><td class="num">${fmt(x.sai)}</td><td class="num">${fmt(x.saldo)}</td></tr>`;
       });
-      html += `</tbody><tfoot><tr><td colspan="4">Total: ${fmt(estoque.length)} material(is) em estoque</td><td class="num">${fmt(totSaldo)}</td></tr></tfoot></table>`;
+      html += `</tbody><tfoot><tr><td colspan="5">Total: ${fmt(estoque.length)} material(is) em estoque</td><td class="num">${fmt(totSaldo)}</td></tr></tfoot></table>`;
     }
     html += `</section>`;
   }
