@@ -158,7 +158,14 @@
     #printDay tr{break-inside:avoid;page-break-inside:avoid}
     #printDay .none{padding:16px 0;color:#444;font-size:11px;text-align:center;border:1px dashed #999}
     #printDay .stamp{margin-top:10px;border-top:1px solid #ccc;padding-top:4px;font-size:8.5px;color:#555}
+    #printDay .rep{margin-top:4px}
+    #printDay .rep + .rep{break-before:page;page-break-before:always}
+    #printDay .rep h3{margin:0 0 3px;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
   }
+  .pchk{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+  .pchk input{margin-top:3px;width:16px;height:16px;accent-color:var(--accent)}
+  .pchk small{color:var(--tx2);font-size:12px}
+  .pchk:hover{border-color:var(--accent)}
   .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
   button.small{padding:6px 11px;font-size:11.5px}
   button.danger{color:#be123c;border-color:#fecdd3;background:#fff1f2}
@@ -182,7 +189,7 @@
   </div>
   <div class="grow no-print"></div>
   <div class="sub no-print"><span class="dot" id="dot"></span><span id="status">carregando</span></div>
-  <button id="btnPrint" title="Gera uma folha A4 só com os lançamentos do dia escolhido">Imprimir o dia / PDF</button>
+  <button id="btnPrint" title="Escolha os relatórios para imprimir em A4: materiais em estoque e/ou saídas do dia escolhido">Imprimir / PDF</button>
   <button id="btnRefresh" class="no-print">Atualizar agora</button>
   <a id="btnSheet" class="no-print btn-sheet" href="https://docs.google.com/spreadsheets/d/10sSBBme80vMyg8eBXnECR6eTs2PmxsmTxWtGDRBg7cY/edit?gid=1149444367" target="_blank" rel="noopener">Abrir planilha</a>
 </header>
@@ -339,6 +346,25 @@
                      <th class="num">Saídas</th><th class="num">Saldo</th><th>Local</th></tr></thead>
           <tbody id="catModalTbl"></tbody>
         </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="printModal" class="modal" style="display:none">
+  <div class="modal-box" style="max-width:460px">
+    <div class="modal-head">
+      <h3>Imprimir relatórios</h3>
+      <div class="grow"></div>
+      <button id="printModalClose" class="small">Cancelar</button>
+    </div>
+    <div class="modal-body">
+      <div id="printModalInfo" class="sub" style="margin-bottom:12px"></div>
+      <label class="pchk"><input type="checkbox" id="prEstoque"> <span><b>Materiais em estoque</b><br><small>Saldo atual de cada material</small></span></label>
+      <label class="pchk"><input type="checkbox" id="prSaidas"> <span><b>Saídas do dia</b><br><small id="prSaidasSub"></small></span></label>
+      <div id="printModalErr" style="color:var(--bad);font-size:12px;margin-top:8px;display:none"></div>
+      <div class="toolbar" style="margin:16px 0 0;justify-content:flex-end">
+        <button id="printModalGo" class="primary">Imprimir / PDF</button>
       </div>
     </div>
   </div>
@@ -1083,6 +1109,7 @@ function diaPadrao(){
 }
 
 /* ---------- folha do dia ---------- */
+let printSel = {estoque:true, saidas:true};
 function buildDaySheet(){
   const iso = $("dayPick").value || diaPadrao();
   if(!$("dayPick").value) $("dayPick").value = iso;
@@ -1092,38 +1119,6 @@ function buildDaySheet(){
   const saiDia = rows.filter(r=>r.tipo==="SAÍDA").reduce((s,r)=>s+r.qtd,0);
   const acEnt = d ? (d.porDia||[]).filter(x=>x[0]<=iso).reduce((s,x)=>s+x[1].e,0) : 0;
   const acSai = d ? (d.porDia||[]).filter(x=>x[0]<=iso).reduce((s,x)=>s+x[1].s,0) : 0;
-
-  let html = `<div class="sheet-head">
-    <div><h2>Almoxarifado EANC · Movimentação do dia</h2>
-      <div style="font-size:10px;color:#333;margin-top:2px">folha de lançamentos do dia</div></div>
-    <div class="right"><div style="font-size:12px;font-weight:700">${dtBR(iso)}</div>
-      <div>${diaSemana(iso)}</div></div></div>`;
-
-  html += `<div class="sheet-sub">Lançamentos registrados na planilha LISTA para este dia.</div>`;
-
-  html += `<div class="tot">
-    <div><span>Entradas</span><b>${fmt(entDia)}</b></div>
-    <div><span>Saídas</span><b>${fmt(saiDia)}</b></div>
-    <div><span>Saldo do dia</span><b>${fmt(entDia-saiDia)}</b></div>
-    <div><span>Acumulado até o dia</span><b>${fmt(acEnt)} / ${fmt(acSai)}</b></div>
-  </div>`;
-
-  if(!rows.length){
-    html += `<div class="none">Nenhum lançamento em ${dtBR(iso)}.</div>`;
-  } else {
-    html += `<table><thead><tr>
-      <th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th>
-      <th>Pessoa / empresa</th><th>Pavimento</th><th>Local</th><th>Obs.</th></tr></thead><tbody>`;
-    rows.forEach(r=>{
-      html += `<tr><td>${r.tipo==="ENTRADA"?"ENTRADA":"SAÍDA"}</td>
-        <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-        <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td><td>${esc(r.obs)}</td></tr>`;
-    });
-    html += `</tbody><tfoot><tr><td colspan="8">Total: ${fmt(rows.length)} lançamento(s) · entradas ${fmt(entDia)} · saídas ${fmt(saiDia)}</td></tr></tfoot></table>`;
-  }
-
-  html += `<div class="stamp">Emitido em ${new Date().toLocaleString("pt-BR")} · fonte: planilha LISTA (Google Sheets)</div>`;
-  $("printDay").innerHTML = html;
 
   const info = $("dayInfo");
   if(rows.length){
@@ -1143,6 +1138,98 @@ function buildDaySheet(){
   }
   updateNavState();
   return iso;
+}
+
+/* ---------- relatórios para imprimir ---------- */
+function buildPrintSheet(sel){
+  sel = sel || printSel;
+  const iso = $("dayPick").value || diaPadrao();
+  const rows = window.__allRowsSorted || window.__rows || [];
+  const d = window.__allData || window.__data;
+  let html = `<div class="sheet-head">
+    <div><h2>Almoxarifado EANC · Relatórios</h2>
+      <div style="font-size:10px;color:#333;margin-top:2px">folha emitida pelo painel de obra</div></div>
+    <div class="right"><div style="font-size:12px;font-weight:700">${dtBR(iso)}</div>
+      <div>${diaSemana(iso)}</div></div></div>`;
+
+  if(sel.estoque){
+    const estoque = (d ? (d.saldoArr||[]) : []).filter(x=>x.saldo>0)
+      .slice().sort((a,b)=>(a.material||"").localeCompare(b.material||"","pt-BR"));
+    const totSaldo = estoque.reduce((s,x)=>s+x.saldo,0);
+    html += `<section class="rep">
+      <h3>Materiais em estoque</h3>
+      <div class="sheet-sub">Saldo atual por material (entradas menos saídas de toda a planilha LISTA).</div>
+      <div class="tot">
+        <div><span>Materiais em estoque</span><b>${fmt(estoque.length)}</b></div>
+        <div><span>Saldo em estoque</span><b>${fmt(totSaldo)}</b></div>
+      </div>`;
+    if(!estoque.length){
+      html += `<div class="none">Nenhum material com saldo em estoque.</div>`;
+    } else {
+      html += `<table><thead><tr>
+        <th>Material</th><th>Un.</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th></tr></thead><tbody>`;
+      estoque.forEach(x=>{
+        html += `<tr><td>${esc(x.material)}</td><td>${esc(x.un)}</td>
+          <td class="num">${fmt(x.ent)}</td><td class="num">${fmt(x.sai)}</td><td class="num">${fmt(x.saldo)}</td></tr>`;
+      });
+      html += `</tbody><tfoot><tr><td colspan="4">Total: ${fmt(estoque.length)} material(is) em estoque</td><td class="num">${fmt(totSaldo)}</td></tr></tfoot></table>`;
+    }
+    html += `</section>`;
+  }
+
+  if(sel.saidas){
+    const saidas = rows.filter(r=>r.data===iso && r.tipo==="SAÍDA");
+    const qtdSai = saidas.reduce((s,r)=>s+r.qtd,0);
+    const nPav = new Set(saidas.map(r=>normKey(r.pav)).filter(Boolean)).size;
+    const nPess = new Set(saidas.map(r=>normKey(r.emp)).filter(Boolean)).size;
+    html += `<section class="rep">
+      <h3>Saídas do dia — ${dtBR(iso)}</h3>
+      <div class="sheet-sub">Saídas registradas na planilha LISTA para o dia em foco (${diaSemana(iso)}).</div>
+      <div class="tot">
+        <div><span>Saídas</span><b>${fmt(saidas.length)}</b></div>
+        <div><span>Qtd total</span><b>${fmt(qtdSai)}</b></div>
+        <div><span>Pavimentos</span><b>${fmt(nPav)}</b></div>
+        <div><span>Pessoas / empresas</span><b>${fmt(nPess)}</b></div>
+      </div>`;
+    if(!saidas.length){
+      html += `<div class="none">Nenhuma saída em ${dtBR(iso)}.</div>`;
+    } else {
+      html += `<table><thead><tr>
+        <th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Pessoa / empresa</th>
+        <th>Pavimento</th><th>Local</th><th>Obs.</th></tr></thead><tbody>`;
+      saidas.forEach(r=>{
+        html += `<tr><td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
+          <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td><td>${esc(r.obs)}</td></tr>`;
+      });
+      html += `</tbody><tfoot><tr><td colspan="7">Total: ${fmt(saidas.length)} saída(s) · quantidade ${fmt(qtdSai)}</td></tr></tfoot></table>`;
+    }
+    html += `</section>`;
+  }
+
+  html += `<div class="stamp">Emitido em ${new Date().toLocaleString("pt-BR")} · fonte: planilha LISTA (Google Sheets)</div>`;
+  $("printDay").innerHTML = html;
+}
+function openPrintModal(){
+  const iso = $("dayPick").value || diaPadrao();
+  $("prEstoque").checked = printSel.estoque;
+  $("prSaidas").checked = printSel.saidas;
+  $("prSaidasSub").textContent = "Saídas lançadas em " + dtBR(iso) + " (" + diaSemana(iso) + ")";
+  $("printModalInfo").textContent = "Escolha o que você quer imprimir. Com os dois marcados, cada relatório sai em uma folha A4.";
+  $("printModalErr").style.display = "none";
+  $("printModal").style.display = "flex";
+}
+function closePrintModal(){ $("printModal").style.display = "none"; }
+function confirmPrint(){
+  const sel = {estoque: $("prEstoque").checked, saidas: $("prSaidas").checked};
+  if(!sel.estoque && !sel.saidas){
+    $("printModalErr").textContent = "Marque pelo menos um relatório.";
+    $("printModalErr").style.display = "block";
+    return;
+  }
+  printSel = sel;
+  closePrintModal();
+  buildPrintSheet(printSel);
+  window.print();
 }
 
 /* ---------- filtro por prateleira ---------- */
@@ -1199,8 +1286,11 @@ async function refresh(){
 }
 
 $("btnRefresh").addEventListener("click", refresh);
-$("btnPrint").addEventListener("click", ()=>{ buildDaySheet(); window.print(); });
-window.addEventListener("beforeprint", ()=>{ if(!$("printDay").innerHTML.trim()) buildDaySheet(); });
+$("btnPrint").addEventListener("click", openPrintModal);
+window.addEventListener("beforeprint", ()=>{ buildPrintSheet(printSel); });
+$("printModalClose").addEventListener("click", closePrintModal);
+$("printModal").addEventListener("click", e=>{ if(e.target.id==="printModal") closePrintModal(); });
+$("printModalGo").addEventListener("click", confirmPrint);
 $("dayPick").addEventListener("change", buildDaySheet);
 $("dayPrev").addEventListener("click", ()=>shiftDay(-1));
 $("dayNext").addEventListener("click", ()=>shiftDay(1));
