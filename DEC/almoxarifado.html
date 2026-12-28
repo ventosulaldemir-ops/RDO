@@ -481,7 +481,7 @@
       <h2>Saldo em estoque por material</h2>
       <div class="scroll">
         <table>
-          <thead><tr><th>Material</th><th>Un.</th><th class="num">Entradas</th>
+          <thead><tr><th>Material</th><th>Un.</th><th>Local</th><th class="num">Entradas</th>
                      <th class="num">Saídas</th><th class="num">Saldo</th></tr></thead>
           <tbody id="tblSaldo"></tbody>
         </table>
@@ -873,6 +873,15 @@ function shelfOf(local){
   return s;
 }
 function shelfLabel(p){ return p ? ("Prateleira " + p) : "Sem prateleira"; }
+/* prateleiras de letra (A, B, C...) primeiro; outros locais depois; sem local por último */
+function pratKeyOf(x){ return shelfOf(x && x.local).trim(); }
+function pratRankOf(p){ return !p ? 2 : (p.length===1 && /[A-Z]/.test(p)) ? 0 : 1; }
+function cmpPrat(a,b){
+  const pa = pratKeyOf(a), pb = pratKeyOf(b);
+  return pratRankOf(pa)-pratRankOf(pb)
+    || pa.localeCompare(pb,"pt-BR",{sensitivity:"base"})
+    || (a.material||"").localeCompare(b.material||"","pt-BR");
+}
 
 /* ---------- cálculos ---------- */
 function compute(rows){
@@ -1057,11 +1066,11 @@ function render(d){
   barChart($("chartMat"), d.porMat, "var(--in)");
 
   /* saldo */
-  $("tblSaldo").innerHTML = d.saldoArr.map(x=>`<tr>
-    <td>${esc(x.material)}</td><td>${esc(x.un)}</td>
+  $("tblSaldo").innerHTML = d.saldoArr.slice().sort(cmpPrat).map(x=>`<tr>
+    <td>${esc(x.material)}</td><td>${esc(x.un)}</td><td>${esc(x.local||"—")}</td>
     <td class="num" style="color:#34d399">${fmt(x.ent)}</td><td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
     <td class="num" style="color:${x.saldo>0?'#34d399':(x.saldo<0?'#fb7185':'var(--tx2)')};font-weight:600">${fmt(x.saldo)}</td></tr>`).join("")
-    || `<tr><td colspan="5" class="empty">sem dados</td></tr>`;
+    || `<tr><td colspan="6" class="empty">sem dados</td></tr>`;
 
   /* alertas */
   const al = [];
@@ -1384,15 +1393,7 @@ function buildPrintSheet(sel){
       <div>${diaSemana(iso)}</div></div></div>`;
 
   if(sel.estoque){
-    const estoque = (d ? (d.saldoArr||[]) : []).filter(x=>x.saldo>0).slice();
-    const pratKey = x => shelfOf(x.local).trim();
-    const pratRank = p => !p ? 2 : (p.length===1 && /[A-Z]/.test(p)) ? 0 : 1;
-    estoque.sort((a,b)=>{
-      const pa = pratKey(a), pb = pratKey(b);
-      return pratRank(pa)-pratRank(pb)
-        || pa.localeCompare(pb,"pt-BR",{sensitivity:"base"})
-        || (a.material||"").localeCompare(b.material||"","pt-BR");
-    });
+    const estoque = (d ? (d.saldoArr||[]) : []).filter(x=>x.saldo>0).slice().sort(cmpPrat);
     const totSaldo = estoque.reduce((s,x)=>s+x.saldo,0);
     html += `<section class="rep">
       <h3>Materiais em estoque</h3>
@@ -1475,9 +1476,8 @@ let shelfSel = null, metricSel = "itens";
 function fillShelfOptions(rows){
   const set = new Set((rows||[]).map(r=>shelfOf(r.local)));
   const opts = [...set].sort((a,b)=>{
-    if(a==="" && b!=="") return 1;
-    if(b==="" && a!=="") return -1;
-    return a.localeCompare(b,"pt-BR");
+    const ra = pratRankOf(a), rb = pratRankOf(b);
+    return ra-rb || a.localeCompare(b,"pt-BR",{sensitivity:"base"});
   });
   const cur = shelfSel === null ? "" : (shelfSel === "" ? "__sem__" : shelfSel);
   const sel = $("fShelf");
