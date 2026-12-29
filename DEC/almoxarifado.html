@@ -743,6 +743,10 @@
     <div class="modal-head">
       <h3 id="detModalTitle">Detalhe</h3>
       <div class="grow"></div>
+      <div class="searchwrap">
+        <span class="searchicon">🔍</span>
+        <input type="search" id="detModalQ" placeholder="pesquisar…" style="max-width:240px;padding-left:34px">
+      </div>
       <button id="detModalClose" class="small">Fechar</button>
     </div>
     <div class="modal-body">
@@ -1425,6 +1429,9 @@ function saldoDe(arr){
 function openDetModal(kind){
   const d = window.__data || window.__allData; if(!d) return;
   const rows = d.R || [];
+  window.__detKind = kind;
+  const qf = normKey(window.__detFilter || "");
+  const detMatch = (r) => !qf || normKey([r.material,r.cat,r.emp,r.empresa,r.local,localLabel(r.local),r.obs,r.un,quem(r),r.qtd].join(" ")).includes(qf);
   const iso = ($("dayPick") && $("dayPick").value) || diaPadrao();
   const byDate = arr => arr.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
   const movHead = `<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Pessoa / empresa</th><th>Local</th></tr>`;
@@ -1444,25 +1451,30 @@ function openDetModal(kind){
   };
   let title="", info="", head="", body="";
   if(kind==="entradas"){
+    const arr = qf ? d.ent.filter(detMatch) : d.ent;
     title="Entradas";
-    info=`${d.ent.length} lançamento(s) · ${txtUn(d.ent)}`;
-    head=movHead; body=movBody(d.ent);
+    info=`${arr.length} lançamento(s) · ${txtUn(arr)}`;
+    head=movHead; body=movBody(arr);
   } else if(kind==="saidas"){
+    const arr = qf ? d.sai.filter(detMatch) : d.sai;
     title="Saídas";
-    info=`${d.sai.length} saída(s) · ${txtUn(d.sai)}`;
-    head=movHead; body=movBody(d.sai);
+    info=`${arr.length} saída(s) · ${txtUn(arr)}`;
+    head=movHead; body=movBody(arr);
   } else if(kind==="saldo"){
+    const arr = qf ? d.saldoArr.filter(x=>detMatch({material:x.material,un:x.un,local:x.local})) : d.saldoArr;
     title="Estoque";
-    info=`${d.comSaldo} material(is) com saldo · ${d.saldoArr.length} material(is) no total`;
-    const t = saldoTable(d.saldoArr, "Saldo"); head=t.head; body=t.body;
+    info=`${arr.filter(x=>x.saldo!==0).length} material(is) com saldo · ${arr.length} material(is) no total`;
+    const t = saldoTable(arr, "Saldo"); head=t.head; body=t.body;
   } else if(kind==="materiais"){
-    const arr = saldoDe(rows);
+    let arr = saldoDe(rows);
+    if(qf) arr = arr.filter(x=>normKey(x.material).includes(qf) || normKey(x.un).includes(qf));
     title="Materiais";
     info=`${arr.length} material(is) distinto(s) na lista`;
     const t = saldoTable(arr, "Saldo"); head=t.head; body=t.body;
   } else if(kind==="pessoas"){
+    let saiArr = qf ? d.sai.filter(detMatch) : d.sai;
     const m = new Map();
-    d.sai.forEach(r=>{
+    saiArr.forEach(r=>{
       const k = normKey(r.emp); if(!k) return;
       const cur = m.get(k) || {nome:r.emp, emps:new Set(), n:0, mats:new Set()};
       cur.n++; if(String(r.empresa||"").trim()) cur.emps.add(String(r.empresa).trim()); cur.mats.add(normKey(r.material)); m.set(k,cur);
@@ -1474,12 +1486,14 @@ function openDetModal(kind){
     body=arr.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc([...x.emps].join(", ")||"—")}</td><td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.mats.size)}</td></tr>`).join("")
       || `<tr><td colspan="4" class="empty">sem saídas com responsável</td></tr>`;
   } else if(kind==="ultimo"){
-    const arr = rows.filter(r=>r.data===d.ultima);
+    let arr = rows.filter(r=>r.data===d.ultima);
+    if(qf) arr = arr.filter(detMatch);
     title="Último lançamento";
     info=d.ultima ? `${dtBR(d.ultima)}${d.diasSemMov===null?"":` · ${d.diasSemMov} dia(s) atrás`} · ${arr.length} lançamento(s)` : "sem data";
     head=movHead; body=movBody(arr);
   } else if(kind==="pendencias"){
-    const arr = rows.filter(r=>problemas(r).length);
+    let arr = rows.filter(r=>problemas(r).length);
+    if(qf) arr = arr.filter(detMatch);
     title="Pendências de registro";
     info=`${arr.length} lançamento(s) a corrigir`;
     head=`<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Problema</th><th>Pessoa / empresa</th></tr>`;
@@ -1528,9 +1542,10 @@ function openDetModal(kind){
   $("detModalInfo").textContent = info;
   $("detModalHead").innerHTML = head;
   $("detModalTbl").innerHTML = body;
+  if($("detModalQ")) $("detModalQ").value = window.__detFilter || "";
   $("detModal").style.display = "flex";
 }
-function closeDetModal(){ $("detModal").style.display = "none"; }
+function closeDetModal(){ $("detModal").style.display = "none"; window.__detFilter = ""; if($("detModalQ")) $("detModalQ").value = ""; }
 
 /* ---------- acumulado ao longo do tempo: calculado direto da planilha ---------- */
 function renderAcum(d){
@@ -1779,6 +1794,7 @@ $("kpis").addEventListener("keydown", e=>{
   e.preventDefault(); openDetModal(card.dataset.kpi);
 });
 $("detModalClose").addEventListener("click", closeDetModal);
+$("detModalQ").addEventListener("input", e=>{ window.__detFilter = e.target.value; if(window.__detKind) openDetModal(window.__detKind); });
 $("detModal").addEventListener("click", e=>{ if(e.target.id==="detModal") closeDetModal(); });
 $("catModalClose").addEventListener("click", closeCatModal);
 $("catModal").addEventListener("click", e=>{ if(e.target.id==="catModal") closeCatModal(); });
