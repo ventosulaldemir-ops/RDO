@@ -18,22 +18,25 @@
     --tx:#0d1b2a;
     --tx2:#4a5e73;
     --tx3:#90a4b8;
-    --in:#0a9e6e;
-    --in-lt:#e6f9f4;
-    --out:#d4213d;
-    --out-lt:#fdedf0;
-    --accent:#3b5bdb;
-    --accent-lt:#eef1fd;
-    --accent2:#0ea5e9;
-    --bad:#c0392b;
-    --bad-lt:#fdf0ef;
-    --warn:#d97706;
+    --in:#0ea5e9;
+    --in-lt:#e0f2fe;
+    --out:#f43f5e;
+    --out-lt:#ffe4e8;
+    --accent:#8b5cf6;
+    --accent-lt:#f3e8ff;
+    --accent2:#06b6d4;
+    --bad:#ef4444;
+    --bad-lt:#fee2e2;
+    --warn:#f59e0b;
     --warn-lt:#fef3c7;
-    --shadow:0 1px 3px rgba(13,27,42,.07),0 4px 14px rgba(13,27,42,.05);
-    --shadow-md:0 4px 16px rgba(13,27,42,.10);
-    --shadow-lg:0 8px 32px rgba(13,27,42,.14);
-    --radius:14px;
-    --radius-sm:10px;
+    --gold:#f59e0b;
+    --gold-lt:#fef3c7;
+    --shadow:0 1px 3px rgba(13,27,42,.08),0 6px 20px rgba(13,27,42,.06);
+    --shadow-md:0 6px 24px rgba(13,27,42,.12);
+    --shadow-lg:0 12px 40px rgba(13,27,42,.18);
+    --shadow-xl:0 20px 60px rgba(13,27,42,.22);
+    --radius:16px;
+    --radius-sm:12px;
   }
 
   *{box-sizing:border-box}
@@ -51,123 +54,155 @@
   /* ── header ── */
   header{
     position:sticky;top:0;z-index:20;
-    background:linear-gradient(135deg,#1e3a5f 0%,#2d5282 60%,#3b5bdb 100%);
-    padding:0 28px;
-    display:flex;gap:14px;align-items:center;flex-wrap:wrap;
-    box-shadow:0 2px 16px rgba(13,27,42,.22);
-    min-height:64px;
+    background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#a855f7 100%);
+    padding:0 32px;
+    display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+    box-shadow:0 4px 24px rgba(139,92,246,.35);
+    min-height:72px;
+    backdrop-filter:blur(12px);
   }
 
   h1{
-    font-size:16px;margin:0;letter-spacing:.05em;text-transform:uppercase;
-    font-weight:800;color:#fff;
+    font-size:17px;margin:0;letter-spacing:.08em;text-transform:uppercase;
+    font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.2);
   }
-  h1 span{color:#93c5fd;font-weight:600}
+  h1 span{color:#ddd6fe;font-weight:600}
 
   .sub{color:var(--tx2);font-size:13px}
   .grow{flex:1}
 
   .dot{
-    width:8px;height:8px;border-radius:50%;background:#34d399;
-    display:inline-block;margin-right:6px;
-    box-shadow:0 0 0 3px rgba(52,211,153,.25);
+    width:9px;height:9px;border-radius:50%;background:#34d399;
+    display:inline-block;margin-right:7px;
+    box-shadow:0 0 0 4px rgba(52,211,153,.3);
+    animation:pulse 2s ease-in-out infinite;
   }
-  .dot.off{background:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.25)}
+  .dot.off{background:#fb7185;box-shadow:0 0 0 4px rgba(251,113,133,.3)}
+  
+  @keyframes pulse{
+    0%, 100%{opacity:1}
+    50%{opacity:.6}
+  }
 
   #status{color:rgba(255,255,255,.75);font-size:12px}
   #origin{color:rgba(255,255,255,.65);font-size:12px}
 
   /* ── buttons ── */
   button{
-    background:rgba(255,255,255,.12);
+    background:rgba(255,255,255,.15);
     color:#fff;
-    border:1px solid rgba(255,255,255,.25);
+    border:1px solid rgba(255,255,255,.3);
     border-radius:var(--radius-sm);
-    padding:8px 16px;font-size:13px;font-weight:500;
-    cursor:pointer;transition:all .15s;
-    backdrop-filter:blur(4px);
+    padding:9px 18px;font-size:13px;font-weight:600;
+    cursor:pointer;transition:all .2s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter:blur(8px);
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
   }
-  button:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45)}
-  button:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+  button:hover{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.5);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+  button:active{transform:translateY(0)}
+  button:focus-visible{outline:2px solid #ddd6fe;outline-offset:2px}
 
   button.primary{
-    background:var(--accent);color:#fff;
-    border-color:var(--accent);
-    box-shadow:0 2px 8px rgba(59,91,219,.35);
+    background:linear-gradient(135deg,#8b5cf6,#a855f7);color:#fff;
+    border-color:transparent;
+    box-shadow:0 4px 14px rgba(139,92,246,.45);
   }
-  button.primary:hover{background:#2f4fc7;border-color:#2f4fc7}
+  button.primary:hover{background:linear-gradient(135deg,#7c3aed,#9333ea);box-shadow:0 6px 20px rgba(139,92,246,.55)}
 
   /* buttons inside main (white bg context) */
   main button, .modal button{
     background:#fff;color:var(--tx);
     border:1px solid var(--line2);
-    box-shadow:0 1px 3px rgba(13,27,42,.06);
+    box-shadow:0 2px 6px rgba(13,27,42,.08);
     backdrop-filter:none;
   }
   main button:hover, .modal button:hover{
-    background:var(--accent-lt);border-color:var(--accent);color:var(--accent);
+    background:linear-gradient(135deg,var(--accent-lt),#fff);
+    border-color:var(--accent);color:var(--accent);
+    box-shadow:0 4px 12px rgba(139,92,246,.2);
   }
   main button.primary, .modal button.primary{
-    background:var(--accent);color:#fff;border-color:var(--accent);
-    box-shadow:0 2px 8px rgba(59,91,219,.3);
+    background:linear-gradient(135deg,var(--accent),#a855f7);
+    color:#fff;border-color:transparent;
+    box-shadow:0 4px 14px rgba(139,92,246,.4);
   }
   main button.primary:hover, .modal button.primary:hover{
-    background:#2f4fc7;border-color:#2f4fc7;color:#fff;
+    background:linear-gradient(135deg,#7c3aed,#9333ea);
+    box-shadow:0 6px 20px rgba(139,92,246,.5);color:#fff;
   }
   main button.danger, .modal button.danger{
     color:#be123c;border-color:#fecdd3;background:#fff1f2;
   }
-  main button.danger:hover, .modal button.danger:hover{background:#ffe4e6}
+  main button.danger:hover, .modal button.danger:hover{
+    background:linear-gradient(135deg,#ffe4e6,#fff1f2);
+    box-shadow:0 4px 12px rgba(244,63,94,.2);
+  }
 
   /* ── layout ── */
   main{padding:24px 28px 56px;max-width:1720px;margin:0 auto}
 
   /* ── KPIs ── */
-  .kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));margin-bottom:22px}
+  .kpis{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:26px}
 
   .kpi{
     background:var(--panel);
     border:1px solid var(--line);
     border-radius:var(--radius);
-    padding:20px 22px;
+    padding:24px 26px;
     position:relative;overflow:hidden;
     box-shadow:var(--shadow);
-    transition:box-shadow .18s,transform .18s;
+    transition:all .25s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .kpi::after{
     content:"";position:absolute;inset:0;
-    background:linear-gradient(135deg,rgba(255,255,255,.6) 0%,transparent 60%);
+    background:linear-gradient(135deg,rgba(255,255,255,.8) 0%,transparent 50%);
     pointer-events:none;border-radius:var(--radius);
   }
-  .kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line2);border-radius:4px 0 0 4px}
-  .kpi.in{background:linear-gradient(135deg,#f0fdf8,#fff)}
-  .kpi.in:before{background:var(--in)}
-  .kpi.out{background:linear-gradient(135deg,#fff5f7,#fff)}
-  .kpi.out:before{background:var(--out)}
-  .kpi.bad{background:linear-gradient(135deg,#fdf4f4,#fff)}
-  .kpi.bad:before{background:var(--bad)}
-  .kpi.accent{background:linear-gradient(135deg,#eef1fd,#fff)}
-  .kpi.accent:before{background:var(--accent)}
-  .kpi .label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);font-weight:700}
-  .kpi .value{font-size:30px;font-weight:800;margin-top:7px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--tx)}
-  .kpi .note{font-size:11.5px;color:var(--tx2);margin-top:7px;line-height:1.4}
+  .kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--line2);border-radius:4px 0 0 4px;transition:width .25s}
+  .kpi.in{background:linear-gradient(135deg,#ecfeff,#fff)}
+  .kpi.in:before{background:linear-gradient(180deg,var(--in),var(--accent2))}
+  .kpi.out{background:linear-gradient(135deg,#fff1f2,#fff)}
+  .kpi.out:before{background:linear-gradient(180deg,var(--out),#f97316)}
+  .kpi.bad{background:linear-gradient(135deg,#fee2e2,#fff)}
+  .kpi.bad:before{background:linear-gradient(180deg,var(--bad),#dc2626)}
+  .kpi.accent{background:linear-gradient(135deg,#f3e8ff,#fff)}
+  .kpi.accent:before{background:linear-gradient(180deg,var(--accent),#a855f7)}
+  .kpi.gold{background:linear-gradient(135deg,#fef3c7,#fff)}
+  .kpi.gold:before{background:linear-gradient(180deg,var(--gold),#f59e0b)}
+  .kpi .label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);font-weight:700}
+  .kpi .value{font-size:34px;font-weight:800;margin-top:9px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--tx)}
+  .kpi .value .un{font-size:20px;line-height:1.5;white-space:nowrap;font-weight:700;display:block}
+  .kpi[data-kpi="ultimo"] .value{font-size:23px;line-height:1.5}
+  .tun td{padding:8px 13px}
+  .tun th:first-child,.tun td:first-child{width:40%}
+  .kpi .note{font-size:12px;color:var(--tx2);margin-top:9px;line-height:1.5}
   .kpi[data-kpi]{cursor:pointer}
-  .kpi[data-kpi]:hover{box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+  .kpi[data-kpi]:hover{box-shadow:var(--shadow-xl);transform:translateY(-4px) scale(1.02)}
+  .kpi[data-kpi]:hover:before{width:8px}
   .kpi[data-kpi] .label:after{content:" ›";color:var(--accent);font-weight:800}
 
   /* ── category KPIs ── */
-  .catkpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(188px,1fr))}
+  .catkpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
   .catkpi{
-    background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius-sm);
-    padding:14px 16px;cursor:pointer;transition:box-shadow .15s,transform .15s,border-color .15s;
+    background:linear-gradient(135deg,var(--panel2),#fff);
+    border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:16px 18px;cursor:pointer;
+    transition:all .25s cubic-bezier(0.4, 0, 0.2, 1);
+    position:relative;overflow:hidden;
   }
-  .catkpi:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:var(--accent)}
-  .catkpi .catname{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);font-weight:700}
-  .catkpi .catval{font-size:26px;font-weight:800;margin-top:5px;font-variant-numeric:tabular-nums;color:var(--tx)}
-  .catkpi .catnote{font-size:11.5px;color:var(--tx2);margin-top:3px}
-  .catkpi .catbar{height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:11px}
-  .catkpi .catbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
-  .catkpi .catpct{font-size:11px;color:var(--tx3);margin-top:4px;text-align:right;font-weight:600}
+  .catkpi:before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    transform:scaleX(0);transition:transform .3s;transform-origin:left;
+  }
+  .catkpi:hover{box-shadow:var(--shadow-lg);transform:translateY(-3px) scale(1.02);border-color:var(--accent)}
+  .catkpi:hover:before{transform:scaleX(1)}
+  .catkpi .catname{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--tx2);font-weight:700}
+  .catkpi .catval{font-size:28px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums;color:var(--tx)}
+  .catkpi .catnote{font-size:11.5px;color:var(--tx2);margin-top:4px}
+  .catkpi .catbar{height:7px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-top:12px}
+  .catkpi .catbar .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .6s cubic-bezier(0.4, 0, 0.2, 1)}
+  .catkpi .catpct{font-size:11px;color:var(--tx3);margin-top:5px;text-align:right;font-weight:600}
 
   /* ── filter bar ── */
   .filterbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -183,49 +218,73 @@
   /* ── modal ── */
   .modal{
     position:fixed;inset:0;
-    background:rgba(10,20,35,.5);
+    background:rgba(10,20,35,.65);
     z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;
-    backdrop-filter:blur(3px);
+    backdrop-filter:blur(6px);
+    animation:fadeIn .2s ease-out;
+  }
+  @keyframes fadeIn{
+    from{opacity:0}
+    to{opacity:1}
   }
   .modal-box{
-    background:#fff;border-radius:18px;max-width:960px;width:100%;max-height:84vh;
-    display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(13,27,42,.22);
+    background:#fff;border-radius:20px;max-width:960px;width:100%;max-height:84vh;
+    display:flex;flex-direction:column;
+    box-shadow:0 32px 80px rgba(13,27,42,.35);
     border:1px solid var(--line);
+    animation:slideUp .3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes slideUp{
+    from{transform:translateY(20px);opacity:0}
+    to{transform:translateY(0);opacity:1}
   }
   .modal-head{
-    display:flex;align-items:center;gap:12px;
-    padding:18px 24px;border-bottom:1px solid var(--line);
-    background:linear-gradient(135deg,#f7f9ff,#fff);
-    border-radius:18px 18px 0 0;
+    display:flex;align-items:center;gap:14px;
+    padding:20px 26px;border-bottom:2px solid var(--line);
+    background:linear-gradient(135deg,#f3e8ff,#faf5ff);
+    border-radius:20px 20px 0 0;
+    position:relative;overflow:hidden;
   }
-  .modal-head h3{margin:0;font-size:15px;font-weight:700;color:var(--tx)}
+  .modal-head:before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+  }
+  .modal-head h3{margin:0;font-size:16px;font-weight:800;color:var(--tx);letter-spacing:.02em}
   .modal-head .grow{flex:1}
-  .modal-body{padding:16px 24px 24px;overflow:auto}
+  .modal-body{padding:20px 26px 26px;overflow:auto}
 
   /* ── grid & cards ── */
-  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(370px,1fr));margin-bottom:22px}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));margin-bottom:26px}
 
   .card{
     background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:22px 24px;box-shadow:var(--shadow);transition:box-shadow .2s;
+    padding:26px 28px;box-shadow:var(--shadow);
+    transition:all .25s cubic-bezier(0.4, 0, 0.2, 1);
+    position:relative;overflow:hidden;
+  }
+  .card:before{
+    content:"";position:absolute;top:0;right:0;width:180px;height:180px;
+    background:radial-gradient(circle,rgba(139,92,246,.03),transparent);
+    pointer-events:none;
   }
   .card:hover{box-shadow:var(--shadow-md)}
 
   .card h2{
-    font-size:11px;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--tx3);margin:0 0 18px;font-weight:700;
-    display:flex;align-items:center;gap:7px;
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--tx3);margin:0 0 20px;font-weight:700;
+    display:flex;align-items:center;gap:8px;
   }
   .card h2::before{
-    content:"";display:inline-block;width:3px;height:14px;
+    content:"";display:inline-block;width:4px;height:16px;
     background:linear-gradient(180deg,var(--accent),var(--accent2));
-    border-radius:3px;flex-shrink:0;
+    border-radius:4px;flex-shrink:0;
+    box-shadow:0 2px 8px rgba(139,92,246,.4);
   }
 
   /* ── bar charts inside cards ── */
   .bars{display:flex;flex-direction:column;gap:11px}
-  .bar{display:grid;grid-template-columns:120px 1fr 64px;gap:12px;align-items:center;font-size:13px}
-  .bar .name{color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 32px;gap:12px;align-items:center;font-size:13px}
+  .bar .name{color:var(--tx2);overflow-wrap:anywhere;line-height:1.35}
   .bar .track{height:9px;background:var(--bg2);border-radius:99px;overflow:hidden}
   .bar .fill{height:100%;border-radius:99px}
   .bar .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--tx);font-weight:700;font-size:13px}
@@ -242,26 +301,38 @@
   /* ── tables ── */
   table{width:100%;border-collapse:collapse;font-size:13px}
   th{
-    text-align:left;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
-    color:var(--tx3);font-weight:700;padding:10px 13px;
+    text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--tx3);font-weight:700;padding:12px 14px;
     border-bottom:2px solid var(--line);white-space:nowrap;
-    background:var(--panel2);position:sticky;top:0;z-index:1;
+    background:linear-gradient(135deg,var(--panel2),#fff);position:sticky;top:0;z-index:1;
   }
-  td{padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--tx)}
+  td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--tx);transition:background .15s}
   tr:last-child td{border-bottom:none}
-  tbody tr:hover td{background:#f4f7fb}
+  tbody tr:hover td{background:#f8fafc}
   tbody tr:nth-child(even) td{background:#fafbfd}
+  tbody tr:nth-child(even):hover td{background:#f1f5f9}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  
+  /* Linhas da tabela de unidades clicáveis */
+  .tun tbody tr{cursor:pointer;transition:all .2s}
+  .tun tbody tr:hover{background:linear-gradient(90deg,#f3e8ff,#faf5ff)!important;transform:translateX(4px)}
+  .tun tbody tr:hover td:first-child{color:var(--accent);font-weight:700}
+  .tun tbody tr td:first-child{position:relative;padding-left:20px}
+  .tun tbody tr td:first-child:before{
+    content:"▸";position:absolute;left:6px;color:var(--accent);
+    opacity:0;transition:opacity .2s;font-size:14px;
+  }
+  .tun tbody tr:hover td:first-child:before{opacity:1}
 
   /* ── tags ── */
   .tag{
-    display:inline-flex;align-items:center;gap:4px;
-    padding:3px 10px;border-radius:99px;
-    font-size:11px;font-weight:700;letter-spacing:.04em;
+    display:inline-flex;align-items:center;gap:5px;
+    padding:4px 11px;border-radius:99px;
+    font-size:11px;font-weight:700;letter-spacing:.05em;
+    box-shadow:0 1px 3px rgba(0,0,0,.08);
   }
-  .tag.e{background:var(--in-lt);color:#047857}
-  .tag.s{background:var(--out-lt);color:#be123c}
-  .tag.w{background:#fee2e2;color:#b91c1c}
+  .tag.e{background:linear-gradient(135deg,#e0f2fe,#ccfbf1);color:#0e7490;border:1px solid #67e8f9}
+  .tag.s{background:linear-gradient(135deg,#ffe4e8,#fce7f3);color:#be123c;border:1px solid #fda4af}
 
   /* ── scroll ── */
   .scroll{max-height:460px;overflow:auto}
@@ -298,13 +369,19 @@
 
   /* ── day bar ── */
   .daybar{
-    display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:22px;
-    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    padding:20px 24px;box-shadow:var(--shadow);
-    border-left:4px solid var(--accent);
+    display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-bottom:26px;
+    background:linear-gradient(135deg,#f3e8ff,#fff);
+    border:1px solid #e9d5ff;border-radius:var(--radius);
+    padding:24px 28px;box-shadow:var(--shadow-md);
+    border-left:5px solid var(--accent);position:relative;overflow:hidden;
   }
-  .daybar-label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:8px;font-weight:700}
-  .daybar-info{font-size:13px;color:var(--tx2);line-height:1.65}
+  .daybar:before{
+    content:"";position:absolute;top:0;right:0;width:200px;height:200px;
+    background:radial-gradient(circle,rgba(139,92,246,.08),transparent);
+    pointer-events:none;
+  }
+  .daybar-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);margin-bottom:10px;font-weight:700}
+  .daybar-info{font-size:13.5px;color:var(--tx2);line-height:1.75}
   .daybar-info b{color:var(--tx);font-variant-numeric:tabular-nums;font-weight:700}
 
   /* ── rowhead ── */
@@ -335,14 +412,28 @@
 
   /* ── print checkbox ── */
   .pchk{
-    display:flex;gap:11px;align-items:flex-start;
-    padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);
-    margin-bottom:9px;cursor:pointer;transition:border-color .15s,background .15s;
-    background:#fff;
+    display:flex;gap:12px;align-items:flex-start;
+    padding:14px 16px;border:2px solid var(--line);border-radius:var(--radius-sm);
+    margin-bottom:10px;cursor:pointer;
+    transition:all .25s cubic-bezier(0.4, 0, 0.2, 1);
+    background:linear-gradient(135deg,#fff,#fafbfd);
+    position:relative;overflow:hidden;
   }
-  .pchk input{margin-top:3px;width:16px;height:16px;accent-color:var(--accent)}
-  .pchk small{color:var(--tx2);font-size:12px}
-  .pchk:hover{border-color:var(--accent);background:var(--accent-lt)}
+  .pchk:before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+    background:linear-gradient(180deg,var(--accent),var(--accent2));
+    transform:scaleY(0);transition:transform .3s;
+  }
+  .pchk input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+  .pchk small{color:var(--tx2);font-size:12px;line-height:1.5}
+  .pchk b{color:var(--tx);display:block;margin-bottom:3px;font-size:13.5px}
+  .pchk:hover{
+    border-color:var(--accent);
+    background:linear-gradient(135deg,var(--accent-lt),#fff);
+    box-shadow:var(--shadow-md);transform:translateX(3px);
+  }
+  .pchk:hover:before{transform:scaleY(1)}
+  .pchk input:checked ~ span b{color:var(--accent)}
 
   /* ── toolbar ── */
   .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
@@ -377,29 +468,108 @@
   /* ── print ── */
   #printDay{display:none}
   @media print{
-    @page{size:A4 portrait;margin:12mm 11mm}
-    html,body{background:#fff!important;color:#111!important;font-size:11px}
+    @page{size:A4 portrait;margin:12mm 14mm}
+    html,body{background:#fff!important;color:#1a1a1a!important;font-size:10.5px;line-height:1.4;margin:0;padding:0}
     header,main,footer,.no-print{display:none!important}
-    #printDay{display:block!important}
-    #printDay .sheet-head{border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-end}
-    #printDay .sheet-head h2{margin:0;font-size:14px;letter-spacing:.05em;text-transform:uppercase}
-    #printDay .sheet-head .right{margin-left:auto;text-align:right;font-size:9.5px;color:#333}
-    #printDay .sheet-sub{font-size:11px;color:#333;margin-bottom:8px}
-    #printDay .tot{display:flex;gap:7px;margin:8px 0 10px}
-    #printDay .tot>div{border:1px solid #999;border-radius:3px;padding:6px 9px;flex:1}
-    #printDay .tot span{display:block;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:#444}
-    #printDay .tot b{font-size:15px;font-variant-numeric:tabular-nums}
-    #printDay table{width:100%;border-collapse:collapse;font-size:10px}
-    #printDay th{background:#eee;border:1px solid #999;padding:4px 5px;font-size:8.5px;text-transform:uppercase;letter-spacing:.05em;color:#222;white-space:normal}
-    #printDay td{border:1px solid #bbb;padding:4px 5px;color:#111;vertical-align:top}
-    #printDay td.num{text-align:right;font-variant-numeric:tabular-nums}
-    #printDay tfoot td{background:#f5f5f5;font-weight:700}
+    #printDay{display:block!important;font-family:'Inter',Arial,sans-serif;page-break-before:avoid}
+    
+    /* Cabeçalho profissional */
+    #printDay .sheet-head{
+      border-bottom:3px solid #2d3748;
+      padding:0 0 10px;margin:0 0 14px;
+      display:flex;gap:14px;align-items:flex-end;
+      page-break-inside:avoid;
+      page-break-after:avoid;
+    }
+    #printDay .sheet-head h2{
+      margin:0;font-size:18px;letter-spacing:.05em;text-transform:uppercase;
+      font-weight:800;color:#1a1a1a;
+    }
+    #printDay .sheet-head .subtitle{
+      font-size:10px;color:#4a5568;margin-top:3px;font-weight:500;
+    }
+    #printDay .sheet-head .right{
+      margin-left:auto;text-align:right;font-size:10px;color:#2d3748;
+      border:1px solid #cbd5e0;padding:6px 12px;border-radius:4px;
+      background:#f7fafc;
+    }
+    #printDay .sheet-head .right .dia{font-size:14px;font-weight:700;margin-bottom:2px;color:#1a1a1a}
+    #printDay .sheet-head .right .semana{font-size:9px;color:#4a5568}
+    
+    #printDay .sheet-sub{font-size:10px;color:#4a5568;margin-bottom:10px;line-height:1.5}
+    
+    /* KPIs discretos */
+    #printDay .tot{display:flex;gap:8px;margin:10px 0 14px;page-break-inside:avoid}
+    #printDay .tot>div{
+      border:1.5px solid #cbd5e0;border-radius:4px;padding:8px 10px;flex:1;
+      background:#f7fafc;position:relative;
+    }
+    #printDay .tot>div:before{
+      content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+      background:#2d3748;border-radius:4px 0 0 4px;
+    }
+    #printDay .tot span{
+      display:block;font-size:7.5px;letter-spacing:.08em;
+      text-transform:uppercase;color:#4a5568;font-weight:700;margin-bottom:4px;
+    }
+    #printDay .tot b{font-size:16px;font-variant-numeric:tabular-nums;color:#1a1a1a;font-weight:800}
+    
+    /* Tabelas elegantes */
+    #printDay table{width:100%;border-collapse:collapse;font-size:9.5px;margin-top:8px;page-break-inside:auto}
+    #printDay thead{background:#2d3748}
+    #printDay th{
+      background:#2d3748;color:#fff;border:none;padding:7px 8px;
+      font-size:8px;text-transform:uppercase;letter-spacing:.06em;
+      font-weight:700;white-space:normal;
+    }
+    
+    #printDay td{
+      border-bottom:1px solid #e2e8f0;border-left:none;border-right:none;
+      padding:6px 8px;color:#1a1a1a;vertical-align:top;
+    }
+    #printDay tbody tr:nth-child(odd) td{background:#fff}
+    #printDay tbody tr:nth-child(even) td{background:#f7fafc}
+    #printDay td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+    
+    #printDay tfoot td{
+      background:#f7fafc;font-weight:800;padding:8px;
+      border-top:2px solid #2d3748;color:#1a1a1a;
+    }
+    
     #printDay tr{break-inside:avoid;page-break-inside:avoid}
-    #printDay .none{padding:16px 0;color:#444;font-size:11px;text-align:center;border:1px dashed #999}
-    #printDay .stamp{margin-top:10px;border-top:1px solid #ccc;padding-top:4px;font-size:8.5px;color:#555}
-    #printDay .rep{margin-top:4px}
-    #printDay .rep + .rep{break-before:page;page-break-before:always}
-    #printDay .rep h3{margin:0 0 3px;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+    
+    #printDay .none{
+      padding:18px;color:#718096;font-size:10.5px;text-align:center;
+      border:1.5px dashed #cbd5e0;border-radius:4px;background:#f7fafc;
+    }
+    
+    /* Rodapé discreto */
+    #printDay .stamp{
+      margin-top:14px;padding-top:8px;
+      border-top:1px solid #e2e8f0;
+      font-size:7.5px;color:#718096;
+      display:flex;justify-content:space-between;align-items:center;
+      page-break-inside:avoid;
+    }
+    #printDay .stamp:before{
+      content:"Hospital EANC - Almoxarifado";font-size:8px;font-weight:700;color:#2d3748;
+    }
+    
+    /* Separação de páginas */
+    #printDay .rep{margin-top:0;page-break-inside:avoid;page-break-before:avoid}
+    #printDay .rep:first-child{page-break-before:avoid}
+    #printDay .rep + .rep{break-before:page;page-break-before:always;padding-top:0}
+    #printDay .rep h3{
+      margin:0 0 10px;font-size:13px;letter-spacing:.04em;
+      text-transform:uppercase;color:#2d3748;font-weight:800;
+      padding-bottom:6px;border-bottom:2px solid #2d3748;
+      page-break-after:avoid;
+    }
+    
+    /* Valores com destaque sutil */
+    #printDay .badge-in{color:#2c5282;font-weight:700}
+    #printDay .badge-out{color:#742a2a;font-weight:700}
+    #printDay .badge-saldo{color:#1a1a1a;font-weight:800}
   }
 </style>
 </head>
@@ -414,7 +584,7 @@
   <div class="no-print" style="display:flex;align-items:center;gap:6px">
     <span class="dot" id="dot"></span><span id="status" style="color:rgba(255,255,255,.75);font-size:12px">carregando</span>
   </div>
-  <button id="btnPrint" title="Escolha os relatórios para imprimir em A4: materiais em estoque e/ou saídas do dia escolhido">🖨 Imprimir / PDF</button>
+  <button id="btnPrint" title="Escolha os relatórios para imprimir em A4: materiais em estoque e/ou saídas do dia escolhido">🖨️ Imprimir PDF</button>
   <button id="btnRefresh" class="no-print">↻ Atualizar</button>
   <a id="btnSheet" class="no-print btn-sheet" href="https://docs.google.com/spreadsheets/d/10sSBBme80vMyg8eBXnECR6eTs2PmxsmTxWtGDRBg7cY/edit?gid=1149444367" target="_blank" rel="noopener">↗ Planilha</a>
 </header>
@@ -436,17 +606,22 @@
   <section class="kpis" id="kpis"></section>
 
   <section class="card" style="margin-bottom:22px">
+    <h2>Quantidades por unidade · clique para ver detalhes</h2>
+    <div class="scroll">
+      <table class="tun">
+        <thead><tr><th>Unidade</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th></tr></thead>
+        <tbody id="tblUn"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:22px">
     <div class="rowhead" style="flex-wrap:wrap">
       <h2>Estoque por categoria</h2>
       <div class="grow"></div>
       <div class="filterbar">
         <label for="fShelf">Local no almoxarifado</label>
         <select id="fShelf" title="Filtra pelo LOCAL ALMOXARIFADO da planilha"><option value="">Todos os locais</option></select>
-        <label for="fMetric">Contar por</label>
-        <select id="fMetric" title="Escolhe o valor mostrado em cada categoria">
-          <option value="itens">Itens distintos</option>
-          <option value="qtd">Quantidade lançada</option>
-        </select>
       </div>
     </div>
     <div class="sub" id="catInfo" style="margin-bottom:12px"></div>
@@ -455,7 +630,7 @@
 
   <section class="grid">
     <div class="card">
-      <h2>Movimentação por dia — entradas × saídas</h2>
+      <h2>Lançamentos por dia — entradas × saídas</h2>
       <svg class="chart-svg" id="chartDay" viewBox="0 0 620 230" preserveAspectRatio="none" style="height:230px"></svg>
       <div class="legend">
         <span><i style="background:var(--in)"></i>Entradas</span>
@@ -463,11 +638,11 @@
       </div>
     </div>
     <div class="card">
-      <h2>Quem retirou material</h2>
+      <h2>Quem retirou (nº de saídas)</h2>
       <div class="bars" id="chartEmp"></div>
     </div>
     <div class="card">
-      <h2>Materiais mais movimentados</h2>
+      <h2>Materiais mais movimentados (nº de lançamentos)</h2>
       <div class="bars" id="chartMat"></div>
     </div>
   </section>
@@ -506,7 +681,7 @@
 
   <section class="grid">
     <div class="card">
-      <h2>Somatório acumulado ao longo do tempo</h2>
+      <h2>Lançamentos acumulados ao longo do tempo</h2>
       <svg class="chart-svg" id="chartAcum" viewBox="0 0 620 190" preserveAspectRatio="none"></svg>
       <div class="legend">
         <span><i style="background:var(--in)"></i>Entradas acumuladas</span>
@@ -515,7 +690,7 @@
     </div>
   </section>
 
-  <footer>Fonte: planilha “LISTA” no Google Sheets · leitura pública via CSV (inclui linhas ocultas ou filtradas) · os números são recalculados a cada carga · o Google pode atrasar a atualização em até ~5 min; use “Atualizar agora”</footer>
+  <footer>Fonte: planilha “LISTA” no Google Sheets · leitura pública via CSV (inclui linhas ocultas ou filtradas) · os números são recalculados a cada carga · o Google pode atrasar a atualização em até ~5 min; use “Atualizar”</footer>
 </main>
 
 <section id="printDay"></section>
@@ -550,7 +725,7 @@
       <div id="catModalInfo" class="sub" style="margin-bottom:10px"></div>
       <div class="scroll">
         <table>
-          <thead><tr><th>Material</th><th>Un.</th><th class="num">Entradas</th>
+          <thead id="catModalHead"><tr><th>Material</th><th>Categoria/Un.</th><th class="num">Entradas</th>
                      <th class="num">Saídas</th><th class="num">Saldo</th><th>Local</th></tr></thead>
           <tbody id="catModalTbl"></tbody>
         </table>
@@ -560,19 +735,31 @@
 </div>
 
 <div id="printModal" class="modal" style="display:none">
-  <div class="modal-box" style="max-width:460px">
+  <div class="modal-box" style="max-width:520px">
     <div class="modal-head">
-      <h3>Imprimir relatórios</h3>
+      <h3>🖨️ Imprimir Relatórios</h3>
       <div class="grow"></div>
-      <button id="printModalClose" class="small">Cancelar</button>
+      <button id="printModalClose" class="small">✕ Cancelar</button>
     </div>
     <div class="modal-body">
-      <div id="printModalInfo" class="sub" style="margin-bottom:12px"></div>
-      <label class="pchk"><input type="checkbox" id="prEstoque"> <span><b>Materiais em estoque</b><br><small>Saldo atual de cada material</small></span></label>
-      <label class="pchk"><input type="checkbox" id="prSaidas"> <span><b>Saídas do dia</b><br><small id="prSaidasSub"></small></span></label>
-      <div id="printModalErr" style="color:var(--bad);font-size:12px;margin-top:8px;display:none"></div>
-      <div class="toolbar" style="margin:16px 0 0;justify-content:flex-end">
-        <button id="printModalGo" class="primary">Imprimir / PDF</button>
+      <div id="printModalInfo" class="sub" style="margin-bottom:16px;font-size:13px"></div>
+      <label class="pchk">
+        <input type="checkbox" id="prEstoque">
+        <span>
+          <b>📦 Materiais em Estoque</b>
+          <small>Saldo atual de cada material com entradas, saídas e estoque disponível</small>
+        </span>
+      </label>
+      <label class="pchk">
+        <input type="checkbox" id="prSaidas">
+        <span>
+          <b>📤 Saídas do Dia</b>
+          <small id="prSaidasSub"></small>
+        </span>
+      </label>
+      <div id="printModalErr" style="color:var(--bad);font-size:12.5px;margin-top:10px;padding:10px 14px;background:var(--bad-lt);border-radius:var(--radius-sm);border:1px solid #fecaca;display:none"></div>
+      <div class="toolbar" style="margin:20px 0 0;justify-content:flex-end">
+        <button id="printModalGo" class="primary">🖨️ Gerar Relatório</button>
       </div>
     </div>
   </div>
@@ -597,6 +784,7 @@ function gvizDate(v){
 }
 
 const $ = id => document.getElementById(id);
+const quem = r => [r.emp, r.empresa].map(v=>String(v||"").trim()).filter(Boolean).join(" · ");
 const normTipo = t => { t=(t||"").toUpperCase().trim(); return t.startsWith("SA") ? "SAÍDA" : (t.startsWith("ENT") ? "ENTRADA" : t); };
 const normKey = s => (s||"").toString().trim().toUpperCase().replace(/\s+/g," ");
 const esc = s => (s||"").toString().replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
@@ -617,65 +805,6 @@ const diaSemana = iso => {
 };
 
 /* ---------- carga dos dados ---------- */
-const APPS_URL = "https://script.google.com/macros/s/AKfycbwcWoojR7wfjIyg23J6WFhEyYg9QwK0qxecJ7ib10I0k5FrayY0_zsoFESAjfXM_CBITQ/exec";
-
-/* normaliza data DD/MM/AAAA (vinda do App da Web) para ISO */
-function normDataApp2(v){
-  const s = String(v||"").trim();
-  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s);
-  if(m) return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
-  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
-  const d = new Date(s);
-  if(!isNaN(d)) return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  return s;
-}
-
-/* tenta o App da Web (planilha correta, dados frescos) */
-function loadApps(){
-  return new Promise((resolve,reject)=>{
-    const cb = "__apps_" + Date.now();
-    const s = document.createElement("script");
-    const to = setTimeout(()=>{ cleanup(); reject(new Error("timeout")); }, 20000);
-    function cleanup(){ clearTimeout(to); delete window[cb]; s.remove(); }
-    window[cb] = resp => {
-      try{
-        if(!resp || resp.status !== "ok") throw new Error((resp && resp.message) || "erro no app");
-        const rows = resp.rows || [];
-        if(!Array.isArray(rows)) throw new Error("formato inesperado");
-        const out = rows.map(r=>{
-          const get = (name) => {
-            const key = Object.keys(r).find(k => normKey(k)===normKey(name));
-            return key ? r[key] : "";
-          };
-          return {
-            material: get("MATERIAL") || get("Material"),
-            un: get("UNID.") || get("UNID") || get("Unidade"),
-            tipo: normTipo(get("TIPO") || get("Tipo")),
-            qtd: parseFloat(get("QUANTIDADE") || get("Quantidade") || 0) || 0,
-            emp: (()=>{
-              const t = normTipo(get("TIPO") || get("Tipo"));
-              const nome = get("NOME") || get("Nome") || "";
-              const empresa = get("EMPRESA") || get("Empresa") || "";
-              return nome || "";
-            })(),
-            local: get("LOCAL ALMOXARIFADO") || get("Local"),
-            obs: get("OBSERVAÇÃO") || get("Observacao") || get("Obs"),
-            cat: get("CATEGORIA") || get("Categoria") || "",
-            data: normDataApp2(get("DATA") || get("Data"))
-          };
-        }).filter(o=>o.material && String(o.material).trim()!=="");
-        if(!out.length) throw new Error("sem linhas de almoxarifado");
-        window.__source = "apps";
-        cleanup();
-        resolve(out);
-      }catch(e){ cleanup(); reject(e); }
-    };
-    s.onerror = ()=>{ cleanup(); reject(new Error("network")); };
-    s.src = APPS_URL + "?callback=" + cb + "&nocache=" + Date.now();
-    document.head.appendChild(s);
-  });
-}
-
 function loadGviz(){
   return new Promise((resolve,reject)=>{
     const cb = "__gviz_" + Date.now();
@@ -873,6 +1002,16 @@ function cmpPrat(a,b){
 }
 
 /* ---------- cálculos ---------- */
+/* regra da LISTA: saída tem NOME e EMPRESA; entrada (inventário) não tem nenhum dos dois */
+function problemas(r){
+  const p=[];
+  const nome=String(r.emp||"").trim(), empresa=String(r.empresa||"").trim();
+  if(r.tipo==="SAÍDA"){ if(!nome) p.push("saída sem nome"); if(!empresa) p.push("saída sem empresa"); }
+  else if(r.tipo==="ENTRADA"){ if(nome||empresa) p.push("entrada com nome ou empresa"); }
+  else p.push("tipo vazio ou inválido");
+  if(!(r.qtd>0)) p.push("qtd inválida");
+  return p;
+}
 function compute(rows){
   const R = rows.map(o=>{
     const x = {...o, tipo:normTipo(o.tipo), qtd:Number(o.qtd)||0};
@@ -882,7 +1021,10 @@ function compute(rows){
   });
   const ent = R.filter(r=>r.tipo==="ENTRADA");
   const sai = R.filter(r=>r.tipo==="SAÍDA");
-  const sum = a => a.reduce((s,r)=>s+r.qtd,0);
+
+  // Soma das quantidades
+  const totalEnt = ent.reduce((s,r)=>s+r.qtd,0);
+  const totalSai = sai.reduce((s,r)=>s+r.qtd,0);
 
   const saldo = new Map();
   R.forEach(r=>{
@@ -896,9 +1038,9 @@ function compute(rows){
                       .sort((a,b)=>b.saldo-a.saldo);
   saldoArr.forEach(x=>{ delete x.localData; });
 
-  const group = (arr, keyFn) => {
+  const conta = (arr, keyFn) => {
     const m = new Map();
-    arr.forEach(r=>{ const k=keyFn(r)||"—"; m.set(k,(m.get(k)||0)+r.qtd); });
+    arr.forEach(r=>{ const k=keyFn(r)||"—"; m.set(k,(m.get(k)||0)+1); });
     return [...m.entries()].sort((a,b)=>b[1]-a[1]);
   };
 
@@ -906,7 +1048,7 @@ function compute(rows){
   R.forEach(r=>{
     if(!r.data) return;
     const cur = porDia.get(r.data) || {e:0,s:0};
-    if(r.tipo==="ENTRADA") cur.e+=r.qtd; else if(r.tipo==="SAÍDA") cur.s+=r.qtd;
+    if(r.tipo==="ENTRADA") cur.e++; else if(r.tipo==="SAÍDA") cur.s++;
     porDia.set(r.data,cur);
   });
   const dias = [...porDia.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
@@ -917,7 +1059,7 @@ function compute(rows){
   const qtdRuim = R.filter(r=>!(r.qtd>0)).length;
   const datas = R.map(r=>r.data).filter(Boolean).sort();
   const ultima = datas[datas.length-1] || "";
-  const diasSemMov = ultima ? Math.floor((Date.now()-new Date(ultima+"T12:00:00"))/86400000) : null;
+  const diasSemMov = ultima ? Math.round((new Date(hojeISO()+"T12:00:00")-new Date(ultima+"T12:00:00"))/86400000) : null;
 
   const grafias = new Map();
   R.forEach(r=>{
@@ -943,14 +1085,31 @@ function compute(rows){
     .map(x=>({...x, itens:x.materials.size}))
     .sort((a,b)=> ra(a.cat)-ra(b.cat) || b.itens-a.itens);
 
-  return {R, ent, sai, totEnt:sum(ent), totSai:sum(sai), porCat,
-          saldoArr, porDia:dias,           porEmp:group(sai,r=>r.emp).filter(([k])=>k && k!=="—"),
-          porMat:group(R,r=>r.material), pessoas, nMateriais:materiais.size,
+  const semEmpresa = sai.filter(r=>!String(r.empresa||"").trim()).length;
+  const entComNome = ent.filter(r=>quem(r)).length;
+  const semTipo = R.filter(r=>r.tipo!=="ENTRADA" && r.tipo!=="SAÍDA").length;
+  const pendentes = R.filter(r=>problemas(r).length).length;
+
+  return {R, ent, sai, totalEnt, totalSai, porCat, semEmpresa, entComNome, semTipo, pendentes,
+          saldoArr, porDia:dias, porEmp:conta(sai,quem).filter(([k])=>k!=="—"),
+          porMat:conta(R,r=>String(r.material).trim()), pessoas, nMateriais:materiais.size,
           semResp, qtdRuim, ultima, diasSemMov, variantes,
           comSaldo: saldoArr.filter(x=>x.saldo>0).length};
 }
 
 /* ---------- render ---------- */
+/* soma cada unidade à parte; sinal -1 subtrai (saídas no estoque) */
+function porUnidade(rows, sinal){
+  const m = new Map();
+  rows.forEach(r=>{
+    const u = normKey(r.un||"un");
+    const s = sinal ? sinal(r) : 1;
+    if(s) m.set(u, (m.get(u)||0) + s*r.qtd);
+  });
+  return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([u,v])=>`${fmt(Math.round(v*100)/100)} ${esc(u)}`);
+}
+const sinalEstoque = r => r.tipo==="ENTRADA" ? 1 : (r.tipo==="SAÍDA" ? -1 : 0);
+const linhasUn = a => a.length ? a.map(t=>`<div class="un">${t}</div>`).join("") : "0";
 function kpi(cls,label,value,note,key){
   const click = key ? ` role="button" tabindex="0" title="Clique para ver o detalhe" onclick="openDetModal('${key}')"` : "";
   return `<div class="kpi ${cls||""}"${key?` data-kpi="${key}"`: ""}${click}><div class="label">${label}</div>
@@ -961,16 +1120,33 @@ function kpi(cls,label,value,note,key){
 
 function render(d){
   $("kpis").innerHTML = [
-    kpi("in","Entradas", fmt(d.totEnt), `${d.ent.length} lançamento(s) · total geral`,"entradas"),
-    kpi("out","Saídas", fmt(d.totSai), `${d.sai.length} lançamento(s) · total geral`,"saidas"),
-    kpi("","Estoque", fmt(d.totEnt-d.totSai), `${d.comSaldo} material(is) com saldo · total geral`,"saldo"),
+    kpi("in","Entradas", `<div class="value"><div class="un">${linhasUn(porUnidade(d.ent))}</div></div>`, `${fmt(d.ent.length)} lançamento(s)`,"entradas"),
+    kpi("out","Saídas", `<div class="value"><div class="un">${linhasUn(porUnidade(d.sai))}</div></div>`, `${fmt(d.sai.length)} lançamento(s)`,"saidas"),
+    kpi("","Estoque", `<div class="value"><div class="un">${linhasUn(porUnidade(d.R, sinalEstoque))}</div></div>`, `${fmt(d.comSaldo)} material(is) com saldo`,"saldo"),
     kpi("","Materiais", d.nMateriais, "itens distintos na lista","materiais"),
     kpi("","Pessoas que retiraram", d.pessoas, "responsáveis distintos","pessoas"),
     kpi(d.diasSemMov!==null && d.diasSemMov>7 ? "bad":"", "Último lançamento",
         d.ultima?dtBR(d.ultima):"—", d.diasSemMov===null?"sem data":`${d.diasSemMov} dia(s) atrás`,"ultimo"),
-    kpi(d.semResp||d.qtdRuim ? "bad":"in","Pendências de registro",
-        (d.semResp+d.qtdRuim), `sem responsável: ${d.semResp} · qtd inválida: ${d.qtdRuim}`,"pendencias")
+    kpi(d.pendentes ? "bad":"in","Pendências de registro",
+        fmt(d.pendentes), "lançamentos a corrigir","pendencias")
   ].join("");
+
+  const un = new Map();
+  d.R.forEach(r=>{
+    const u = normKey(r.un||"un");
+    const c = un.get(u) || {e:0,s:0};
+    if(r.tipo==="ENTRADA") c.e+=r.qtd; else if(r.tipo==="SAÍDA") c.s+=r.qtd;
+    un.set(u,c);
+  });
+  const n2 = v => fmt(Math.round(v*100)/100);
+  $("tblUn").innerHTML = [...un.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([u,c])=>
+    `<tr data-unidade="${esc(u)}" role="button" tabindex="0" title="Clique para ver os materiais desta unidade">
+      <td><b>${esc(u)}</b></td>
+      <td class="num" style="color:#0ea5e9">${n2(c.e)}</td>
+      <td class="num" style="color:#f43f5e">${n2(c.s)}</td>
+      <td class="num"><b style="color:${(c.e-c.s)>0?'#0ea5e9':((c.e-c.s)<0?'#f43f5e':'var(--tx2)')}">${n2(c.e-c.s)}</b></td>
+    </tr>`).join("")
+    || `<tr><td colspan="4" class="empty">sem dados</td></tr>`;
 
   const cats = d.porCat || [];
   const qtdTxt = x => {
@@ -981,25 +1157,19 @@ function render(d){
     return parts.length ? parts.join(" · ") : "sem quantidade lançada";
   };
   const totalItensCat = cats.reduce((s,x)=>s+(x.itens||0),0) || 1;
-  const totalQtdCat = cats.reduce((s,x)=>s+Math.max(0,x.qtd||0),0) || 1;
   $("catKpis").innerHTML = cats.map(x=>{
-    const porQtd = metricSel === "qtd";
-    const base = porQtd ? Math.max(0,x.qtd||0) : (x.itens||0);
-    const pct = Math.round(base / (porQtd ? totalQtdCat : totalItensCat) * 100);
-    const valor = porQtd ? fmt(Math.round((x.qtd||0)*100)/100) : fmt(x.itens||0);
-    const nota = porQtd ? `${fmt(x.itens||0)} item(ns) distinto(s)` : `qtd: ${qtdTxt(x)}`;
+    const pct = Math.round((x.itens||0) / totalItensCat * 100);
     return `<div class="catkpi" data-cat="${esc(x.cat)}">`+
-      `<div class="catname">${esc(x.cat)}</div><div class="catval">${valor}</div>`+
-      `<div class="catnote">${nota}</div>`+
+      `<div class="catname">${esc(x.cat)}</div><div class="catval">${fmt(x.itens||0)}</div>`+
+      `<div class="catnote">qtd: ${qtdTxt(x)}</div>`+
       `<div class="catbar"><div class="fill" style="width:${pct}%"></div></div>`+
-      `<div class="catpct">${pct}% do ${porQtd ? "total em quantidade" : "total de itens"}</div></div>`;
+      `<div class="catpct">${pct}% do total de itens</div></div>`;
   }).join("") || `<div class="empty">sem dados</div>`;
   const infoEl = $("catInfo");
   if(infoEl){
     const nRows = (d.R||[]).length;
     infoEl.textContent = (shelfSel !== null ? shelfLabel(shelfSel) : "Todos os locais") + " · "
-      + fmt(nRows) + " lançamento(s) · " + cats.length + " categoria(s) · "
-      + (metricSel === "qtd" ? "valores em quantidade lançada" : "valores em itens distintos");
+      + fmt(nRows) + " lançamento(s) · " + cats.length + " categoria(s) · valores em itens distintos";
   }
 
   /* gráfico por dia */
@@ -1057,7 +1227,10 @@ function render(d){
 
   /* alertas */
   const al = [];
-  if(d.semResp) al.push(`${d.semResp} saída(s) sem responsável.`);
+  if(d.semResp) al.push(`${d.semResp} saída(s) sem nome.`);
+  if(d.semEmpresa) al.push(`${d.semEmpresa} saída(s) sem empresa.`);
+  if(d.entComNome) al.push(`${d.entComNome} entrada(s) com nome ou empresa preenchidos.`);
+  if(d.semTipo) al.push(`${d.semTipo} lançamento(s) com TIPO vazio ou inválido.`);
   if(d.qtdRuim) al.push(`${d.qtdRuim} lançamento(s) com quantidade vazia ou zero.`);
   d.variantes.slice(0,4).forEach(v=>al.push(`Mesmo material com grafias diferentes: ${v.map(x=>`“${esc(x)}”`).join(" × ")}.`));
   if(d.diasSemMov!==null && d.diasSemMov>7) al.push(`Sem lançamento há ${d.diasSemMov} dias.`);
@@ -1065,7 +1238,7 @@ function render(d){
   neg.forEach(x=>al.push(`Saldo negativo em “${esc(x.material)}” (${fmt(x.saldo)} ${esc(x.un)}) — saída maior que a entrada.`));
   $("alerts").innerHTML = al.length
     ? al.map(t=>`<li><i></i><span>${t}</span></li>`).join("")
-    : `<li class="ok"><i></i><span>Planilha em ordem: toda saída tem responsável.</span></li>`;
+    : `<li class="ok"><i></i><span>Planilha em ordem: nenhum problema encontrado.</span></li>`;
 
   window.__rows = d.R.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
   window.__data = d;
@@ -1075,12 +1248,25 @@ function render(d){
 
 function renderMov(){
   const q = normKey($("q").value);
-  const rows = (window.__rows||[]).filter(r=>!q || [r.material,r.cat,r.emp,r.local,localLabel(r.local),r.obs,r.data].map(normKey).join(" ").includes(q));
-  $("tblMov").innerHTML = rows.slice(0,200).map(r=>`<tr>
+  const rows = (window.__rows||[]).filter(r=>!q || [r.material,r.cat,r.emp,r.empresa,r.local,localLabel(r.local),r.obs,r.data].map(normKey).join(" ").includes(q));
+  const limite = 200;
+  const mostrando = rows.slice(0,limite);
+  $("tblMov").innerHTML = mostrando.map(r=>`<tr>
     <td>${dtBR(r.data)}</td><td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
     <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-    <td>${esc(r.emp)}</td><td>${esc(localLabel(r.local)||"—")}</td><td>${esc(r.obs)}</td></tr>`).join("")
+    <td>${esc(quem(r))}</td><td>${esc(localLabel(r.local)||"—")}</td><td>${esc(r.obs)}</td></tr>`).join("")
     || `<tr><td colspan="8" class="empty">nenhum lançamento</td></tr>`;
+  
+  // Atualiza o título da seção com contadores
+  const secTitle = document.querySelector('section.card h2');
+  if(secTitle && secTitle.textContent.includes('Últimas movimentações')){
+    const ent = mostrando.filter(r=>r.tipo==="ENTRADA").length;
+    const sai = mostrando.filter(r=>r.tipo==="SAÍDA").length;
+    let txt = `Últimas movimentações`;
+    if(rows.length > limite) txt += ` (mostrando ${limite} de ${fmt(rows.length)})`;
+    else if(rows.length > 0) txt += ` (${fmt(rows.length)} total)`;
+    secTitle.textContent = txt + ` · ${ent} entradas, ${sai} saídas`;
+  }
 }
 
 /* ---------- modal de categoria ---------- */
@@ -1102,15 +1288,45 @@ function openCatModal(cat){
   const qtxt = [...byUn.entries()].filter(([,v])=>Math.abs(v)>0).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]))
     .map(([u,v])=>`${fmt(Math.round(v*100)/100)} ${u}`).join(" · ");
   $("catModalInfo").textContent = rows.length + " lançamento(s) · " + arr.length + " material(is) distinto(s)" + (qtxt ? " · qtd: " + qtxt : " · sem quantidade lançada");
+  $("catModalHead").innerHTML = `<tr><th>Material</th><th>Un.</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Saldo</th><th>Local</th></tr>`;
   $("catModalTbl").innerHTML = arr.map(x=>`<tr>
     <td>${esc(x.material)}</td><td>${esc(x.un)}</td>
-    <td class="num" style="color:#34d399">${fmt(x.ent)}</td><td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
-    <td class="num" style="color:${(x.ent-x.sai)>0?'#34d399':((x.ent-x.sai)<0?'#fb7185':'var(--tx2)')};font-weight:600">${fmt(x.ent-x.sai)}</td>
+    <td class="num" style="color:#0ea5e9">${fmt(Math.round(x.ent*100)/100)}</td>
+    <td class="num" style="color:#f43f5e">${fmt(Math.round(x.sai*100)/100)}</td>
+    <td class="num" style="color:${(x.ent-x.sai)>0?'#0ea5e9':((x.ent-x.sai)<0?'#f43f5e':'var(--tx2)')};font-weight:700">${fmt(Math.round((x.ent-x.sai)*100)/100)}</td>
     <td>${esc(localLabel(x.local)||"—")}</td></tr>`).join("")
     || `<tr><td colspan="6" class="empty">sem itens</td></tr>`;
   $("catModal").style.display = "flex";
 }
 function closeCatModal(){ $("catModal").style.display = "none"; }
+
+/* ---------- modal de unidade ---------- */
+function openUnidadeModal(unidade){
+  const d = window.__data; if(!d) return;
+  const rows = d.R.filter(r=>normKey(r.un||"un")===normKey(unidade));
+  const groups = new Map();
+  rows.forEach(r=>{
+    const k = normKey(r.material);
+    const cur = groups.get(k) || {material:r.material, ent:0, sai:0, local:r.local, cat:r.cat};
+    if(r.tipo==="ENTRADA") cur.ent+=r.qtd; else if(r.tipo==="SAÍDA") cur.sai+=r.qtd;
+    if(!cur.local && r.local) cur.local = r.local;
+    groups.set(k,cur);
+  });
+  const arr = [...groups.values()].sort((a,b)=>(b.ent-b.sai)-(a.ent-a.sai));
+  $("catModalTitle").textContent = `Unidade: ${unidade} — ${arr.length} material(is)`;
+  const totalEnt = arr.reduce((s,x)=>s+x.ent,0);
+  const totalSai = arr.reduce((s,x)=>s+x.sai,0);
+  $("catModalInfo").textContent = `${rows.length} lançamento(s) · Entradas: ${fmt(Math.round(totalEnt*100)/100)} · Saídas: ${fmt(Math.round(totalSai*100)/100)} · Saldo: ${fmt(Math.round((totalEnt-totalSai)*100)/100)}`;
+  $("catModalHead").innerHTML = `<tr><th>Material</th><th>Categoria</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Saldo</th><th>Local</th></tr>`;
+  $("catModalTbl").innerHTML = arr.map(x=>`<tr>
+    <td>${esc(x.material)}</td><td>${esc(x.cat||"—")}</td>
+    <td class="num" style="color:#0ea5e9">${fmt(Math.round(x.ent*100)/100)}</td>
+    <td class="num" style="color:#f43f5e">${fmt(Math.round(x.sai*100)/100)}</td>
+    <td class="num" style="color:${(x.ent-x.sai)>0?'#0ea5e9':((x.ent-x.sai)<0?'#f43f5e':'var(--tx2)')};font-weight:700">${fmt(Math.round((x.ent-x.sai)*100)/100)}</td>
+    <td>${esc(localLabel(x.local)||"—")}</td></tr>`).join("")
+    || `<tr><td colspan="6" class="empty">sem itens</td></tr>`;
+  $("catModal").style.display = "flex";
+}
 
 /* ---------- modal de detalhe dos KPIs ---------- */
 function saldoDe(arr){
@@ -1132,7 +1348,7 @@ function openDetModal(kind){
   const movBody = arr => byDate(arr).map(r=>`<tr>
     <td>${dtBR(r.data)}</td><td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
     <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-    <td>${esc(r.emp)}</td><td>${esc(localLabel(r.local)||"—")}</td></tr>`).join("")
+    <td>${esc(quem(r))}</td><td>${esc(localLabel(r.local)||"—")}</td></tr>`).join("")
     || `<tr><td colspan="7" class="empty">nenhum lançamento</td></tr>`;
   const saldoTable = (arr, lastLabel) => {
     const head = `<tr><th>Material</th><th>Un.</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">${lastLabel}</th></tr>`;
@@ -1146,11 +1362,11 @@ function openDetModal(kind){
   let title="", info="", head="", body="";
   if(kind==="entradas"){
     title="Entradas";
-    info=`${d.ent.length} lançamento(s) · total ${fmt(d.totEnt)}`;
+    info=`${d.ent.length} lançamento(s) · ${porUnidade(d.ent).join(" · ")}`;
     head=movHead; body=movBody(d.ent);
   } else if(kind==="saidas"){
     title="Saídas";
-    info=`${d.sai.length} saída(s) · total ${fmt(d.totSai)}`;
+    info=`${d.sai.length} saída(s) · ${porUnidade(d.sai).join(" · ")}`;
     head=movHead; body=movBody(d.sai);
   } else if(kind==="saldo"){
     title="Estoque";
@@ -1165,14 +1381,14 @@ function openDetModal(kind){
     const m = new Map();
     d.sai.forEach(r=>{
       const k = normKey(r.emp); if(!k) return;
-      const cur = m.get(k) || {nome:r.emp, n:0, qtd:0, mats:new Set()};
-      cur.n++; cur.qtd+=r.qtd; cur.mats.add(normKey(r.material)); m.set(k,cur);
+      const cur = m.get(k) || {nome:r.emp, emps:new Set(), n:0, mats:new Set()};
+      cur.n++; if(String(r.empresa||"").trim()) cur.emps.add(String(r.empresa).trim()); cur.mats.add(normKey(r.material)); m.set(k,cur);
     });
-    const arr = [...m.values()].sort((a,b)=>b.qtd-a.qtd);
+    const arr = [...m.values()].sort((a,b)=>b.n-a.n);
     title="Pessoas que retiraram";
     info=`${arr.length} responsável(is) distinto(s) nas saídas`;
-    head=`<tr><th>Pessoa / empresa</th><th class="num">Saídas</th><th class="num">Qtd lançada</th><th class="num">Itens distintos</th></tr>`;
-    body=arr.map(x=>`<tr><td>${esc(x.nome)}</td><td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.qtd)}</td><td class="num">${fmt(x.mats.size)}</td></tr>`).join("")
+    head=`<tr><th>Pessoa</th><th>Empresa</th><th class="num">Saídas</th><th class="num">Itens distintos</th></tr>`;
+    body=arr.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc([...x.emps].join(", ")||"—")}</td><td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.mats.size)}</td></tr>`).join("")
       || `<tr><td colspan="4" class="empty">sem saídas com responsável</td></tr>`;
   } else if(kind==="ultimo"){
     const arr = rows.filter(r=>r.data===d.ultima);
@@ -1180,20 +1396,14 @@ function openDetModal(kind){
     info=d.ultima ? `${dtBR(d.ultima)}${d.diasSemMov===null?"":` · ${d.diasSemMov} dia(s) atrás`} · ${arr.length} lançamento(s)` : "sem data";
     head=movHead; body=movBody(arr);
   } else if(kind==="pendencias"){
-    const probs = r => {
-      const p=[];
-      if(r.tipo==="SAÍDA" && !normKey(r.emp)) p.push("sem responsável");
-      if(!(r.qtd>0)) p.push("qtd inválida");
-      return p;
-    };
-    const arr = rows.filter(r=>probs(r).length);
+    const arr = rows.filter(r=>problemas(r).length);
     title="Pendências de registro";
-    info=`sem responsável: ${d.semResp} · qtd inválida: ${d.qtdRuim}`;
-    head=`<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Problema</th><th>Pessoa</th></tr>`;
+    info=`${arr.length} lançamento(s) a corrigir`;
+    head=`<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Problema</th><th>Pessoa / empresa</th></tr>`;
     body=byDate(arr).map(r=>`<tr><td>${dtBR(r.data)}</td>
       <td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
       <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-      <td>${esc(probs(r).join(", "))}</td><td>${esc(r.emp)}</td></tr>`).join("")
+      <td>${esc(problemas(r).join(", "))}</td><td>${esc(quem(r))}</td></tr>`).join("")
       || `<tr><td colspan="7" class="empty">nenhuma pendência</td></tr>`;
   } else return;
   $("detModalTitle").textContent = title;
@@ -1277,28 +1487,9 @@ function buildDaySheet(){
   const iso = $("dayPick").value || diaPadrao();
   if(!$("dayPick").value) $("dayPick").value = iso;
   const rows = (window.__allRowsSorted || window.__rows || []).filter(r=>r.data===iso);
-  const d = window.__allData || window.__data;
-  const entDia = rows.filter(r=>r.tipo==="ENTRADA").reduce((s,r)=>s+r.qtd,0);
-  const saiDia = rows.filter(r=>r.tipo==="SAÍDA").reduce((s,r)=>s+r.qtd,0);
-  const acEnt = d ? (d.porDia||[]).filter(x=>x[0]<=iso).reduce((s,x)=>s+x[1].e,0) : 0;
-  const acSai = d ? (d.porDia||[]).filter(x=>x[0]<=iso).reduce((s,x)=>s+x[1].s,0) : 0;
-
-  const info = $("dayInfo");
-  if(rows.length){
-    info.innerHTML = `<b>${dtBR(iso)} (${diaSemana(iso)})</b> · ${fmt(rows.length)} lançamento(s)`
-      + ` · entradas <b>${fmt(entDia)}</b> · saídas <b>${fmt(saiDia)}</b>`
-      + ` · saldo do dia <b>${fmt(entDia-saiDia)}</b>`
-      + ` · acumulado até o dia: entradas <b>${fmt(acEnt)}</b> / saídas <b>${fmt(acSai)}</b>`
-      + `<br><span style="color:var(--tx3)">dias com lançamento na planilha: ${diasComMovimento().length}`
-      + (diasComMovimento().length===1 ? ` (${dtBR(diasComMovimento()[0])})` : ` (de ${dtBR(diasComMovimento()[0])} a ${dtBR(diasComMovimento().slice(-1)[0])})`)
-      + ` — as setas andam só entre eles</span>`;
-  } else {
-    info.innerHTML = `<b>${dtBR(iso)} (${diaSemana(iso)})</b> · nenhum lançamento neste dia`
-      + ` · acumulado até o dia: entradas <b>${fmt(acEnt)}</b> / saídas <b>${fmt(acSai)}</b>`
-      + `<br><span style="color:var(--tx3)">dias com lançamento na planilha: ${diasComMovimento().length}`
-      + (diasComMovimento().length===1 ? ` (${dtBR(diasComMovimento()[0])})` : ` (de ${dtBR(diasComMovimento()[0])} a ${dtBR(diasComMovimento().slice(-1)[0])})`)
-      + ` — as setas andam só entre eles</span>`;
-  }
+  $("dayInfo").innerHTML = `<b>${dtBR(iso)} (${diaSemana(iso)})</b> · `
+    + (rows.length ? `${fmt(rows.length)} lançamento(s) · <br>entradas: <b>${porUnidade(rows.filter(r=>r.tipo==="ENTRADA")).join(" · ")||"0"}</b><br>saídas: <b>${porUnidade(rows.filter(r=>r.tipo==="SAÍDA")).join(" · ")||"0"}</b>`
+                   : `nenhum lançamento neste dia`);
   updateNavState();
   return iso;
 }
@@ -1310,71 +1501,63 @@ function buildPrintSheet(sel){
   const rows = window.__allRowsSorted || window.__rows || [];
   const d = window.__allData || window.__data;
   let html = `<div class="sheet-head">
-    <div><h2>Almoxarifado EANC · Relatórios</h2>
-      <div style="font-size:10px;color:#333;margin-top:2px">folha emitida pelo painel de obra</div></div>
-    <div class="right"><div style="font-size:12px;font-weight:700">${dtBR(iso)}</div>
-      <div>${diaSemana(iso)}</div></div></div>`;
+    <div><h2>ALMOXARIFADO EANC</h2>
+      <div class="subtitle">Relatório de Controle de Materiais</div></div>
+    <div class="right">
+      <div class="dia">${dtBR(iso)}</div>
+      <div class="semana">${diaSemana(iso)}</div>
+    </div></div>`;
 
   if(sel.estoque){
     const estoque = (d ? (d.saldoArr||[]) : []).filter(x=>x.saldo>0).slice().sort(cmpPrat);
-    const totSaldo = estoque.reduce((s,x)=>s+x.saldo,0);
+    
     html += `<section class="rep">
-      <h3>Materiais em estoque</h3>
-      <div class="sheet-sub">Saldo atual por material (entradas menos saídas de toda a planilha LISTA). Ordenado pelo local do almoxarifado.</div>
-      <div class="tot">
-        <div><span>Materiais em estoque</span><b>${fmt(estoque.length)}</b></div>
-        <div><span>Saldo em estoque</span><b>${fmt(totSaldo)}</b></div>
-      </div>`;
+      <h3>Materiais em Estoque</h3>`;
     if(!estoque.length){
-      html += `<div class="none">Nenhum material com saldo em estoque.</div>`;
+      html += `<div class="none">Nenhum material com saldo positivo em estoque no momento.</div>`;
     } else {
       html += `<table><thead><tr>
-        <th>Material</th><th>Un.</th><th>Local</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th></tr></thead><tbody>`;
+        <th>Material</th><th>Unidade</th><th>Local</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th></tr></thead><tbody>`;
       estoque.forEach(x=>{
         html += `<tr><td>${esc(x.material)}</td><td>${esc(x.un)}</td><td>${esc(localLabel(x.local)||"—")}</td>
-          <td class="num">${fmt(x.ent)}</td><td class="num">${fmt(x.sai)}</td><td class="num">${fmt(x.saldo)}</td></tr>`;
+          <td class="num badge-in">${fmt(Math.round(x.ent*100)/100)}</td>
+          <td class="num badge-out">${fmt(Math.round(x.sai*100)/100)}</td>
+          <td class="num badge-saldo">${fmt(Math.round(x.saldo*100)/100)}</td></tr>`;
       });
-      html += `</tbody><tfoot><tr><td colspan="5">Total: ${fmt(estoque.length)} material(is) em estoque</td><td class="num">${fmt(totSaldo)}</td></tr></tfoot></table>`;
+      html += `</tbody></table>`;
     }
     html += `</section>`;
   }
 
   if(sel.saidas){
     const saidas = rows.filter(r=>r.data===iso && r.tipo==="SAÍDA");
-    const qtdSai = saidas.reduce((s,r)=>s+r.qtd,0);
-    const nPess = new Set(saidas.map(r=>normKey(r.emp)).filter(Boolean)).size;
+    
     html += `<section class="rep">
-      <h3>Saídas do dia — ${dtBR(iso)}</h3>
-      <div class="sheet-sub">Saídas registradas na planilha LISTA para o dia em foco (${diaSemana(iso)}).</div>
-      <div class="tot">
-        <div><span>Saídas</span><b>${fmt(saidas.length)}</b></div>
-        <div><span>Qtd total</span><b>${fmt(qtdSai)}</b></div>
-        <div><span>Pessoas / empresas</span><b>${fmt(nPess)}</b></div>
-      </div>`;
+      <h3>Saídas do Dia — ${dtBR(iso)}</h3>`;
     if(!saidas.length){
-      html += `<div class="none">Nenhuma saída em ${dtBR(iso)}.</div>`;
+      html += `<div class="none">Nenhuma saída registrada nesta data.</div>`;
     } else {
       html += `<table><thead><tr>
-        <th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Pessoa / empresa</th>
-        <th>Local</th><th>Obs.</th></tr></thead><tbody>`;
+        <th>Material</th><th class="num">Quantidade</th><th>Un.</th><th>Responsável / Empresa</th>
+        <th>Local</th><th>Observação</th></tr></thead><tbody>`;
       saidas.forEach(r=>{
-        html += `<tr><td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-          <td>${esc(r.emp)}</td><td>${esc(localLabel(r.local)||"—")}</td><td>${esc(r.obs)}</td></tr>`;
+        html += `<tr><td>${esc(r.material)}</td><td class="num badge-out">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
+          <td>${esc(quem(r))}</td><td>${esc(localLabel(r.local)||"—")}</td><td>${esc(r.obs)}</td></tr>`;
       });
-      html += `</tbody><tfoot><tr><td colspan="6">Total: ${fmt(saidas.length)} saída(s) · quantidade ${fmt(qtdSai)}</td></tr></tfoot></table>`;
+      html += `</tbody></table>`;
     }
     html += `</section>`;
   }
 
-  html += `<div class="stamp">Emitido em ${new Date().toLocaleString("pt-BR")} · fonte: planilha LISTA (Google Sheets)</div>`;
+  html += `<div class="stamp"><span>Documento emitido em ${new Date().toLocaleString("pt-BR")} | Fonte: Planilha LISTA</span></div>`;
   $("printDay").innerHTML = html;
 }
 function openPrintModal(){
   const iso = $("dayPick").value || diaPadrao();
   $("prEstoque").checked = printSel.estoque;
   $("prSaidas").checked = printSel.saidas;
-  $("prSaidasSub").textContent = "Saídas lançadas em " + dtBR(iso) + " (" + diaSemana(iso) + ")";
-  $("printModalInfo").textContent = "Escolha o que você quer imprimir. Com os dois marcados, cada relatório sai em uma folha A4.";
+  $("prSaidasSub").textContent = "Todas as saídas registradas em " + dtBR(iso) + " (" + diaSemana(iso) + ")";
+  $("printModalInfo").innerHTML = `<b>Escolha os relatórios que deseja imprimir:</b><br>Você pode selecionar um ou ambos. Cada relatório será gerado em uma página A4 separada, pronto para impressão ou salvar como PDF.`;
   $("printModalErr").style.display = "none";
   $("printModal").style.display = "flex";
 }
@@ -1382,18 +1565,18 @@ function closePrintModal(){ $("printModal").style.display = "none"; }
 function confirmPrint(){
   const sel = {estoque: $("prEstoque").checked, saidas: $("prSaidas").checked};
   if(!sel.estoque && !sel.saidas){
-    $("printModalErr").textContent = "Marque pelo menos um relatório.";
+    $("printModalErr").innerHTML = `<b>⚠️ Atenção:</b> Marque pelo menos um relatório para continuar.`;
     $("printModalErr").style.display = "block";
     return;
   }
   printSel = sel;
   closePrintModal();
   buildPrintSheet(printSel);
-  window.print();
+  setTimeout(()=>window.print(), 100);
 }
 
 /* ---------- filtro por local do almoxarifado ---------- */
-let shelfSel = null, metricSel = "itens";
+let shelfSel = null;
 function fillShelfOptions(rows){
   shelfNames.clear();
   (rows||[]).forEach(r=>{
@@ -1425,28 +1608,31 @@ function applyShelf(){
 
 /* ---------- orquestração ---------- */
 let started=false;
+function mostrar(rows){
+  window.__allRows = rows;
+  window.__allData = compute(rows);
+  window.__allRowsSorted = window.__allData.R.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
+  fillShelfOptions(rows);
+  applyShelf();
+}
 async function refresh(){
   $("status").textContent = "atualizando…";
   try{
     const rows = await loadSheet();
-    window.__allRows = rows;
-    window.__allData = compute(rows);
-    window.__allRowsSorted = window.__allData.R.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
-    fillShelfOptions(rows);
-    applyShelf();
+    mostrar(rows);
     $("dot").className = "dot";
     $("status").textContent = "online · " + new Date().toLocaleTimeString("pt-BR");
     $("origin").textContent = "Planilha (Google Sheets) · " + rows.length + " lançamento(s) · atualizado " + new Date().toLocaleTimeString("pt-BR");
   }catch(e){
     if(!started){
-      $("origin").textContent = "Sem conexão com a planilha — exibindo a última leitura salva (snapshot).";
+      $("origin").textContent = "Sem conexão com a planilha — atualize quando a conexão voltar.";
     }
     $("dot").className = "dot off";
     $("status").textContent = "offline · " + new Date().toLocaleTimeString("pt-BR");
   }
-  if(!$("dayPick").value) $("dayPick").value = diaPadrao();
+  if(!$("dayPick").value && window.__allRows) $("dayPick").value = diaPadrao();
   buildDaySheet();
-  started = true;
+  if(window.__allRows) started = true;
 }
 
 $("btnRefresh").addEventListener("click", refresh);
@@ -1461,7 +1647,6 @@ $("dayNext").addEventListener("click", ()=>shiftDay(1));
 $("dayToday").addEventListener("click", ()=>{ $("dayPick").value = diaPadrao(); buildDaySheet(); $("dayPick").blur(); });
 $("q").addEventListener("input", renderMov);
 $("fShelf").addEventListener("change", applyShelf);
-$("fMetric").addEventListener("change", ()=>{ metricSel = $("fMetric").value; if(window.__data) render(window.__data); });
 $("kpis").addEventListener("click", e=>{
   const card = e.target.closest("[data-kpi]");
   if(card) openDetModal(card.dataset.kpi);
@@ -1479,6 +1664,19 @@ $("catModal").addEventListener("click", e=>{ if(e.target.id==="catModal") closeC
 $("catKpis").addEventListener("click", e=>{
   const card = e.target.closest(".catkpi");
   if(card && card.dataset.cat) openCatModal(card.dataset.cat);
+});
+
+$("tblUn").addEventListener("click", e=>{
+  const row = e.target.closest("tr[data-unidade]");
+  if(row && row.dataset.unidade) openUnidadeModal(row.dataset.unidade);
+});
+
+$("tblUn").addEventListener("keydown", e=>{
+  if(e.key!=="Enter" && e.key!==" ") return;
+  const row = e.target.closest("tr[data-unidade]");
+  if(!row || !row.dataset.unidade) return;
+  e.preventDefault();
+  openUnidadeModal(row.dataset.unidade);
 });
 
 refresh();
