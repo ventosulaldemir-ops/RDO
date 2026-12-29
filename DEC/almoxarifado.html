@@ -630,17 +630,6 @@
 
   <section class="kpis" id="kpis"></section>
 
-  <section class="card" style="margin-bottom:22px;padding:14px 18px">
-    <div class="rowhead" style="margin-bottom:0;gap:10px">
-      <h2 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)">Pesquisar no estoque</h2>
-      <div class="grow"></div>
-      <div class="searchwrap">
-        <span class="searchicon">🔍</span>
-        <input type="search" id="qEstoqueTop" placeholder="digite o nome do material…" style="max-width:420px;padding-left:34px">
-      </div>
-    </div>
-  </section>
-
   <section class="card" style="margin-bottom:22px">
     <h2>Quantidades por unidade · clique para ver detalhes</h2>
     <div class="scroll">
@@ -743,14 +732,14 @@
     <div class="modal-head">
       <h3 id="detModalTitle">Detalhe</h3>
       <div class="grow"></div>
-      <div class="searchwrap">
-        <span class="searchicon">🔍</span>
-        <input type="search" id="detModalQ" placeholder="pesquisar…" style="max-width:240px;padding-left:34px">
-      </div>
       <button id="detModalClose" class="small">Fechar</button>
     </div>
     <div class="modal-body">
       <div id="detModalInfo" class="sub" style="margin-bottom:10px"></div>
+      <div class="searchwrap" style="margin-bottom:10px">
+        <span class="searchicon">🔍</span>
+        <input type="search" id="detModalQ" placeholder="pesquisar material…" style="width:100%;padding-left:34px">
+      </div>
       <div class="scroll">
         <table>
           <thead id="detModalHead"></thead>
@@ -1341,9 +1330,7 @@ function renderMov(){
 }
 
 function qEstoqueVal(){
-  const a = $("qEstoque") ? $("qEstoque").value : "";
-  const b = $("qEstoqueTop") ? $("qEstoqueTop").value : "";
-  return a || b;
+  return $("qEstoque") ? $("qEstoque").value : "";
 }
 function renderSaldo(d){
   const data = d || window.__data; if(!data) return;
@@ -1779,9 +1766,7 @@ $("dayPrev").addEventListener("click", ()=>shiftDay(-1));
 $("dayNext").addEventListener("click", ()=>shiftDay(1));
 $("dayToday").addEventListener("click", ()=>{ $("dayPick").value = diaPadrao(); buildDaySheet(); $("dayPick").blur(); });
 $("q").addEventListener("input", renderMov);
-$("qEstoque").addEventListener("input", ()=>{ if($("qEstoqueTop")) $("qEstoqueTop").value = $("qEstoque").value; renderSaldo(); });
-$("qEstoqueTop").addEventListener("input", ()=>{ if($("qEstoque")) $("qEstoque").value = $("qEstoqueTop").value; renderSaldo(); });
-$("qEstoqueTop").addEventListener("keydown", e=>{ if(e.key==="Enter"){ const t=document.querySelector("#tblSaldo"); if(t) t.closest("section, .card").scrollIntoView({behavior:"smooth",block:"start"}); } });
+$("qEstoque").addEventListener("input", ()=>renderSaldo());
 $("fShelf").addEventListener("change", applyShelf);
 $("kpis").addEventListener("click", e=>{
   const card = e.target.closest("[data-kpi]");
