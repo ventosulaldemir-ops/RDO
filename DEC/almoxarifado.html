@@ -868,12 +868,24 @@ function classifyCat(name){
 /* ---------- local no almoxarifado: usa o LOCAL ALMOXARIFADO como está na planilha ---------- */
 const shelfNames = new Map();
 function shelfOf(local){
-  return String(local||"").trim().replace(/\s+/g," ").toUpperCase();
+  return String(local||"").trim().replace(/\s+/g," ").replace(/\s*-\s*/g,"-").toUpperCase();
 }
 function shelfNameOf(local){
   return String(local||"").trim().replace(/\s+/g," ");
 }
-function shelfLabel(p){ return p ? (shelfNames.get(p) || p) : "Sem local"; }
+/* reconhece o código do local: "E" = estante, letra = estante (EA = Estante A),
+   "-P" + número = prateleira; "?" = prateleira ainda não lançada */
+function localLabel(local){
+  const s = shelfOf(local);
+  if(!s) return "";
+  const m = /^E([A-Z])(?:-P(\d+|\?)?)?$/.exec(s);
+  if(!m) return shelfNameOf(local);
+  const est = "Estante " + m[1];
+  if(m[2] && m[2] !== "?") return est + " · Prateleira " + m[2];
+  if(m[2] === "?" || m[0].length > 2) return est + " · Prateleira não lançada";
+  return est;
+}
+function shelfLabel(p){ return p ? (shelfNames.get(p) || localLabel(p)) : "Sem local"; }
 /* locais de letra (A, B, C...) primeiro; outros locais depois; sem local por último */
 function pratKeyOf(x){ return shelfOf(x && x.local).trim(); }
 function pratRankOf(p){ return !p ? 2 : (p.length===1 && /[A-Z]/.test(p)) ? 0 : 1; }
@@ -1068,7 +1080,7 @@ function render(d){
 
   /* saldo */
   $("tblSaldo").innerHTML = d.saldoArr.slice().sort(cmpPrat).map(x=>`<tr>
-    <td>${esc(x.material)}</td><td>${esc(x.un)}</td><td>${esc(x.local||"—")}</td>
+    <td>${esc(x.material)}</td><td>${esc(x.un)}</td><td>${esc(localLabel(x.local)||"—")}</td>
     <td class="num" style="color:#34d399">${fmt(x.ent)}</td><td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
     <td class="num" style="color:${x.saldo>0?'#34d399':(x.saldo<0?'#fb7185':'var(--tx2)')};font-weight:600">${fmt(x.saldo)}</td></tr>`).join("")
     || `<tr><td colspan="6" class="empty">sem dados</td></tr>`;
@@ -1094,11 +1106,11 @@ function render(d){
 
 function renderMov(){
   const q = normKey($("q").value);
-  const rows = (window.__rows||[]).filter(r=>!q || [r.material,r.cat,r.emp,r.pav,r.local,r.obs,r.data].map(normKey).join(" ").includes(q));
+  const rows = (window.__rows||[]).filter(r=>!q || [r.material,r.cat,r.emp,r.pav,r.local,localLabel(r.local),r.obs,r.data].map(normKey).join(" ").includes(q));
   $("tblMov").innerHTML = rows.slice(0,200).map(r=>`<tr>
     <td>${dtBR(r.data)}</td><td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
     <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-    <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td><td>${esc(r.obs)}</td></tr>`).join("")
+    <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(localLabel(r.local)||"—")}</td><td>${esc(r.obs)}</td></tr>`).join("")
     || `<tr><td colspan="9" class="empty">nenhum lançamento</td></tr>`;
 }
 
@@ -1125,7 +1137,7 @@ function openCatModal(cat){
     <td>${esc(x.material)}</td><td>${esc(x.un)}</td>
     <td class="num" style="color:#34d399">${fmt(x.ent)}</td><td class="num" style="color:#fb7185">${fmt(x.sai)}</td>
     <td class="num" style="color:${(x.ent-x.sai)>0?'#34d399':((x.ent-x.sai)<0?'#fb7185':'var(--tx2)')};font-weight:600">${fmt(x.ent-x.sai)}</td>
-    <td>${esc(x.local)}</td></tr>`).join("")
+    <td>${esc(localLabel(x.local)||"—")}</td></tr>`).join("")
     || `<tr><td colspan="6" class="empty">sem itens</td></tr>`;
   $("catModal").style.display = "flex";
 }
@@ -1151,7 +1163,7 @@ function openDetModal(kind){
   const movBody = arr => byDate(arr).map(r=>`<tr>
     <td>${dtBR(r.data)}</td><td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
     <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-    <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td></tr>`).join("")
+    <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(localLabel(r.local)||"—")}</td></tr>`).join("")
     || `<tr><td colspan="8" class="empty">nenhum lançamento</td></tr>`;
   const saldoTable = (arr, lastLabel) => {
     const head = `<tr><th>Material</th><th>Un.</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">${lastLabel}</th></tr>`;
@@ -1409,7 +1421,7 @@ function buildPrintSheet(sel){
       html += `<table><thead><tr>
         <th>Material</th><th>Un.</th><th>Local</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Estoque</th></tr></thead><tbody>`;
       estoque.forEach(x=>{
-        html += `<tr><td>${esc(x.material)}</td><td>${esc(x.un)}</td><td>${esc(x.local||"—")}</td>
+        html += `<tr><td>${esc(x.material)}</td><td>${esc(x.un)}</td><td>${esc(localLabel(x.local)||"—")}</td>
           <td class="num">${fmt(x.ent)}</td><td class="num">${fmt(x.sai)}</td><td class="num">${fmt(x.saldo)}</td></tr>`;
       });
       html += `</tbody><tfoot><tr><td colspan="5">Total: ${fmt(estoque.length)} material(is) em estoque</td><td class="num">${fmt(totSaldo)}</td></tr></tfoot></table>`;
@@ -1439,7 +1451,7 @@ function buildPrintSheet(sel){
         <th>Pavimento</th><th>Local</th><th>Obs.</th></tr></thead><tbody>`;
       saidas.forEach(r=>{
         html += `<tr><td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-          <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(r.local)}</td><td>${esc(r.obs)}</td></tr>`;
+          <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(localLabel(r.local)||"—")}</td><td>${esc(r.obs)}</td></tr>`;
       });
       html += `</tbody><tfoot><tr><td colspan="7">Total: ${fmt(saidas.length)} saída(s) · quantidade ${fmt(qtdSai)}</td></tr></tfoot></table>`;
     }
@@ -1478,7 +1490,7 @@ function fillShelfOptions(rows){
   shelfNames.clear();
   (rows||[]).forEach(r=>{
     const k = shelfOf(r.local);
-    if(k && !shelfNames.has(k)) shelfNames.set(k, shelfNameOf(r.local));
+    if(k && !shelfNames.has(k)) shelfNames.set(k, localLabel(r.local));
   });
   const set = new Set((rows||[]).map(r=>shelfOf(r.local)));
   const opts = [...set].sort((a,b)=>{
