@@ -630,6 +630,17 @@
 
   <section class="kpis" id="kpis"></section>
 
+  <section class="card" style="margin-bottom:22px;padding:14px 18px">
+    <div class="rowhead" style="margin-bottom:0;gap:10px">
+      <h2 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)">Pesquisar no estoque</h2>
+      <div class="grow"></div>
+      <div class="searchwrap">
+        <span class="searchicon">🔍</span>
+        <input type="search" id="qEstoqueTop" placeholder="digite o nome do material…" style="max-width:420px;padding-left:34px">
+      </div>
+    </div>
+  </section>
+
   <section class="card" style="margin-bottom:22px">
     <h2>Quantidades por unidade · clique para ver detalhes</h2>
     <div class="scroll">
@@ -1325,9 +1336,14 @@ function renderMov(){
   }
 }
 
+function qEstoqueVal(){
+  const a = $("qEstoque") ? $("qEstoque").value : "";
+  const b = $("qEstoqueTop") ? $("qEstoqueTop").value : "";
+  return a || b;
+}
 function renderSaldo(d){
   const data = d || window.__data; if(!data) return;
-  const q = normKey($("qEstoque") ? $("qEstoque").value : "");
+  const q = normKey(qEstoqueVal());
   const rows = (data.saldoArr||[]).filter(x=> !q || normKey(x.material).includes(q) || normKey(x.un).includes(q) || normKey(localLabel(x.local)||"").includes(q));
   $("tblSaldo").innerHTML = rows.slice().sort(cmpPrat).map(x=>`<tr>
     <td>${esc(x.material)}</td><td>${esc(x.un)}</td><td>${esc(localLabel(x.local)||"—")}</td>
@@ -1748,7 +1764,9 @@ $("dayPrev").addEventListener("click", ()=>shiftDay(-1));
 $("dayNext").addEventListener("click", ()=>shiftDay(1));
 $("dayToday").addEventListener("click", ()=>{ $("dayPick").value = diaPadrao(); buildDaySheet(); $("dayPick").blur(); });
 $("q").addEventListener("input", renderMov);
-$("qEstoque").addEventListener("input", ()=>renderSaldo());
+$("qEstoque").addEventListener("input", ()=>{ if($("qEstoqueTop")) $("qEstoqueTop").value = $("qEstoque").value; renderSaldo(); });
+$("qEstoqueTop").addEventListener("input", ()=>{ if($("qEstoque")) $("qEstoque").value = $("qEstoqueTop").value; renderSaldo(); });
+$("qEstoqueTop").addEventListener("keydown", e=>{ if(e.key==="Enter"){ const t=document.querySelector("#tblSaldo"); if(t) t.closest("section, .card").scrollIntoView({behavior:"smooth",block:"start"}); } });
 $("fShelf").addEventListener("change", applyShelf);
 $("kpis").addEventListener("click", e=>{
   const card = e.target.closest("[data-kpi]");
