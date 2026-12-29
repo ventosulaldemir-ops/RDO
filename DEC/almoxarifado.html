@@ -463,10 +463,6 @@
       </div>
     </div>
     <div class="card">
-      <h2>Saídas por pavimento</h2>
-      <div class="bars" id="chartPav"></div>
-    </div>
-    <div class="card">
       <h2>Quem retirou material</h2>
       <div class="bars" id="chartEmp"></div>
     </div>
@@ -497,12 +493,12 @@
     <div class="rowhead">
       <h2>Últimas movimentações</h2>
       <div class="grow"></div>
-      <input type="search" id="q" placeholder="filtrar material, pessoa, pavimento, local…" style="max-width:340px">
+      <input type="search" id="q" placeholder="filtrar material, pessoa, local…" style="max-width:340px">
     </div>
     <div class="scroll">
       <table>
         <thead><tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th>
-                   <th>Un.</th><th>Pessoa / empresa</th><th>Pavimento</th><th>Local</th><th>Obs.</th></tr></thead>
+                   <th>Un.</th><th>Pessoa / empresa</th><th>Local</th><th>Obs.</th></tr></thead>
         <tbody id="tblMov"></tbody>
       </table>
     </div>
@@ -680,7 +676,6 @@ function loadApps(){
               return nome || "";
             })(),
             local: get("LOCAL ALMOXARIFADO") || get("Local"),
-            pav: get("PAVIMENTO EANC") || get("Pavimento") || get("PAV"),
             obs: get("OBSERVAÇÃO") || get("Observacao") || get("Obs"),
             cat: get("CATEGORIA") || get("Categoria") || "",
             data: normDataApp2(get("DATA") || get("Data"))
@@ -720,7 +715,6 @@ function loadGviz(){
             else if(lab==="EMPRESA") o.empresa = v;
             else if(lab==="NOME") o.nome = v;
             else if(lab==="LOCAL ALMOXARIFADO") o.local = v;
-            else if(lab==="PAVIMENTO EANC") o.pav = v;
             else if(lab==="OBSERVAÇÃO") o.obs = v;
             else if(lab==="CATEGORIA") o.cat = v;
           });
@@ -795,7 +789,7 @@ async function loadCsv(url){
   if(iMat < 0) throw new Error("coluna MATERIAL ausente no csv");
   const iUn = idx("UNID."), iTipo = idx("TIPO"), iQtd = idx("QUANTIDADE"),
         iNome = idx("NOME"), iEmp = idx("EMPRESA"), iLocal = idx("LOCAL ALMOXARIFADO"),
-        iPav = idx("PAVIMENTO EANC"), iObs = idx("OBSERVAÇÃO"), iData = idx("DATA"), iCat = idx("CATEGORIA");
+        iObs = idx("OBSERVAÇÃO"), iData = idx("DATA"), iCat = idx("CATEGORIA");
   const get = (r,i) => i >= 0 && i < r.length ? r[i] : "";
   const out = table.slice(1).map(r=>({
     material: get(r,iMat),
@@ -805,7 +799,6 @@ async function loadCsv(url){
     nome: get(r,iNome),
     empresa: get(r,iEmp),
     local: get(r,iLocal),
-    pav: get(r,iPav),
     obs: get(r,iObs),
     data: csvDate(get(r,iData)),
     cat: get(r,iCat)
@@ -936,10 +929,8 @@ function compute(rows){
   const dias = [...porDia.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
 
   const pessoas = [...new Set(sai.map(r=>normKey(r.emp)).filter(Boolean))].length;
-  const pavs = [...new Set(sai.map(r=>normKey(r.pav)).filter(Boolean))];
   const materiais = new Set(R.map(r=>normKey(r.material)));
   const semResp = sai.filter(r=>!normKey(r.emp)).length;
-  const semPav  = sai.filter(r=>!normKey(r.pav)).length;
   const qtdRuim = R.filter(r=>!(r.qtd>0)).length;
   const datas = R.map(r=>r.data).filter(Boolean).sort();
   const ultima = datas[datas.length-1] || "";
@@ -970,9 +961,9 @@ function compute(rows){
     .sort((a,b)=> ra(a.cat)-ra(b.cat) || b.itens-a.itens);
 
   return {R, ent, sai, totEnt:sum(ent), totSai:sum(sai), porCat,
-          saldoArr, porDia:dias,           porPav:group(sai,r=>r.pav), porEmp:group(sai,r=>r.emp).filter(([k])=>k && k!=="—"),
-          porMat:group(R,r=>r.material), pessoas, pavs, nMateriais:materiais.size,
-          semResp, semPav, qtdRuim, ultima, diasSemMov, variantes,
+          saldoArr, porDia:dias,           porEmp:group(sai,r=>r.emp).filter(([k])=>k && k!=="—"),
+          porMat:group(R,r=>r.material), pessoas, nMateriais:materiais.size,
+          semResp, qtdRuim, ultima, diasSemMov, variantes,
           comSaldo: saldoArr.filter(x=>x.saldo>0).length};
 }
 
@@ -992,11 +983,10 @@ function render(d){
     kpi("","Estoque", fmt(d.totEnt-d.totSai), `${d.comSaldo} material(is) com saldo · total geral`,"saldo"),
     kpi("","Materiais", d.nMateriais, "itens distintos na lista","materiais"),
     kpi("","Pessoas que retiraram", d.pessoas, "responsáveis distintos","pessoas"),
-    kpi("","Pavimentos atendidos", d.pavs.length, d.pavs.join(", ") || "—","pavimentos"),
     kpi(d.diasSemMov!==null && d.diasSemMov>7 ? "bad":"", "Último lançamento",
         d.ultima?dtBR(d.ultima):"—", d.diasSemMov===null?"sem data":`${d.diasSemMov} dia(s) atrás`,"ultimo"),
-    kpi(d.semResp||d.semPav||d.qtdRuim ? "bad":"in","Pendências de registro",
-        (d.semResp+d.semPav+d.qtdRuim), `sem responsável: ${d.semResp} · sem pavimento: ${d.semPav} · qtd inválida: ${d.qtdRuim}`,"pendencias"),
+    kpi(d.semResp||d.qtdRuim ? "bad":"in","Pendências de registro",
+        (d.semResp+d.qtdRuim), `sem responsável: ${d.semResp} · qtd inválida: ${d.qtdRuim}`,"pendencias"),
     `<div class="kpi" id="kpiHist" data-kpi="hist" role="button" tabindex="0" title="Clique para ver o detalhe" onclick="openDetModal('hist')"><div class="label">Dias no histórico</div>
       <div class="value">—</div><div class="note">—</div></div>`
   ].join("");
@@ -1074,7 +1064,6 @@ function render(d){
         <div class="n">${fmt(Math.round(n*100)/100)}</div></div>`;
     }).join("") || `<div class="empty">sem dados</div>`;
   };
-  barChart($("chartPav"), d.porPav, "var(--out)");
   barChart($("chartEmp"), d.porEmp, "var(--accent)");
   barChart($("chartMat"), d.porMat, "var(--in)");
 
@@ -1088,7 +1077,6 @@ function render(d){
   /* alertas */
   const al = [];
   if(d.semResp) al.push(`${d.semResp} saída(s) sem responsável.`);
-  if(d.semPav) al.push(`${d.semPav} saída(s) sem pavimento.`);
   if(d.qtdRuim) al.push(`${d.qtdRuim} lançamento(s) com quantidade vazia ou zero.`);
   d.variantes.slice(0,4).forEach(v=>al.push(`Mesmo material com grafias diferentes: ${v.map(x=>`“${esc(x)}”`).join(" × ")}.`));
   if(d.diasSemMov!==null && d.diasSemMov>7) al.push(`Sem lançamento há ${d.diasSemMov} dias.`);
@@ -1096,7 +1084,7 @@ function render(d){
   neg.forEach(x=>al.push(`Saldo negativo em “${esc(x.material)}” (${fmt(x.saldo)} ${esc(x.un)}) — saída maior que a entrada.`));
   $("alerts").innerHTML = al.length
     ? al.map(t=>`<li><i></i><span>${t}</span></li>`).join("")
-    : `<li class="ok"><i></i><span>Planilha em ordem: toda saída tem responsável e pavimento.</span></li>`;
+    : `<li class="ok"><i></i><span>Planilha em ordem: toda saída tem responsável.</span></li>`;
 
   window.__rows = d.R.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
   window.__data = d;
@@ -1106,12 +1094,12 @@ function render(d){
 
 function renderMov(){
   const q = normKey($("q").value);
-  const rows = (window.__rows||[]).filter(r=>!q || [r.material,r.cat,r.emp,r.pav,r.local,localLabel(r.local),r.obs,r.data].map(normKey).join(" ").includes(q));
+  const rows = (window.__rows||[]).filter(r=>!q || [r.material,r.cat,r.emp,r.local,localLabel(r.local),r.obs,r.data].map(normKey).join(" ").includes(q));
   $("tblMov").innerHTML = rows.slice(0,200).map(r=>`<tr>
     <td>${dtBR(r.data)}</td><td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
     <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-    <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(localLabel(r.local)||"—")}</td><td>${esc(r.obs)}</td></tr>`).join("")
-    || `<tr><td colspan="9" class="empty">nenhum lançamento</td></tr>`;
+    <td>${esc(r.emp)}</td><td>${esc(localLabel(r.local)||"—")}</td><td>${esc(r.obs)}</td></tr>`).join("")
+    || `<tr><td colspan="8" class="empty">nenhum lançamento</td></tr>`;
 }
 
 /* ---------- modal de categoria ---------- */
@@ -1159,12 +1147,12 @@ function openDetModal(kind){
   const rows = d.R || [];
   const iso = ($("dayPick") && $("dayPick").value) || diaPadrao();
   const byDate = arr => arr.slice().sort((a,b)=>(b.data||"").localeCompare(a.data||""));
-  const movHead = `<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Pessoa / empresa</th><th>Pavimento</th><th>Local</th></tr>`;
+  const movHead = `<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Pessoa / empresa</th><th>Local</th></tr>`;
   const movBody = arr => byDate(arr).map(r=>`<tr>
     <td>${dtBR(r.data)}</td><td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
     <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-    <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(localLabel(r.local)||"—")}</td></tr>`).join("")
-    || `<tr><td colspan="8" class="empty">nenhum lançamento</td></tr>`;
+    <td>${esc(r.emp)}</td><td>${esc(localLabel(r.local)||"—")}</td></tr>`).join("")
+    || `<tr><td colspan="7" class="empty">nenhum lançamento</td></tr>`;
   const saldoTable = (arr, lastLabel) => {
     const head = `<tr><th>Material</th><th>Un.</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">${lastLabel}</th></tr>`;
     const body = arr.map(x=>`<tr><td>${esc(x.material)}</td><td>${esc(x.un)}</td>
@@ -1205,19 +1193,6 @@ function openDetModal(kind){
     head=`<tr><th>Pessoa / empresa</th><th class="num">Saídas</th><th class="num">Qtd lançada</th><th class="num">Itens distintos</th></tr>`;
     body=arr.map(x=>`<tr><td>${esc(x.nome)}</td><td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.qtd)}</td><td class="num">${fmt(x.mats.size)}</td></tr>`).join("")
       || `<tr><td colspan="4" class="empty">sem saídas com responsável</td></tr>`;
-  } else if(kind==="pavimentos"){
-    const m = new Map();
-    d.sai.forEach(r=>{
-      const k = normKey(r.pav); if(!k) return;
-      const cur = m.get(k) || {pav:r.pav, n:0, qtd:0, pes:new Set()};
-      cur.n++; cur.qtd+=r.qtd; if(normKey(r.emp)) cur.pes.add(normKey(r.emp)); m.set(k,cur);
-    });
-    const arr = [...m.values()].sort((a,b)=>b.qtd-a.qtd);
-    title="Pavimentos atendidos";
-    info=`${arr.length} pavimento(s) com saída`;
-    head=`<tr><th>Pavimento</th><th class="num">Saídas</th><th class="num">Qtd lançada</th><th class="num">Pessoas distintas</th></tr>`;
-    body=arr.map(x=>`<tr><td>${esc(x.pav)}</td><td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.qtd)}</td><td class="num">${fmt(x.pes.size)}</td></tr>`).join("")
-      || `<tr><td colspan="4" class="empty">sem saídas com pavimento</td></tr>`;
   } else if(kind==="ultimo"){
     const arr = rows.filter(r=>r.data===d.ultima);
     title="Último lançamento";
@@ -1227,19 +1202,18 @@ function openDetModal(kind){
     const probs = r => {
       const p=[];
       if(r.tipo==="SAÍDA" && !normKey(r.emp)) p.push("sem responsável");
-      if(r.tipo==="SAÍDA" && !normKey(r.pav)) p.push("sem pavimento");
       if(!(r.qtd>0)) p.push("qtd inválida");
       return p;
     };
     const arr = rows.filter(r=>probs(r).length);
     title="Pendências de registro";
-    info=`sem responsável: ${d.semResp} · sem pavimento: ${d.semPav} · qtd inválida: ${d.qtdRuim}`;
-    head=`<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Problema</th><th>Pessoa</th><th>Pavimento</th></tr>`;
+    info=`sem responsável: ${d.semResp} · qtd inválida: ${d.qtdRuim}`;
+    head=`<tr><th>Data</th><th>Tipo</th><th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Problema</th><th>Pessoa</th></tr>`;
     body=byDate(arr).map(r=>`<tr><td>${dtBR(r.data)}</td>
       <td><span class="tag ${r.tipo==="ENTRADA"?"e":"s"}">${r.tipo==="ENTRADA"?"▲ ENT":"▼ SAÍ"}</span></td>
       <td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-      <td>${esc(probs(r).join(", "))}</td><td>${esc(r.emp)}</td><td>${esc(r.pav)}</td></tr>`).join("")
-      || `<tr><td colspan="8" class="empty">nenhuma pendência</td></tr>`;
+      <td>${esc(probs(r).join(", "))}</td><td>${esc(r.emp)}</td></tr>`).join("")
+      || `<tr><td colspan="7" class="empty">nenhuma pendência</td></tr>`;
   } else if(kind==="hist"){
     const h = loadHist();
     const dias = Object.keys(h.days).sort().reverse();
@@ -1432,7 +1406,6 @@ function buildPrintSheet(sel){
   if(sel.saidas){
     const saidas = rows.filter(r=>r.data===iso && r.tipo==="SAÍDA");
     const qtdSai = saidas.reduce((s,r)=>s+r.qtd,0);
-    const nPav = new Set(saidas.map(r=>normKey(r.pav)).filter(Boolean)).size;
     const nPess = new Set(saidas.map(r=>normKey(r.emp)).filter(Boolean)).size;
     html += `<section class="rep">
       <h3>Saídas do dia — ${dtBR(iso)}</h3>
@@ -1440,7 +1413,6 @@ function buildPrintSheet(sel){
       <div class="tot">
         <div><span>Saídas</span><b>${fmt(saidas.length)}</b></div>
         <div><span>Qtd total</span><b>${fmt(qtdSai)}</b></div>
-        <div><span>Pavimentos</span><b>${fmt(nPav)}</b></div>
         <div><span>Pessoas / empresas</span><b>${fmt(nPess)}</b></div>
       </div>`;
     if(!saidas.length){
@@ -1448,12 +1420,12 @@ function buildPrintSheet(sel){
     } else {
       html += `<table><thead><tr>
         <th>Material</th><th class="num">Qtd</th><th>Un.</th><th>Pessoa / empresa</th>
-        <th>Pavimento</th><th>Local</th><th>Obs.</th></tr></thead><tbody>`;
+        <th>Local</th><th>Obs.</th></tr></thead><tbody>`;
       saidas.forEach(r=>{
         html += `<tr><td>${esc(r.material)}</td><td class="num">${fmt(r.qtd)}</td><td>${esc(r.un)}</td>
-          <td>${esc(r.emp)}</td><td>${esc(r.pav)}</td><td>${esc(localLabel(r.local)||"—")}</td><td>${esc(r.obs)}</td></tr>`;
+          <td>${esc(r.emp)}</td><td>${esc(localLabel(r.local)||"—")}</td><td>${esc(r.obs)}</td></tr>`;
       });
-      html += `</tbody><tfoot><tr><td colspan="7">Total: ${fmt(saidas.length)} saída(s) · quantidade ${fmt(qtdSai)}</td></tr></tfoot></table>`;
+      html += `</tbody><tfoot><tr><td colspan="6">Total: ${fmt(saidas.length)} saída(s) · quantidade ${fmt(qtdSai)}</td></tr></tfoot></table>`;
     }
     html += `</section>`;
   }
