@@ -440,8 +440,8 @@
       <h2>Estoque por categoria</h2>
       <div class="grow"></div>
       <div class="filterbar">
-        <label for="fShelf">Prateleira</label>
-        <select id="fShelf" title="Filtra pelo LOCAL ALMOXARIFADO da planilha"><option value="">Todas as prateleiras</option></select>
+        <label for="fShelf">Local no almoxarifado</label>
+        <select id="fShelf" title="Filtra pelo LOCAL ALMOXARIFADO da planilha"><option value="">Todos os locais</option></select>
         <label for="fMetric">Contar por</label>
         <select id="fMetric" title="Escolhe o valor mostrado em cada categoria">
           <option value="itens">Itens distintos</option>
@@ -865,15 +865,16 @@ function classifyCat(name){
   return "Diversos";
 }
 
-/* ---------- prateleira: vem do LOCAL ALMOXARIFADO (ex.: "PRATELEIRA C" -> "C") ---------- */
+/* ---------- local no almoxarifado: usa o LOCAL ALMOXARIFADO como está na planilha ---------- */
+const shelfNames = new Map();
 function shelfOf(local){
-  let s = String(local||"").trim().toUpperCase();
-  if(!s) return "";
-  s = s.replace(/^PRATELEIRA\s*[-:.]?\s*/,"").trim();
-  return s;
+  return String(local||"").trim().replace(/\s+/g," ").toUpperCase();
 }
-function shelfLabel(p){ return p ? ("Prateleira " + p) : "Sem prateleira"; }
-/* prateleiras de letra (A, B, C...) primeiro; outros locais depois; sem local por último */
+function shelfNameOf(local){
+  return String(local||"").trim().replace(/\s+/g," ");
+}
+function shelfLabel(p){ return p ? (shelfNames.get(p) || p) : "Sem local"; }
+/* locais de letra (A, B, C...) primeiro; outros locais depois; sem local por último */
 function pratKeyOf(x){ return shelfOf(x && x.local).trim(); }
 function pratRankOf(p){ return !p ? 2 : (p.length===1 && /[A-Z]/.test(p)) ? 0 : 1; }
 function cmpPrat(a,b){
@@ -1013,7 +1014,7 @@ function render(d){
   const infoEl = $("catInfo");
   if(infoEl){
     const nRows = (d.R||[]).length;
-    infoEl.textContent = (shelfSel !== null ? shelfLabel(shelfSel) : "Todas as prateleiras") + " · "
+    infoEl.textContent = (shelfSel !== null ? shelfLabel(shelfSel) : "Todos os locais") + " · "
       + fmt(nRows) + " lançamento(s) · " + cats.length + " categoria(s) · "
       + (metricSel === "qtd" ? "valores em quantidade lançada" : "valores em itens distintos");
   }
@@ -1397,7 +1398,7 @@ function buildPrintSheet(sel){
     const totSaldo = estoque.reduce((s,x)=>s+x.saldo,0);
     html += `<section class="rep">
       <h3>Materiais em estoque</h3>
-      <div class="sheet-sub">Saldo atual por material (entradas menos saídas de toda a planilha LISTA). Ordenado por prateleira (A, B, C…).</div>
+      <div class="sheet-sub">Saldo atual por material (entradas menos saídas de toda a planilha LISTA). Ordenado pelo local do almoxarifado.</div>
       <div class="tot">
         <div><span>Materiais em estoque</span><b>${fmt(estoque.length)}</b></div>
         <div><span>Saldo em estoque</span><b>${fmt(totSaldo)}</b></div>
@@ -1471,9 +1472,14 @@ function confirmPrint(){
   window.print();
 }
 
-/* ---------- filtro por prateleira ---------- */
+/* ---------- filtro por local do almoxarifado ---------- */
 let shelfSel = null, metricSel = "itens";
 function fillShelfOptions(rows){
+  shelfNames.clear();
+  (rows||[]).forEach(r=>{
+    const k = shelfOf(r.local);
+    if(k && !shelfNames.has(k)) shelfNames.set(k, shelfNameOf(r.local));
+  });
   const set = new Set((rows||[]).map(r=>shelfOf(r.local)));
   const opts = [...set].sort((a,b)=>{
     const ra = pratRankOf(a), rb = pratRankOf(b);
@@ -1481,7 +1487,7 @@ function fillShelfOptions(rows){
   });
   const cur = shelfSel === null ? "" : (shelfSel === "" ? "__sem__" : shelfSel);
   const sel = $("fShelf");
-  sel.innerHTML = `<option value="">Todas as prateleiras (${(rows||[]).length})</option>` + opts.map(p=>{
+  sel.innerHTML = `<option value="">Todos os locais (${(rows||[]).length})</option>` + opts.map(p=>{
     const n = (rows||[]).filter(r=>shelfOf(r.local)===p).length;
     return `<option value="${p==="" ? "__sem__" : esc(p)}">${esc(shelfLabel(p))} (${n})</option>`;
   }).join("");
